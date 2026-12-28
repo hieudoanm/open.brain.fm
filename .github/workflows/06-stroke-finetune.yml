@@ -7,7 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Smoke validates the code path on synthetic CPU data; production expects cohort tensors/BIDS metadata and a foundation checkpoint'
+        description:
+          'Smoke validates the code path on synthetic CPU data; production
+          expects cohort tensors/BIDS metadata and a foundation checkpoint'
         type: choice
         options: [smoke, production]
         default: smoke
@@ -27,7 +29,8 @@ on:
         options: [holdout, kfold]
         default: holdout
       folds:
-        description: 'Outer participant-disjoint folds when validation_scheme=kfold'
+        description:
+          'Outer participant-disjoint folds when validation_scheme=kfold'
         required: false
         default: '5'
       storage_root:
@@ -43,7 +46,9 @@ on:
         required: false
         default: '/mnt/stroke-fm/bids'
       foundation_checkpoint:
-        description: 'Pretrained foundation checkpoint used to initialize production fine-tuning'
+        description:
+          'Pretrained foundation checkpoint used to initialize production
+          fine-tuning'
         required: false
         default: '/mnt/stroke-fm/runs/foundation/last.pt'
       output_root:
@@ -63,7 +68,8 @@ on:
         required: false
         default: '0.0001'
       freeze_encoder:
-        description: 'Freeze the foundation encoder and train only the outcome head'
+        description:
+          'Freeze the foundation encoder and train only the outcome head'
         type: boolean
         default: false
 
@@ -78,11 +84,14 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - name: Install
-        run: uv sync --locked --project packages/libs/model --extra dev --extra data
+        run:
+          uv sync --locked --project packages/libs/model --extra dev --extra
+          data
       - name: Synthetic regression fine-tune
         run: |
           uv run --no-sync --project packages/libs/model python -m stroke_model.finetune \
@@ -107,9 +116,6 @@ jobs:
     timeout-minutes: 4320
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - name: Install
         run: uv sync --locked --project packages/libs/model --extra data
       - name: Check production inputs
@@ -202,4 +208,7 @@ jobs:
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
           DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
           OUTPUT_ROOT: ${{ inputs.output_root }}
-        run: aws s3 sync "${OUTPUT_ROOT}" "${DATA_BUCKET_URI}/runs/stroke-finetune/$(date +%Y%m%dT%H%M%SZ)" --only-show-errors
+        run:
+          aws s3 sync "${OUTPUT_ROOT}"
+          "${DATA_BUCKET_URI}/runs/stroke-finetune/$(date +%Y%m%dT%H%M%SZ)"
+          --only-show-errors

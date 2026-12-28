@@ -7,7 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       dataset_ids:
-        description: 'Optional comma-separated override; empty uses the fixed dataset registry'
+        description:
+          'Optional comma-separated override; empty uses the fixed dataset
+          registry'
         required: false
         default: ''
       image:
@@ -46,9 +48,10 @@ jobs:
       chunks: ${{ steps.parse.outputs.chunks }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - name: Parse dataset matrix
         id: parse
         env:
@@ -78,9 +81,6 @@ jobs:
         dataset_chunk: ${{ fromJSON(needs.datasets.outputs.chunks) }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - name: Install metadata/tensor tools
         run: |
           uv sync --locked --project packages/pipelines/stroke --extra data

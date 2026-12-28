@@ -7,11 +7,15 @@ on:
   workflow_dispatch:
     inputs:
       catalog_run_id:
-        description: 'Optional workflow run ID containing an openneuro-fmri-catalog artifact override'
+        description:
+          'Optional workflow run ID containing an openneuro-fmri-catalog
+          artifact override'
         required: false
         default: ''
       dataset_ids:
-        description: 'Optional comma-separated override; empty uses the catalogue artifact or fixed dataset registry'
+        description:
+          'Optional comma-separated override; empty uses the catalogue artifact
+          or fixed dataset registry'
         required: false
         default: ''
       max_datasets:
@@ -19,7 +23,8 @@ on:
         required: false
         default: ''
       datasets_per_job:
-        description: 'Datasets processed sequentially by each self-hosted matrix job'
+        description:
+          'Datasets processed sequentially by each self-hosted matrix job'
         required: false
         default: '1'
       image:
@@ -43,7 +48,8 @@ on:
         required: false
         default: '4'
       cleanup_work:
-        description: 'Delete each fMRIPrep work directory after successful completion'
+        description:
+          'Delete each fMRIPrep work directory after successful completion'
         type: boolean
         default: true
       skip_existing:
@@ -63,9 +69,10 @@ jobs:
       dataset_count: ${{ steps.chunks.outputs.dataset_count }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - uses: actions/download-artifact@v8
         if: ${{ inputs.dataset_ids == '' && inputs.catalog_run_id != '' }}
         with:
@@ -136,9 +143,6 @@ jobs:
         dataset_chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - name: Install production tools
         run: |
           uv sync --locked --project packages/pipelines/stroke --extra data

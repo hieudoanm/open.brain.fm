@@ -10,7 +10,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref
+    }}
   cancel-in-progress: true
 
 jobs:
@@ -18,33 +20,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
-      - run: uvx ruff@0.17.7 check packages/pipelines/stroke/src packages/pipelines/stroke/tests packages/libs/model/src packages/libs/model/tests
-      - run: uvx ruff@0.17.7 format --check packages/pipelines/stroke/src packages/pipelines/stroke/tests packages/libs/model/src packages/libs/model/tests
+          install: 'uv'
+      - run:
+          uvx ruff@0.17.7 check packages/pipelines/stroke/src
+          packages/pipelines/stroke/tests packages/libs/model/src
+          packages/libs/model/tests
+      - run:
+          uvx ruff@0.17.7 format --check packages/pipelines/stroke/src
+          packages/pipelines/stroke/tests packages/libs/model/src
+          packages/libs/model/tests
 
   test-pipeline:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
-      - run: uv sync --locked --project packages/pipelines/stroke --extra dev --extra data
-      - run: uv run --no-sync --project packages/pipelines/stroke pytest packages/pipelines/stroke/tests
+      - run:
+          uv sync --locked --project packages/pipelines/stroke --extra dev
+          --extra data
+      - run:
+          uv run --no-sync --project packages/pipelines/stroke pytest
+          packages/pipelines/stroke/tests
 
   test-model:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - name: Install
-        run: uv sync --locked --project packages/libs/model --extra dev --extra data
+        run:
+          uv sync --locked --project packages/libs/model --extra dev --extra
+          data
       - name: Unit tests
-        run: uv run --no-sync --project packages/libs/model pytest packages/libs/model/tests
+        run:
+          uv run --no-sync --project packages/libs/model pytest
+          packages/libs/model/tests
       - name: Synthetic pretraining smoke test
         run: |
           uv run --no-sync --project packages/libs/model python -m stroke_model.train \

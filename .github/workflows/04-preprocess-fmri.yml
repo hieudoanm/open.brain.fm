@@ -7,20 +7,27 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Smoke uses one file on a hosted runner; production uses self-hosted storage'
+        description:
+          'Smoke uses one file on a hosted runner; production uses self-hosted
+          storage'
         type: choice
         options: [smoke, production]
         default: smoke
       dataset_ids:
-        description: 'Optional comma-separated override; empty uses the catalog artifact or fixed dataset registry'
+        description:
+          'Optional comma-separated override; empty uses the catalog artifact or
+          fixed dataset registry'
         required: false
         default: ''
       catalog_run_id:
-        description: 'Optional workflow run ID containing openneuro-fmri-catalog'
+        description:
+          'Optional workflow run ID containing openneuro-fmri-catalog'
         required: false
         default: ''
       max_files_per_dataset:
-        description: 'Optional cap input files per dataset; empty means no cap in production'
+        description:
+          'Optional cap input files per dataset; empty means no cap in
+          production'
         required: false
         default: ''
       shard_gb:
@@ -44,9 +51,10 @@ jobs:
       shard_count: ${{ steps.indices.outputs.shard_count }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - uses: actions/download-artifact@v8
         if: ${{ inputs.catalog_run_id != '' }}
         with:
@@ -118,9 +126,6 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - uses: actions/download-artifact@v8
         with:
           name: preprocess-shard-plan
@@ -141,7 +146,9 @@ jobs:
           retention-days: 7
 
   production-preprocess:
-    if: ${{ inputs.mode == 'production' && needs.plan.outputs.shard_count != '0' }}
+    if:
+      ${{ inputs.mode == 'production' && needs.plan.outputs.shard_count != '0'
+      }}
     needs: plan
     runs-on: [self-hosted, linux, x64, large-storage]
     timeout-minutes: 720
@@ -152,9 +159,6 @@ jobs:
         shard_chunk: ${{ fromJSON(needs.plan.outputs.shard_chunks) }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - uses: actions/download-artifact@v8
         with:
           name: preprocess-shard-plan
