@@ -5,8 +5,18 @@ permissions:
 
 on:
   push:
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.ovm.toml'
+      - packages/pipelines/**
+      - packages/libs/**
     branches: [main, master]
   pull_request:
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.ovm.toml'
+      - packages/pipelines/**
+      - packages/libs/**
   workflow_dispatch:
 
 concurrency:
