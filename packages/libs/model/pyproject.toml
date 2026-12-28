@@ -17,7 +17,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Medical Science Apps.",
 ]
 dependencies = [
-  "numpy==2.5.5",
+  "numpy==2.6.0",
   "torch==2.16.0",
 ]
 
