@@ -7,7 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Smoke trains tiny synthetic data on CPU; production expects mounted tensors/GPUs'
+        description:
+          'Smoke trains tiny synthetic data on CPU; production expects mounted
+          tensors/GPUs'
         type: choice
         options: [smoke, production]
         default: smoke
@@ -28,7 +30,9 @@ on:
         required: false
         default: '1'
       model_config:
-        description: 'Model size preset for production training (smoke mode always uses smoke)'
+        description:
+          'Model size preset for production training (smoke mode always uses
+          smoke)'
         type: choice
         options: [xtiny, tiny, small, base, large]
         default: base
@@ -44,9 +48,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - name: Install dependencies
         run: uv sync --locked --project packages/libs/model --extra dev
       - name: Train one synthetic smoke epoch
@@ -70,9 +75,6 @@ jobs:
     timeout-minutes: 4320
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - name: Install
         run: uv sync --locked --project packages/libs/model
       - name: Train
@@ -96,4 +98,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
           DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
-        run: aws s3 sync "${OUTPUT_ROOT}" "${DATA_BUCKET_URI}/runs/foundation/$(date +%Y%m%dT%H%M%SZ)" --only-show-errors
+        run:
+          aws s3 sync "${OUTPUT_ROOT}"
+          "${DATA_BUCKET_URI}/runs/foundation/$(date +%Y%m%dT%H%M%SZ)"
+          --only-show-errors

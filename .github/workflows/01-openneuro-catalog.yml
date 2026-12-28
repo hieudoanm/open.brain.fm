@@ -9,11 +9,15 @@ on:
   workflow_dispatch:
     inputs:
       max_datasets:
-        description: 'Optional cap for smoke runs applied after dataset selection; empty means no cap'
+        description:
+          'Optional cap for smoke runs applied after dataset selection; empty
+          means no cap'
         required: false
         default: ''
       dataset_ids:
-        description: 'Optional comma-separated override; empty uses the fixed dataset registry'
+        description:
+          'Optional comma-separated override; empty uses the fixed dataset
+          registry'
         required: false
         default: ''
       workers:
@@ -35,9 +39,10 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - name: Install
         run: |
           uv sync --locked --project packages/pipelines/stroke
@@ -63,7 +68,10 @@ jobs:
             --prefer cifti \
             --include-raw-fallback
       - name: Compress artifacts
-        run: tar -C artifacts -czf openneuro-fmri-catalog.tar.gz openneuro_fmri_catalog.jsonl openneuro_fmri_catalog.jsonl.summary.json openneuro_fmri_shards.json
+        run:
+          tar -C artifacts -czf openneuro-fmri-catalog.tar.gz
+          openneuro_fmri_catalog.jsonl openneuro_fmri_catalog.jsonl.summary.json
+          openneuro_fmri_shards.json
       - uses: actions/upload-artifact@v7
         with:
           name: openneuro-fmri-catalog
