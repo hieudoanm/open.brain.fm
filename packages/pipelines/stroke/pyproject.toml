@@ -21,7 +21,7 @@ dependencies = []
 [project.optional-dependencies]
 data = [
   "nibabel==5.5.0",
-  "numpy==2.5.5",
+  "numpy==2.6.0",
 ]
 dev = [
   "pytest==9.2.0",
@@ -29,7 +29,7 @@ dev = [
 ]
 all = [
   "nibabel==5.5.0",
-  "numpy==2.5.5",
+  "numpy==2.6.0",
   "pytest==9.2.0",
   "ruff==0.17.8",
 ]
