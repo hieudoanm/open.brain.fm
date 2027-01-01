@@ -7,7 +7,7 @@ import { JSON_LD, OG_IMAGE, SITE_URL } from '@/lib/seo';
 
 describe('SEO metadata', () => {
   it('uses the canonical project-site URL', () => {
-    expect(SITE_URL).toBe('https://hieudoanm.github.io/stroke.fm/');
+    expect(SITE_URL).toBe('https://hieudoanm.github.io/open.brain.fm/');
     expect(metadata.metadataBase?.toString()).toBe(SITE_URL);
     expect(metadata.alternates?.canonical).toBe(SITE_URL);
     expect(metadata.openGraph).toMatchObject({
@@ -72,7 +72,7 @@ describe('SEO metadata routes', () => {
   it('defines an installable monochrome web manifest', () => {
     const result = manifest();
     expect(result).toMatchObject({
-      short_name: 'stroke.fm',
+      short_name: 'open.brain.fm',
       start_url: '/',
       scope: '/',
       display: 'standalone',

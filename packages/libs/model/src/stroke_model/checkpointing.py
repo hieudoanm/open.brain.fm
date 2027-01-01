@@ -9,14 +9,14 @@ from typing import Any
 
 import torch
 
-from .config import StrokeModelConfig
-from .model import StrokeBrainFoundationModel, parameter_summary
+from .config import OpenBrainModelConfig
+from .model import OpenBrainFoundationModel, parameter_summary
 
 
 def save_checkpoint(
     path: str | Path,
     *,
-    model: StrokeBrainFoundationModel,
+    model: OpenBrainFoundationModel,
     optimizer: torch.optim.Optimizer | None = None,
     epoch: int = 0,
     step: int = 0,
@@ -26,7 +26,7 @@ def save_checkpoint(
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "format": "stroke-fm-checkpoint-v1",
+        "format": "open-brain-fm-checkpoint-v1",
         "config": model.config.to_dict(),
         "model_state": model.state_dict(),
         "epoch": epoch,
@@ -50,10 +50,31 @@ def save_checkpoint(
 
 def load_checkpoint(
     path: str | Path, *, map_location: str | torch.device = "cpu"
-) -> tuple[StrokeBrainFoundationModel, dict[str, Any]]:
+) -> tuple[OpenBrainFoundationModel, dict[str, Any]]:
     """Load a checkpoint into a new model instance."""
     payload = torch.load(Path(path), map_location=map_location, weights_only=False)
-    config = StrokeModelConfig.from_dict(payload["config"])
-    model = StrokeBrainFoundationModel(config)
-    model.load_state_dict(payload["model_state"])
+    config_values = dict(payload["config"])
+    # Pre-multimodal checkpoints did not serialize a modality set; they are fMRI checkpoints.
+    config_values.setdefault("modalities", ["fmri"])
+    config = OpenBrainModelConfig.from_dict(config_values)
+    model = OpenBrainFoundationModel(config)
+    state = dict(payload["model_state"])
+    # Version-1 fMRI-only checkpoints used singular projection/head names. Remap them onto the
+    # canonical fMRI entries in the multimodal module dictionaries.
+    for old_prefix, new_prefix in (
+        ("input_projection", "input_projections.fmri"),
+        ("decoder_prediction", "decoder_predictions.fmri"),
+    ):
+        for suffix in ("weight", "bias"):
+            old_key = f"{old_prefix}.{suffix}"
+            if old_key in state:
+                state[f"{new_prefix}.{suffix}"] = state.pop(old_key)
+    current_state = model.state_dict()
+    for key in (
+        "modality_embeddings",
+        "decoder_modality_embeddings",
+    ):
+        if key not in state and key in current_state:
+            state[key] = current_state[key]
+    model.load_state_dict(state)
     return model, payload

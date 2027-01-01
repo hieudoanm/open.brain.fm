@@ -22,8 +22,8 @@ shift
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 detected_ref="$(git -C "$repo_root" branch --show-current 2>/dev/null || true)"
-repo="${STROKE_FM_REPO:-hieudoanm/stroke.fm}"
-ref="${STROKE_FM_REF:-${detected_ref:-master}}"
+repo="${OPEN_BRAIN_FM_REPO:-hieudoanm/open.brain.fm}"
+ref="${OPEN_BRAIN_FM_REF:-${detected_ref:-master}}"
 watch=false
 dry_run=false
 fields=()

@@ -301,7 +301,7 @@ def build_manifest(
             | {"target": target, "covariates": covariates}
         )
     return {
-        "format": "stroke-fm-cohort-manifest-v1",
+        "format": "open-brain-fm-cohort-manifest-v1",
         "dataset_id": dataset_id,
         "experiment": config.get("experiment") or config.get("name") or dataset_id,
         "task_type": config["target"].get("type", "regression"),
@@ -324,7 +324,7 @@ def write_manifest(manifest: dict[str, Any], output: str | Path) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="stroke-fm-cohort")
+    parser = argparse.ArgumentParser(prog="open-brain-fm-cohort")
     parser.add_argument("--config", type=Path, required=True, help="cohort experiment JSON")
     parser.add_argument("--bids-dataset-root", type=Path, required=True)
     parser.add_argument("--tensor-root", type=Path, required=True)

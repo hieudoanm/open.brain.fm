@@ -13,13 +13,13 @@ describe('OperationsSection', () => {
       'https://openneuro.org/datasets/ds000001'
     );
     expect(screen.getByText('MyConnectome')).toBeInTheDocument();
-    expect(screen.getByText(/960 fixed datasets/)).toBeInTheDocument();
+    expect(screen.getByText(/968 seed accessions/)).toBeInTheDocument();
     expect(screen.getByText(/44,002 participants/)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Inspect the full list' })
     ).toHaveAttribute(
       'href',
-      'https://github.com/hieudoanm/stroke.fm/blob/master/packages/pipelines/stroke/configs/catalog/openneuro_fmri.yaml'
+      'https://github.com/hieudoanm/open.brain.fm/blob/master/packages/data/pipelines/configs/catalog/openneuro_multimodal.yaml'
     );
     expect(
       screen.queryByText(/All public OpenNeuro MRI datasets/)

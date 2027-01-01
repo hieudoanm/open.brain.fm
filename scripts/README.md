@@ -1,6 +1,6 @@
 # scripts
 
-Helper scripts for `stroke.fm`. Run from the repository root unless noted
+Helper scripts for `open.brain.fm`. Run from the repository root unless noted
 otherwise.
 
 ## `ci.sh`
@@ -14,7 +14,7 @@ List the OpenNeuro dataset IDs recorded in the catalog config.
 ## `pipeline/`
 
 Directory — 6 entries: 01-openneuro-catalog.sh, 02-openneuro-production.sh,
-03-fmriprep-cifti.sh, 04-preprocess-fmri.sh, 05-train-foundation.sh,
+03-fmriprep-cifti.sh, 04-preprocess-multimodal.sh, 05-train-foundation.sh,
 06-stroke-finetune.sh.
 
 ## `trigger-workflow.sh`
@@ -24,4 +24,4 @@ Usage:
 
 ## `update-openneuro-registry.sh`
 
-Regenerate the OpenNeuro dataset registry via the pipeline package.
+Regenerate the multimodal OpenNeuro dataset registry via the pipeline package.

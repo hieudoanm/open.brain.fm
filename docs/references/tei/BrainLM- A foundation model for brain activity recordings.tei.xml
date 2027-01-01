@@ -1,0 +1,1263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main"></title>
+				<funder ref="#_btXzhcQ">
+					<orgName type="full">CAPES-Yale</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown"><licence/></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author>
+							<persName><forename type="first">Josue</forename><surname>Ortega</surname></persName>
+						</author>
+						<author>
+							<persName><forename type="first">Antonio</forename><forename type="middle">H</forename><surname>De</surname></persName>
+						</author>
+						<author>
+							<persName><forename type="first">O</forename><surname>Fonseca</surname></persName>
+							<affiliation key="aff1">
+								<orgName type="department">Interdepartmental Neuroscience Program</orgName>
+								<orgName type="institution">Yale University</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Syed</forename><forename type="middle">A</forename><surname>Rizvi</surname></persName>
+							<affiliation key="aff3">
+								<orgName type="department">Department of Computer Science</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Matteo</forename><surname>Rosati</surname></persName>
+							<affiliation key="aff4">
+								<orgName type="institution">Yale School of Medicine</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Christopher</forename><surname>Averill</surname></persName>
+							<affiliation key="aff2">
+								<orgName type="institution">Baylor College of Medicine</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">James</forename><forename type="middle">L</forename><surname>Cross</surname></persName>
+							<affiliation key="aff3">
+								<orgName type="department">Department of Computer Science</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Prateek</forename><surname>Mittal</surname></persName>
+							<affiliation key="aff3">
+								<orgName type="department">Department of Computer Science</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Emanuele</forename><surname>Zappala</surname></persName>
+							<affiliation key="aff8">
+								<orgName type="department">Department of Mathematics and Statistics</orgName>
+								<orgName type="institution">Idaho State University</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Rahul</forename><forename type="middle">M</forename><surname>Dhodapkar</surname></persName>
+							<affiliation key="aff5">
+								<orgName type="institution">University of Southern California</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Chadi</forename><forename type="middle">G</forename><surname>Abdallah</surname></persName>
+							<affiliation key="aff2">
+								<orgName type="institution">Baylor College of Medicine</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">David</forename><surname>Van Dijk</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">Wu Tsai Institute</orgName>
+							</affiliation>
+							<affiliation key="aff1">
+								<orgName type="department">Interdepartmental Neuroscience Program</orgName>
+								<orgName type="institution">Yale University</orgName>
+							</affiliation>
+							<affiliation key="aff3">
+								<orgName type="department">Department of Computer Science</orgName>
+							</affiliation>
+							<affiliation key="aff6">
+								<orgName type="institution">Interdepartmental Program in Computational Biology &amp; Bioinformatics</orgName>
+							</affiliation>
+							<affiliation key="aff7">
+								<orgName type="department">Cardiovascular Research Center</orgName>
+								<orgName type="institution">Yale University</orgName>
+							</affiliation>
+						</author>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date/>
+						</imprint>
+					</monogr>
+					<idno type="MD5">9BC6EDC54786CD954B957A9AF30AA2B6</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2027-01-01T11:55+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">0.9.1</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>We introduce the Brain Language Model (BrainLM), a foundation model for brain activity dynamics trained on 6,700 hours of fMRI recordings. Utilizing self-supervised masked-prediction training, BrainLM demonstrates proficiency in both fine-tuning and zero-shot inference tasks. Fine-tuning allows for the accurate prediction of clinical variables like age, anxiety, and PTSD as well as forecasting of future brain states. Critically, the model generalizes well to entirely new external cohorts not seen during training. In zero-shot inference mode, BrainLM can identify intrinsic functional networks directly from raw fMRI data without any network-based supervision during training. The model also generates interpretable latent representations that reveal relationships between brain activity patterns and cognitive states. Overall, BrainLM offers a versatile and interpretable framework for elucidating the complex spatiotemporal dynamics of human brain activity. It serves as a powerful "lens" through which massive repositories of fMRI data can be analyzed in new ways, enabling more effective interpretation and utilization at scale. The work demonstrates the potential of foundation models to advance computational neuroscience research.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2">RELATED WORK</head><p>Prior work has explored various machine-learning techniques for analyzing fMRI recordings. Earlier approaches focused on decoding cognitive states from activity patterns. Methods like SVM and neural networks were trained in a supervised fashion to classify fMRI data into stimulus categories or regress against variables of interest <ref type="bibr" target="#b16">(Horikawa &amp; Kamitani, 2017;</ref><ref type="bibr" target="#b15">Hoefle et al., 2018;</ref><ref type="bibr" target="#b1">Beliy et al., 2019)</ref>. However, these models learn representations tailored to specific tasks and struggle to generalize.</p><p>Recent work has aimed to obtain more transferable fMRI encodings without task-specific constraints. Techniques include training autoencoders to reconstruct recordings, learning to map recordings to a lower-dimensional space</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1">INTRODUCTION</head><p>Understanding how cognition and behavior arise from brain activity stands as one of the fundamental challenges in neuroscience research today. Functional magnetic resonance imaging (fMRI) has emerged as a critical tool for pursuing this goal by providing a noninvasive window into the working brain. fMRI measures blood oxygen level fluctuations that reflect regional neural activity. However, analyzing the massive, high-dimensional recordings produced by fMRI poses major challenges. The blood-oxygen-level dependent (BOLD) signals represent an indirect measure of brain function and can be difficult to interpret. Furthermore, fMRI data exhibits complex spatiotemporal dynamics, with critical dependencies across both space and time. Most existing analysis approaches fail to fully model these complex nonlinear interactions within and across recordings <ref type="bibr" target="#b33">(Seewoo et al., 2021)</ref>.</p><p>Prior fMRI analysis techniques have relied heavily on machine learning models designed for specific narrow tasks <ref type="bibr" target="#b34">(Takagi &amp; Nishimoto, 2023;</ref><ref type="bibr" target="#b25">Mozafari et al., 2020;</ref><ref type="bibr" target="#b28">Ozcelik et al., 2022)</ref>, hindering their generalizability. Traditional models also struggle to integrate information across the wealth of unlabeled fMRI data available. Hence, there is an ongoing need for flexible modeling frameworks that can truly capitalize on the scale and complexity of fMRI repositories.</p><p>Figure <ref type="figure">1</ref>: Overview of the BrainLM framework. The model was pretrained on 77,298 fMRI samples, summing to 6,700 hours of fMRI recordings. BrainLM is pretrained via spatiotemporal masking and reconstruction. After pretraining, BrainLM supports diverse capabilities through fine-tuning and zero-shot inference. Fine-tuning tasks demonstrate the prediction of future brain states and clinical variables from recordings. Zero-shot applications include inferring functional brain networks from attention weights. This highlights BrainLM's versatility as a foundation model for fMRI analysis.</p><p>Foundation models represent a new paradigm in artificial intelligence, shifting from narrow, task-specific training to more general and adaptable models <ref type="bibr" target="#b3">(Brown et al., 2020)</ref>. Inspired by breakthroughs in natural language processing, the foundation model approach trains versatile models on broad data at scale, enabling a wide range of downstream capabilities via transfer learning. Unlike previous AI systems designed for singular functions, foundation models exhibit general computational abilities that make them suitable for myriad real-world applications. Large language models like GPT have demonstrated the potential of this framework across diverse domains including healthcare, education, robotics, and more <ref type="bibr" target="#b2">(Bommasani et al., 2021;</ref><ref type="bibr" target="#b35">Wiggins &amp; Tejani, 2022;</ref><ref type="bibr" target="#b27">Orr et al., 2022;</ref><ref type="bibr" target="#b23">Mai et al., 2023)</ref>. Foundation models offer new opportunities to rethink challenges in neuroscience and medical imaging analysis.</p><p>Here, we introduce BrainLM, the first foundation model for fMRI recordings. BrainLM leverages a Transformer-based architecture to capture the spatiotemporal dynamics inherent in large-scale brain activity data. Pretraining on a massive corpus of raw fMRI recordings enables unsupervised representation learning without task-specific constraints (see Figure <ref type="figure">1</ref>). After pretraining, BrainLM supports diverse downstream applications via fine-tuning and zero-shot inference. We demonstrate BrainLM's capabilities on key tasks including prediction of future brain states, decoding cognitive variables, and discovery of functional networks. Together, these results highlight BrainLM's proficiency in both zero-shot and fine-tuning tasks. This work highlights the potential of applying large language models to advance neuroscience research. BrainLM is a foundation model for the community to build upon, providing more powerful computational tools to elucidate the intricate workings of the human brain. <ref type="bibr">lik et al., 2022)</ref>. However, most methods operate on small datasets, limiting their ability to learn robust generalizable representations. Our work is most closely related to recent efforts to apply masked autoencoders for unsupervised pretraining on fMRI data <ref type="bibr">(Chen et al., 2023a;</ref><ref type="bibr">b)</ref> or other neural recording modalities <ref type="bibr" target="#b37">(Zappala et al., 2022;</ref><ref type="bibr" target="#b12">Fonseca et al., 2023;</ref><ref type="bibr" target="#b36">Ye &amp; Pandarinath, 2021;</ref><ref type="bibr" target="#b21">Kostas et al., 2021)</ref>. However, these prior papers have focused on using the autoencoder pretraining only for visual cortex, and were trained on 1-2 orders of magnitude fewer data compared to BrainLM. Furthermore, all other fMRI models have only focused on applying the MAE framework for specific applications such as stimuli reconstruction. In contrast, BrainLM is a foundational model of all brain regions and has been trained on substantially more data which allows it to learn more powerful encodings of spatiotemporal fMRI patterns.</p><p>In addition, other work has focused on finding representational similarities between large language models and brain recordings <ref type="bibr" target="#b4">(Caucheteux et al., 2022;</ref><ref type="bibr" target="#b29">Pasquiou et al., 2022)</ref>. Work along this line has found high correlation between LLMs and specific brain areas such as language processing regions. However, this work does not focus on learning foundation models of brain dynamics nor finetuning their models for downstream biological tasks. These two are key differences between their approach and ours.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3">METHODS</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1">DATASETS AND PREPROCESSING</head><p>We leveraged two large-scale publicly available datasets -the UK Biobank (UKB) <ref type="bibr" target="#b24">(Miller et al., 2016)</ref> and the Human Connectome Project (HCP) <ref type="bibr" target="#b11">(Elam et al., 2021)</ref>. The UKB comprises a robust collection of 76,296 task-based and resting-state functional MRI (fMRI) recordings, accompanied by medical records, from a demographic spanning ages 40 to 69. Recordings were acquired on a Siemens 3T scanner at 0.735s temporal resolution. The HCP contains 1,002 high-quality fMRI recordings from healthy adults scanned at 0.72s resolution.</p><p>Our model was trained on 80% of the UKB dataset (61,038 recordings) and evaluated on the held-out 20% and the full HCP dataset. All recordings underwent standard preprocessing including motion correction, normalization, temporal filtering, and ICA denoising to prepare the data <ref type="bibr" target="#b32">(Salimi-Khorshidi et al., 2014;</ref><ref type="bibr" target="#b0">Abdallah, 2021)</ref>. To extract parcel-wise time series, we parcellated the brain into 424 regions using the AAL-424 atlas <ref type="bibr" target="#b26">(Nemati et al., 2020)</ref>. This yielded 424-dimensional scan sequences sampled at ª1 Hz. Robust scaling was applied by subtracting the median and dividing by the interquartile range computed across subjects for each parcel. In total, our training dataset comprised 6,700 hours of preprocessed fMRI activity patterns from 77,298 recordings across the two repositories. This large-scale corpus enabled unsupervised pretraining of BrainLM to learn robust functional representations.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2">MODEL ARCHITECTURE &amp; TRAINING PROCEDURE</head><p>Our model is based on a Transformer masked autoencoder structure, drawing inspiration from natural language processing designs like BERT <ref type="bibr" target="#b8">(Devlin et al., 2018)</ref> and Vision Transformer <ref type="bibr" target="#b9">(Dosovitskiy et al., 2020;</ref><ref type="bibr" target="#b13">He et al., 2022)</ref>. At its core, the model is a series of multi-headed selfattention layers that process visible (unmasked) as well as masked patches. The goal is to predict the original signal of the masked patches (refer to Figure <ref type="figure" target="#fig_0">2</ref>). Detailed implementation specifics are elaborated upon in the supplementary materials.</p><p>During training, we selected random subsequences spanning 200 timesteps from each fMRI recording. These parcel time series were then dissected into blocks of 20 timesteps, leading to 10 non-overlapping segments per subsequence. These segments were transformed into 512dimensional vectors, and a masking operation was performed at rates of 20%, 75%, or 90%. To facilitate model scaling to hundreds of millions of parameters, we design an alternative masking scheme directly inspired by patch-based image encoding in Computer Vision. We select a random subsequence of 200 timesteps from each fMRI recording, and treat the selected recording window of 424 parcels and 200 timesteps as a 2-dimensional image, where the 424 parcels are ordered by their Y-coordinate in 3D space. This scheme preserves locality of brain regions and allows for multi-parcel encoding of the fMRI recording which reduces the total amount of tokens. Note that parcels tend to be correlated in space, therefore, predicting masked parcels within a physical region makes the task significantly more difficult compared to the single-parcel encoding. Only the segments that remained unmasked were processed by a Transformer encoder, which consists of 4 self-attention layers and 4 heads. This was followed by a 2-layer Transformer decoder that processed both the masked and unmasked vectors. The training regimen involved batches of 512 samples, optimized via the Adam algorithm across a span of 100 epochs. The optimization goal was to minimize the mean squared error between the original and the reconstructed signals (visualized in Figure <ref type="figure" target="#fig_0">2</ref>). This pretrained model was subsequently leveraged for several tasks including zero-shot brain network inference, fine-tuning for clinical variable prediction, and prognostication of future time states.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.3">CLINICAL VARIABLE PREDICTION</head><p>To adapt BrainLM for predicting clinical variables from fMRI recordings, we augmented the pretrained encoder with a 3-layer MLP head. This was then trained to regress targets such as age, neuroticism, PTSD, and anxiety disorder scores. We used Z-score normalization for age. Neuroticism scores were adjusted through min-max scaling, aligning the distribution within the [0, 1] range. For both Post Traumatic Stress Disorder (PCL-5) and General Anxiety Disorder (GAD-7) scores, we first applied a log transformation to moderate their exponential distribution. This was followed by min-max scaling.</p><p>We conducted regression on clinical variables using data that BrainLM had not encountered during fine-tuning. For this, we reserved a subset of samples from the UKB test set for both fine-tuning and training SVM regressors. Our evaluation compared the performance of BrainLM with baseline models, using both raw input data and pretrained embeddings. To mitigate overfitting during the fine-tuning process, we introduced a 10% dropout to the activations of both the BrainLM encoder and its MLP head. We also evaluated the pretrained models on zeroshot regression using this same sample subset. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4">RESULTS</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.1">MODEL GENERALIZATION</head><p>To evaluate BrainLM's ability to generalize to new fMRI data, we tested its performance on heldout recordings from both the UKB test set as well as the independent HCP dataset.</p><p>On the UKB test data, BrainLM achieved an average R 2 score of 0.464 on the prediction of masked patches, indicating strong generalization on unseen recordings from the same distribution. Critically, BrainLM also generalized well to the HCP dataset, achieving a R 2 score of 0.278. Despite differences in cohort and acquisition details, BrainLM could effectively model brain dynamics in this entirely new distribution. Figure <ref type="figure" target="#fig_1">3</ref> shows sample reconstructions on both UKB and HCP recordings. We found that the model generalization scales with data size and model size, showing strong model scaling (see Figure <ref type="figure" target="#fig_2">4</ref>). Overall, these results demonstrate BrainLM's ability to learn robust representations of fMRI recordings that generalize across datasets. This highlights the advantages of large-scale pretraining for learning widely applicable models of brain activity. We will make all pretrained models available via Hugging Face.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.2">PREDICTION OF CLINICAL VARIABLES</head><p>One of the primary advantages of foundation models lies in their capability to fine-tune for specific downstream tasks, capitalizing on pretrained representations. An examination of the latent space reveals that our pretrained BrainLM model adeptly encodes information crucial to the clinical variables tied to fMRI recordings, as showcased in Table <ref type="table" target="#tab_0">14</ref> and Figure <ref type="figure" target="#fig_3">5</ref>. To delve deeper into BrainLM's clinical predictive capacity, we adapted the model to regress metadata variables from the UKB dataset. This involved enhancing the pretrained encoder with an MLP head and finetuning it to forecast variables such as age, neuroticism, PTSD, and anxiety disorder scores. For this fine-tuning stage, we utilized a subset of the UKB samples that had been set aside and were untouched during the training process. We then compared BrainLM's performance against other prevalent methodologies used in predicting clinical variables, referencing studies like <ref type="bibr" target="#b10">Drysdale et al. (2017)</ref>; <ref type="bibr" target="#b17">Iidaka (2015)</ref>. For a benchmark, we factored in the results from an SVM trained on raw data to predict these clinical outcomes. Impressively, across all the measured variables,  BrainLM consistently outperformed other methods, registering a notably lower mean squared error than the competing approaches, as detailed in Table <ref type="table" target="#tab_0">1</ref>. Additional gains from fine-tuning further demonstrate the benefits of initializing with a meaningfully pretrained model before tuning to a specific prediction task. We further explored the quality of the models' recording embeddings by assessing their zeroshot metadata regression performance. As seen in Supp. Table <ref type="table" target="#tab_0">17</ref>, performance scales with model size, indicating that larger models learn more clinically significant information during pretraining.</p><p>Overall, these results validate BrainLM's ability to uncover predictive signals within complex fMRI recordings. By leveraging large-scale pretraining and transfer learning, BrainLM offers a powerful framework for fMRI-based assessment of cognitive health and neural disorders. Ongoing work is exploring clinical prediction across a broader range of psychiatric, neurological, and neurodegenerative conditions.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.3">PREDICTION OF FUTURE BRAIN STATES</head><p>To evaluate whether BrainLM can capture spatiotemporal dynamics, we assessed its performance in extrapolating to future brain states. A subset of the UKB data was used to fine-tune the model to predict parcel activities at future time points. During fine-tuning, BrainLM was given 180 time-step sequences and trained to forecast the subsequent 20 time steps. We compared  against baseline models including LSTMs <ref type="bibr" target="#b14">(Hochreiter &amp; Schmidhuber, 1997)</ref>, NODE <ref type="bibr" target="#b5">(Chen et al., 2018;</ref><ref type="bibr" target="#b31">Rubanova et al., 2019)</ref>, and a non-pretrained version of BrainLM.</p><p>As depicted in Figure <ref type="figure" target="#fig_4">6</ref>, the fine-tuned BrainLM model significantly surpassed other methodologies when predicting future activity, demonstrating superior performance on both the UKB and HCP test sets. The version of BrainLM without pretraining exhibited a noticeable dip in performance, underscoring the value of pretraining for such tasks. The optimized BrainLM consistently and significantly recorded the least error across all predicted timesteps for the UKB data. For HCP this was significant for the initial 8 timesteps, as detailed in Figure <ref type="figure" target="#fig_4">6</ref>. This highlights BrainLM's robust capability to intuitively grasp the dynamics of fMRI.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.4">INTERPRETABILITY VIA ATTENTION ANALYSIS</head><p>A key feature of BrainLM is its interpretability. Through the visualization of self-attention weights, we can glean deeper insights into the model's internal representations. We calculated the average attention the BrainLM's CLS token allocated to each parcel during the encoding of fMRI recordings. As highlighted in Figure <ref type="figure" target="#fig_5">7</ref>, task recordings demonstrated a pronounced focus on the visual cortex compared to the resting state. This aligns seamlessly with the visual stimuli introduced during tasks. Furthermore, we observed distinctions in attention patterns when Table <ref type="table">2</ref>: Quantitative evaluation of extrapolation performance. Models were tasked with forecasting parcel activity 20 timesteps beyond observed data from the UKB dataset. We compare BrainLM to NODE <ref type="bibr" target="#b5">(Chen et al., 2018)</ref>, LatentODE <ref type="bibr" target="#b31">(Rubanova et al., 2019)</ref> and LSTM. BrainLM shows the best performance across all metrics: higher (R 2 ) and Pearson correlation coefficients (R), and lower mean squared error (MSE) between predicted and true future states. † MSEs for the larger BrainLM models are not comparable to other models given different normalization of recordings.</p><p>UKB HCP R 2 R MSE R 2 R M S E BrainLM 650M (fine-tuned) 0.098 0.313 0.019 † 0.061 0.253 0.018 † BrainLM 111M (fine-tuned) 0.095 0.309 0.020 † 0.056 0.244 0.018 † BrainLM 13M (fine-tuned) 0.086 0.280 0.648 0.028 0.185 0.568 Transformer 13M (w/o pre-training) 0.012 0.112 0.695 0.007 0.090 0.583 LSTM -0.001 0.151 0.704 -0.020 0.049 0.598 Neural ODE -0.577 0.001 1.083 -0.469 2.010e-4 0.857 Latent ODE 0.001 0.023 0.703 -0.003 -2.026e-4 0.588 comparing mild to severe depression, as indicated by the PHQ-9 scores. Notably, there was a pronounced emphasis on the frontal and limbic regions for severe depression cases in contrast to milder ones. Such attention distribution patterns resonate with an established understanding of functional shifts associated with depression, as referenced in <ref type="bibr" target="#b30">(Pizzagalli &amp; Roberts, 2022;</ref><ref type="bibr" target="#b18">Johnston-Wilson et al., 2000;</ref><ref type="bibr" target="#b22">Lai et al., 2000)</ref>. In sum, the attention maps acquired underscore BrainLM's adeptness at detecting clinically pertinent variations within functional networks. By illuminating the regions prioritized during the encoding process, the attention analysis enriches our interpretative capabilities, offering valuable neuroscientific insights. For a more comprehensive view of other clinical variables, refer to the supplementary Figure <ref type="figure">8</ref>.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.5">FUNCTIONAL NETWORK PREDICTION</head><p>We evaluated BrainLM's ability to segment parcels into intrinsic functional brain networks directly from fMRI activity patterns, without any network-based supervision. We organized parcels into 7 functional categories as delineated in previous cortical parcellation research. These groups encompassed visual, somatomotor, dorsal attention, ventral attention, limbic, frontoparietal, and default mode networks. For a held-out collection of 1,000 UKB recordings, we benchmarked various methodologies for classifying parcels into these 7 networks:</p><p>1) k-NN classifier using raw parcel time series data. 2) k-NN classifier leveraging parcel embeddings extracted from a variational autoencoder (VAE). This VAE, equipped with 3 encoding and 3 decoding layers, was trained to replicate time series while maintaining the same masking ratio and loss metrics as BrainLM. 3) k-NN classifier built on parcel embeddings from a 4-layer Graph Convolutional Network (GCN). This GCN was fine-tuned using a self-supervised maskingcentric goal, aiming to master parcel representations with a 75% masking ratio. 4) k-NN classifier grounded on BrainLM's self-attention weights between each parcel token and its counterparts.</p><p>For the classification process, we trained classifiers on 80% of the parcels for each recording, setting aside the rest 20% for evaluation. Notably, BrainLM's attention-driven approach distinctly surpassed the other methods, obtaining a parcel classification accuracy of 58.8% (refer to Table <ref type="table" target="#tab_1">3</ref>). In contrast, the k-NN classifier based on the GCN lagged, achieving only 25.9%.</p><p>These findings underscore BrainLM's strength in discerning functional brain topography purely from its pretraining phase. The self-attention maps provide meaningful insights about the network's identity, despite never encountering explicit labels during the training process.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5">DISCUSSION</head><p>This work presents BrainLM, the first foundation model for functional MRI analysis. By leveraging self-supervised pretraining on 6,700 hours of brain activity recordings, BrainLM demonstrates versatile capabilities for modeling, predicting, and interpreting human brain dynamics.</p><p>A key innovation lies in BrainLM's generalizable representations of fMRI recordings. The model achieves high accuracy in reconstructing masked brain activity sequences, even generalizing to held-out distributions. Furthermore, the model improves with an increased number of parameters showing that our approach scales with data and parameter size. This highlights the benefits of large-scale pretraining for learning robust encodings of spatiotemporal neural patterns.</p><p>BrainLM also provides a powerful framework for biomarker discovery. By fine-tuning, brain dynamics can be decoded to predict clinical variables and psychiatric disorders better than baseline models. This could enable non-invasive assessment of cognitive health using resting-state fMRI alone. Finally, without any network-based supervision, BrainLM identifies intrinsic functional connectivity maps directly from pretraining, clustering parcels into known systems. This demonstrates how self-supervised objectives can extract organizational principles fundamental to the brain.</p><p>There remain exciting areas for future work. Multi-modal training could integrate fMRI with additional recording modalities, such as EEG and MEG, or different brain-wise information such as structural, functional, and genomic data. Probing a wider range of cognitive states and combined regularization may yield more generalizable representations. In future work, we could assess zero-shot classification on expanded functional atlases beyond the 7 networks used here.</p><p>Overall, BrainLM provides a springboard for accelerated research at the intersection of neuroscience and AI. We hope that this work spurs further development of foundation models that can help elucidate the intricate workings of the human brain.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head>Figure 2 :</head><label>2</label><figDesc>Figure2: BrainLM architecture and training procedure. A) The fMRI recordings are compressed into 424 dimensions (parcels) (See Methods 3.1). The recordings are randomly trimmed to 200 time points. For each parcel, the temporal signal is split into patches of 20 time points each (blue dashed boxes). The resulting 4240 patches are converted into tokens via a learnable linear projection. B) From the total number of tokens (blue), a subset is masked (red), either randomly or at future timepoints. We then add the learnable spatial and temporal embeddings to each token. These visible tokens (blue) are then processed by a series of Transformer blocks (Encoder). The input to the Decoder is the full set of tokens, consisting of encoded visible tokens (green) and masked tokens (red). The Decoder also consists of Transformer blocks and ultimately projects the tokens back to data space. Finally, we compute the reconstruction loss between the prediction (purple) and the original input data (blue).</figDesc><graphic coords="4,127.80,60.26,356.41,224.68" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1"><head>Figure 3 :</head><label>3</label><figDesc>Figure 3: BrainLM reconstruction performance on held-out data. The model predictions (red) closely fit the ground truth recordings (black) of unseen data sampled from the cohort that the model was trained on (A, UKB) as well as data sampled from an external never-before-seen cohort (B, HCP). This demonstrates BrainLM's ability to generalize across subjects and datasets.</figDesc><graphic coords="5,147.60,45.86,316.82,259.34" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2"><head>Figure 4 :</head><label>4</label><figDesc>Figure 4: Reconstruction performance on masked fMRI recording patches at varying amounts of training data and model parameter sizes. Increasing model size and data scale consistently yields better performance at self-supervised reconstruction of signal information.</figDesc><graphic coords="6,207.00,81.85,197.98,164.53" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_3"><head>Figure 5 :</head><label>5</label><figDesc>Figure 5: BrainLM learns a latent space encoding clinically relevant information from fMRI recordings. For each fMRI, the CLS token is extracted as a summary representation. The collection of CLS tokens is then embedded into a 2D space using UMAP. The resulting embedding demonstrates organization based on gender (left) and age (right) of the subjects.</figDesc><graphic coords="6,137.70,306.91,336.61,120.02" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_4"><head>Figure 6 :</head><label>6</label><figDesc>Figure 6: BrainLM outperforms other models in extrapolating future brain states. Models were trained to predict parcel activity 20 timesteps beyond observed context data. The plot shows the mean squared error per timestep on held-out UKB and HCP recordings. BrainLM demonstrates significantly lower error in forecasting near-future brain states. This highlights how pretraining enables BrainLM to effectively learn spatiotemporal fMRI dynamics. The time points for which BrainLM has significantly (p &lt; 0.05) lower error than the other methods are identified with "*".</figDesc><graphic coords="7,127.80,255.90,356.42,186.66" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_5"><head>Figure 7 :</head><label>7</label><figDesc>Figure7: BrainLM attention maps reveal functional contrasts. A) Differences in parcel attention weights between task (left) and rest (right), and low and high depression scores (PHQ9). Task vs. resting state differences highlight changes in the visual cortex. Comparing the severity of depression, the difference highlights subcortical areas. B) Attention can localize parcels to 7 functional networks without supervision. This demonstrates BrainLM's ability to learn meaningful representations in an unsupervised manner.</figDesc><graphic coords="8,127.80,303.87,356.40,168.66" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_6"><graphic coords="2,108.00,60.26,396.01,176.71" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 1 :</head><label>1</label><figDesc>Results for the regression of the clinical variables. LSTM,GCN (Kipf &amp; Welling, 2016)  and BrainLM were trained with fMRI recordings as input. SVR and MLP used the correlation matrix of parcels as input into the model (see<ref type="bibr" target="#b10">Drysdale et al. (2017)</ref> and<ref type="bibr" target="#b17">Iidaka (2015)</ref> for more details). The values show the MSE (mean ± std).</figDesc><table><row><cell></cell><cell>Age</cell><cell>PTSD (PCL-5)</cell><cell>Anxiety (GAD-7)</cell><cell>Neuroticism</cell></row><row><cell>Raw data</cell><cell>2.0 ± 0.2219</cell><cell>0.034 ± 0.0027</cell><cell>0.172 ± 0.0066</cell><cell>0.160 ± 0.0137</cell></row><row><cell>SVR</cell><cell>0.659 ± 0.036</cell><cell>0.022 ± 0.004</cell><cell>0.090 ± 0.010</cell><cell>0.087 ± 0.008</cell></row><row><cell>MLP</cell><cell>0.693 ± 0.001</cell><cell>0.021 ± 0.0003</cell><cell>0.081 ± 0.001</cell><cell>0.079 ± 0.0005</cell></row><row><cell>LSTM</cell><cell>0.596 ± 0.040</cell><cell>0.019 ± 0.001</cell><cell>0.083 ± 0.0022</cell><cell>0.076 ± 0.002</cell></row><row><cell>GCN</cell><cell>0.862 ± 0.09</cell><cell>0.021 ± 0.002</cell><cell>0.083 ± 0.02</cell><cell>0.077 ± 0.006</cell></row><row><cell>BrainLM 13M</cell><cell>0.464 ± 0.0252</cell><cell>0.018 ± 0.0008</cell><cell>0.074 ± 0.0053</cell><cell>0.072 ± 0.0049</cell></row><row><cell>BrainLM 111M</cell><cell>0.503 ± 0.0207</cell><cell>0.015 ± 0.0003</cell><cell>0.073 ± 0.0031</cell><cell>0.069 ± 0.0038</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_1"><head>Table 3 :</head><label>3</label><figDesc>Comparing methods for functional region identification. Parcels from 1000 UKB recordings were categorized into 7 regions without supervision. A kNN classifier on BrainLM's selfattention maps achieved the highest accuracy, outperforming alternatives using raw data and other representation learning techniques.</figDesc><table><row><cell>Accuracy (%)</cell></row></table></figure>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head n="6">ACKNOWLEDGMENT</head><p>We thank the <rs type="institution">Yale Wu Tsai Institute</rs> for supporting JOC with a Postdoctoral Fellowship, the <rs type="funder">CAPES-Yale</rs> <rs type="programName">Graduate Scholars Program</rs> for support AHOF and are grateful to <rs type="person">Insu Han</rs> and <rs type="person">Amin Karbasi</rs> for their crucial insights and coding assistance in model training. Their contributions have significantly enhanced our research.</p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funding" xml:id="_btXzhcQ">
+					<orgName type="program" subtype="full">Graduate Scholars Program</orgName>
+				</org>
+			</listOrg>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Brain networks associated with covid-19 risk: Data from 3662 participants</title>
+		<author>
+			<persName><forename type="first">G</forename><surname>Chadi</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Abdallah</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Chronic Stress</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="page">24705470211066770</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">From voxels to pixels and back: Self-supervision in natural-image reconstruction from fmri</title>
+		<author>
+			<persName><forename type="first">Roman</forename><surname>Beliy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Guy</forename><surname>Gaziv</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Assaf</forename><surname>Hoogi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Francesca</forename><surname>Strappini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tal</forename><surname>Golan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Michal</forename><surname>Irani</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<biblScope unit="page">32</biblScope>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b2">
+	<monogr>
+		<title level="m" type="main">On the opportunities and risks of foundation models</title>
+		<author>
+			<persName><forename type="first">Rishi</forename><surname>Bommasani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Drew</forename><forename type="middle">A</forename><surname>Hudson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ehsan</forename><surname>Adeli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Russ</forename><surname>Altman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Simran</forename><surname>Arora</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Sydney Von Arx</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jeannette</forename><surname>Michael S Bernstein</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Antoine</forename><surname>Bohg</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Emma</forename><surname>Bosselut</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Brunskill</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2108.07258</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">Language models are few-shot learners</title>
+		<author>
+			<persName><forename type="first">Tom</forename><surname>Brown</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Benjamin</forename><surname>Mann</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Nick</forename><surname>Ryder</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Melanie</forename><surname>Subbiah</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jared</forename><forename type="middle">D</forename><surname>Kaplan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Prafulla</forename><surname>Dhariwal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Arvind</forename><surname>Neelakantan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Pranav</forename><surname>Shyam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Girish</forename><surname>Sastry</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Amanda</forename><surname>Askell</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in neural information processing systems</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+			<biblScope unit="volume">33</biblScope>
+			<biblScope unit="page" from="1877" to="1901" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Deep language algorithms predict semantic comprehension from brain activity</title>
+		<author>
+			<persName><forename type="first">Charlotte</forename><surname>Caucheteux</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Alexandre</forename><surname>Gramfort</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jean-Rémi</forename><surname>King</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Scientific reports</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">16327</biblScope>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Neural ordinary differential equations</title>
+		<author>
+			<persName><forename type="first">Yulia</forename><surname>Ricky Tq Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jesse</forename><surname>Rubanova</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">K</forename><surname>Bettencourt</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Duvenaud</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in neural information processing systems</title>
+		<imprint>
+			<biblScope unit="page">31</biblScope>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">Seeing beyond the brain: Conditional diffusion model with sparse masked modeling for vision decoding</title>
+		<author>
+			<persName><forename type="first">Zijiao</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jiaxin</forename><surname>Qing</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tiange</forename><surname>Xiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wan</forename><surname>Lin Yue</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Juan</forename><forename type="middle">Helen</forename><surname>Zhou</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition</title>
+		<meeting>the IEEE/CVF Conference on Computer Vision and Pattern Recognition</meeting>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+			<biblScope unit="page" from="22710" to="22720" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b7">
+	<monogr>
+		<author>
+			<persName><forename type="first">Zijiao</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jiaxin</forename><surname>Qing</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Juan</forename><forename type="middle">Helen</forename><surname>Zhou</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2305.11675</idno>
+		<title level="m">Cinematic mindscapes: High-quality video reconstruction from brain activity</title>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b8">
+	<monogr>
+		<author>
+			<persName><forename type="first">Jacob</forename><surname>Devlin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ming-Wei</forename><surname>Chang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kenton</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kristina</forename><surname>Toutanova</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Bert</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1810.04805</idno>
+		<title level="m">Pre-training of deep bidirectional transformers for language understanding</title>
+		<imprint>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b9">
+	<monogr>
+		<title level="m" type="main">An image is worth 16x16 words: Transformers for image recognition at scale</title>
+		<author>
+			<persName><forename type="first">Alexey</forename><surname>Dosovitskiy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lucas</forename><surname>Beyer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Alexander</forename><surname>Kolesnikov</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dirk</forename><surname>Weissenborn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xiaohua</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Thomas</forename><surname>Unterthiner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Mostafa</forename><surname>Dehghani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Matthias</forename><surname>Minderer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Georg</forename><surname>Heigold</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sylvain</forename><surname>Gelly</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2010.11929</idno>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b10">
+	<analytic>
+		<title level="a" type="main">Restingstate connectivity biomarkers define neurophysiological subtypes of depression</title>
+		<author>
+			<persName><forename type="first">Logan</forename><surname>Andrew T Drysdale</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jonathan</forename><surname>Grosenick</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Katharine</forename><surname>Downar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Farrokh</forename><surname>Dunlop</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yue</forename><surname>Mansouri</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Robert</forename><forename type="middle">N</forename><surname>Meng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Benjamin</forename><surname>Fetcho</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Desmond</forename><forename type="middle">J</forename><surname>Zebley</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Amit</forename><surname>Oathes</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Etkin</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Nature medicine</title>
+		<imprint>
+			<biblScope unit="volume">23</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="28" to="38" />
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b11">
+	<analytic>
+		<title level="a" type="main">The human connectome project: a retrospective</title>
+		<author>
+			<persName><forename type="first">Jennifer</forename><forename type="middle">Stine</forename><surname>Elam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Matthew</forename><forename type="middle">F</forename><surname>Glasser</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Michael</forename><forename type="middle">P</forename><surname>Harms</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Stamatios N Sotiropoulos</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gregory</forename><forename type="middle">C</forename><surname>Jesper Lr Andersson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sandra</forename><forename type="middle">W</forename><surname>Burgess</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Robert</forename><surname>Curtiss</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Linda</forename><forename type="middle">J</forename><surname>Oostenveld</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jan-Mathijs</forename><surname>Larson-Prior</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Schoffelen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">NeuroImage</title>
+		<imprint>
+			<biblScope unit="volume">244</biblScope>
+			<biblScope unit="page">118543</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b12">
+	<monogr>
+		<author>
+			<persName><forename type="first">Emanuele</forename><surname>Antonio H De O Fonseca</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Josue</forename><forename type="middle">Ortega</forename><surname>Zappala</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><surname>Caro</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Van Dijk</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2301.13338</idno>
+		<title level="m">Continuous spatiotemporal transformers</title>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b13">
+	<analytic>
+		<title level="a" type="main">Masked autoencoders are scalable vision learners</title>
+		<author>
+			<persName><forename type="first">Kaiming</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xinlei</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Saining</forename><surname>Xie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yanghao</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Piotr</forename><surname>Dollár</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ross</forename><surname>Girshick</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition</title>
+		<meeting>the IEEE/CVF Conference on Computer Vision and Pattern Recognition</meeting>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+			<biblScope unit="page" from="16000" to="16009" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Long short-term memory</title>
+		<author>
+			<persName><forename type="first">Sepp</forename><surname>Hochreiter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jürgen</forename><surname>Schmidhuber</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neural computation</title>
+		<imprint>
+			<biblScope unit="volume">9</biblScope>
+			<biblScope unit="issue">8</biblScope>
+			<biblScope unit="page" from="1735" to="1780" />
+			<date type="published" when="1997">1997</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">Identifying musical pieces from fmri data using encoding and decoding models</title>
+		<author>
+			<persName><forename type="first">Sebastian</forename><surname>Hoefle</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Annerose</forename><surname>Engel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Rodrigo</forename><surname>Basilio</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Vinoo</forename><surname>Alluri</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Petri</forename><surname>Toiviainen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Maurício</forename><surname>Cagy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jorge</forename><surname>Moll</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Scientific reports</title>
+		<imprint>
+			<biblScope unit="volume">8</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">2266</biblScope>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b16">
+	<analytic>
+		<title level="a" type="main">Generic decoding of seen and imagined objects using hierarchical visual features</title>
+		<author>
+			<persName><forename type="first">Tomoyasu</forename><surname>Horikawa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yukiyasu</forename><surname>Kamitani</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Nature communications</title>
+		<imprint>
+			<biblScope unit="volume">8</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">15037</biblScope>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b17">
+	<analytic>
+		<title level="a" type="main">Resting state functional magnetic resonance imaging and neural network classified autism and control</title>
+		<author>
+			<persName><forename type="first">Tetsuya</forename><surname>Iidaka</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Cortex</title>
+		<idno type="ISSN">0010-9452</idno>
+		<imprint>
+			<biblScope unit="volume">63</biblScope>
+			<biblScope unit="page" from="55" to="67" />
+			<date type="published" when="2015">2015</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b18">
+	<analytic>
+		<title level="a" type="main">Disease-specific alterations in frontal cortex brain proteins in schizophrenia, bipolar disorder, and major depressive disorder</title>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">D</forename><surname>Nl Johnston-Wilson</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Sims</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Hofmann</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Anderson</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Shore</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Torrey</forename><surname>Ef</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Robert</forename><forename type="middle">H</forename><surname>Yolken</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Molecular psychiatry</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="issue">2</biblScope>
+			<biblScope unit="page" from="142" to="149" />
+			<date type="published" when="2000">2000</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b19">
+	<monogr>
+		<title level="m" type="main">Auto-encoding variational bayes</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Diederik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Max</forename><surname>Kingma</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Welling</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1312.6114</idno>
+		<imprint>
+			<date type="published" when="2013">2013</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b20">
+	<monogr>
+		<title level="m" type="main">Semi-supervised classification with graph convolutional networks</title>
+		<author>
+			<persName><forename type="first">N</forename><surname>Thomas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Max</forename><surname>Kipf</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Welling</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1609.02907</idno>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b21">
+	<analytic>
+		<title level="a" type="main">Bendr: using transformers and a contrastive self-supervised learning task to learn from massive amounts of eeg data</title>
+		<author>
+			<persName><forename type="first">Demetres</forename><surname>Kostas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Stephane</forename><surname>Aroca-Ouellette</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Frank</forename><surname>Rudzicz</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Human Neuroscience</title>
+		<imprint>
+			<biblScope unit="page">253</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">Reduction of orbital frontal cortex volume in geriatric depression</title>
+		<author>
+			<persName><forename type="first">Te-Jen</forename><surname>Lai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Martha</forename><forename type="middle">E</forename><surname>Payne</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christopher</forename><forename type="middle">E</forename><surname>Byrum</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">C</forename><surname>Steffens</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Ranga</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Krishnan</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Biological psychiatry</title>
+		<imprint>
+			<biblScope unit="volume">48</biblScope>
+			<biblScope unit="issue">10</biblScope>
+			<biblScope unit="page" from="971" to="975" />
+			<date type="published" when="2000">2000</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b23">
+	<monogr>
+		<title level="m" type="main">On the opportunities and challenges of foundation models for geospatial artificial intelligence</title>
+		<author>
+			<persName><forename type="first">Gengchen</forename><surname>Mai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Weiming</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jin</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Suhang</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Deepak</forename><surname>Mishra</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ninghao</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Song</forename><surname>Gao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tianming</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gao</forename><surname>Cong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yingjie</forename><surname>Hu</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2304.06798</idno>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b24">
+	<analytic>
+		<title level="a" type="main">Multimodal population brain imaging in the uk biobank prospective epidemiological study</title>
+		<author>
+			<persName><forename type="first">Karla</forename><forename type="middle">L</forename><surname>Miller</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Fidel</forename><surname>Alfaro-Almagro</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Neal</forename><forename type="middle">K</forename><surname>Bangerter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">L</forename><surname>Thomas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Essa</forename><surname>Yacoub</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Junqian</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andreas</forename><forename type="middle">J</forename><surname>Bartsch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Saad</forename><surname>Jbabdi</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Stamatios N Sotiropoulos</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Jesper Lr Andersson</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Nature neuroscience</title>
+		<imprint>
+			<biblScope unit="volume">19</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<biblScope unit="page" from="1523" to="1536" />
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b25">
+	<analytic>
+		<title level="a" type="main">Reconstructing natural scenes from fmri patterns using bigbigan</title>
+		<author>
+			<persName><forename type="first">Milad</forename><surname>Mozafari</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Leila</forename><surname>Reddy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Rufin</forename><surname>Vanrullen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">2020 International joint conference on neural networks (IJCNN)</title>
+		<imprint>
+			<publisher>IEEE</publisher>
+			<date type="published" when="2020">2020</date>
+			<biblScope unit="page" from="1" to="8" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">A unique brain connectome fingerprint predates and predicts response to antidepressants</title>
+		<author>
+			<persName><forename type="first">Samaneh</forename><surname>Nemati</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Teddy</forename><forename type="middle">J</forename><surname>Akiki</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jeremy</forename><surname>Roscoe</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yumeng</forename><surname>Ju</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Christopher</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Samar</forename><surname>Averill</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Arpan</forename><surname>Fouda</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shane</forename><surname>Dutta</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">John</forename><forename type="middle">H</forename><surname>Mckie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">F</forename><surname>Krystal</surname></persName>
+		</author>
+		<author>
+			<persName><surname>William Deakin</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IScience</title>
+		<imprint>
+			<biblScope unit="volume">23</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b27">
+	<analytic>
+		<title level="a" type="main">Data management opportunities for foundation models</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Laurel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Karan</forename><surname>Orr</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christopher</forename><surname>Goel</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Ré</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">CIDR</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b28">
+	<analytic>
+		<title level="a" type="main">Reconstruction of perceived images from fmri patterns and semantic brain exploration using instanceconditioned gans</title>
+		<author>
+			<persName><forename type="first">Furkan</forename><surname>Ozcelik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bhavin</forename><surname>Choksi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Milad</forename><surname>Mozafari</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Leila</forename><surname>Reddy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Rufin</forename><surname>Vanrullen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">2022 International Joint Conference on Neural Networks (IJCNN)</title>
+		<imprint>
+			<publisher>IEEE</publisher>
+			<date type="published" when="2022">2022</date>
+			<biblScope unit="page" from="1" to="8" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b29">
+	<monogr>
+		<title level="m" type="main">Neural language models are not born equal to fit brain data, but training helps</title>
+		<author>
+			<persName><forename type="first">Alexandre</forename><surname>Pasquiou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yair</forename><surname>Lakretz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">John</forename><surname>Hale</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bertrand</forename><surname>Thirion</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christophe</forename><surname>Pallier</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2207.03380</idno>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b30">
+	<analytic>
+		<title level="a" type="main">Prefrontal cortex and depression</title>
+		<author>
+			<persName><forename type="first">Diego</forename><forename type="middle">A</forename><surname>Pizzagalli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Angela</forename><forename type="middle">C</forename><surname>Roberts</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuropsychopharmacology</title>
+		<imprint>
+			<biblScope unit="volume">47</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="225" to="246" />
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b31">
+	<analytic>
+		<title level="a" type="main">Latent ordinary differential equations for irregularly-sampled time series</title>
+		<author>
+			<persName><forename type="first">Yulia</forename><surname>Rubanova</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ricky Tq</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">K</forename><surname>Duvenaud</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in neural information processing systems</title>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+			<biblScope unit="volume">32</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b32">
+	<analytic>
+		<title level="a" type="main">Automatic denoising of functional mri data: combining independent component analysis and hierarchical fusion of classifiers</title>
+		<author>
+			<persName><forename type="first">Gholamreza</forename><surname>Salimi-Khorshidi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gwenaëlle</forename><surname>Douaud</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Matthew</forename><forename type="middle">F</forename><surname>Christian F Beckmann</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ludovica</forename><surname>Glasser</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Stephen</forename><forename type="middle">M</forename><surname>Griffanti</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Smith</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroimage</title>
+		<imprint>
+			<biblScope unit="volume">90</biblScope>
+			<biblScope unit="page" from="449" to="468" />
+			<date type="published" when="2014">2014</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b33">
+	<analytic>
+		<title level="a" type="main">An analytical workflow for seed-based correlation and independent component analysis in interventional resting-state fmri studies</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Bhedita</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Alexander</forename><forename type="middle">C</forename><surname>Seewoo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kirk</forename><forename type="middle">W</forename><surname>Joos</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Feindel</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroscience research</title>
+		<imprint>
+			<biblScope unit="volume">165</biblScope>
+			<biblScope unit="page" from="26" to="37" />
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b34">
+	<analytic>
+		<title level="a" type="main">High-resolution image reconstruction with latent diffusion models from human brain activity</title>
+		<author>
+			<persName><forename type="first">Yu</forename><surname>Takagi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shinji</forename><surname>Nishimoto</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition</title>
+		<meeting>the IEEE/CVF Conference on Computer Vision and Pattern Recognition</meeting>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+			<biblScope unit="page" from="14453" to="14463" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b35">
+	<analytic>
+		<title level="a" type="main">On the opportunities and risks of foundation models for natural language processing in radiology</title>
+		<author>
+			<persName><forename type="first">F</forename><surname>Walter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ali</forename><forename type="middle">S</forename><surname>Wiggins</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Tejani</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Radiology: Artificial Intelligence</title>
+		<imprint>
+			<biblScope unit="volume">4</biblScope>
+			<biblScope unit="issue">4</biblScope>
+			<biblScope unit="page">220119</biblScope>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b36">
+	<monogr>
+		<author>
+			<persName><forename type="first">Joel</forename><surname>Ye</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Chethan</forename><surname>Pandarinath</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2108.01210</idno>
+		<title level="m">Representation learning for neural population activity with neural data transformers</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b37">
+	<monogr>
+		<author>
+			<persName><forename type="first">Emanuele</forename><surname>Zappala</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Antonio</forename><surname>Henrique De Oliveira Fonseca</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Josue</forename><forename type="middle">Ortega</forename><surname>Caro</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><surname>Van Dijk</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2209.15190</idno>
+		<title level="m">Neural integral equations</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

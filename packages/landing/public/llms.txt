@@ -1,7 +1,7 @@
-# stroke.fm
+# open.brain.fm
 
-> stroke.fm catalogues public OpenNeuro fMRI datasets, orchestrates fMRIPrep fsLR CIFTI preprocessing and masked foundation-model training on GitHub Actions, validates participant-disjoint stroke cohorts, and publishes verified model artifacts.
+> open.brain.fm is an executable recipe for training a multimodal brain foundation model from open neural data: govern OpenNeuro data, standardize modality-aware preprocessing, patchify space-time windows, pretrain a shared masked transformer across fMRI, EEG, MEG, fNIRS, iEEG, and OPM-MEG, and validate participant-disjoint transfer before release.
 
-- Site: https://hieudoanm.github.io/stroke.fm/
-- Source: https://github.com/hieudoanm/stroke.fm
+- Site: https://hieudoanm.github.io/open.brain.fm/
+- Source: https://github.com/hieudoanm/open.brain.fm
 - License: MIT

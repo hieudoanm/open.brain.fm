@@ -1,0 +1,1332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">BRAINBERT: SELF-SUPERVISED REPRESENTATION LEARNING FOR INTRACRANIAL RECORDINGS</title>
+				<funder ref="#_5xzJPWU">
+					<orgName type="full">United States Air Force Artificial Intelligence Accelerator</orgName>
+				</funder>
+				<funder>
+					<orgName type="full">United States Air Force Research Laboratory</orgName>
+				</funder>
+				<funder ref="#_99mBReu">
+					<orgName type="full">Center for Brains, Minds, and Machines, NSF</orgName>
+				</funder>
+				<funder ref="#_fb9a9N5 #_zBStzTj">
+					<orgName type="full">Office of Naval Research</orgName>
+				</funder>
+				<funder ref="#_Eudndfa">
+					<orgName type="full">MIT CSAIL Systems that Learn Initiative</orgName>
+				</funder>
+				<funder ref="#_T4CZ2F5">
+					<orgName type="full">DARPA</orgName>
+				</funder>
+				<funder ref="#_T7m3jjc">
+					<orgName type="full">National Science Foundation</orgName>
+					<orgName type="abbreviated">NSF</orgName>
+				</funder>
+				<funder>
+					<orgName type="full">DARPA Artificial Social Intelligence for Successful Teams</orgName>
+					<orgName type="abbreviated">ASIST</orgName>
+				</funder>
+				<funder ref="#_xRwVZvR">
+					<orgName type="full">Air Force Office of Scientific Research</orgName>
+					<orgName type="abbreviated">AFOSR</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability  status="unknown">
+					<licence/>
+				</availability>
+				<date type="published" when="2023-02-28">28 Feb 2023</date>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author>
+							<persName><forename type="first">Christopher</forename><surname>Wang</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Vighnesh</forename><surname>Subramaniam</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Adam</forename><surname>Yaari</surname></persName>
+							<email>yaari@mit.edu</email>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Gabriel</forename><surname>Kreiman</surname></persName>
+							<email>gabriel.kreiman@tch.harvard.edu</email>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Boris</forename><surname>Katz</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Ignacio</forename><surname>Cases</surname></persName>
+							<email>cases@mit.edu</email>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Andrei</forename><surname>Barbu</surname></persName>
+							<email>abarbu@mit.edu</email>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Mit</forename><surname>Csail</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="department">Boston Children&apos;s Hospital</orgName>
+								<orgName type="institution">Harvard Medical School</orgName>
+							</affiliation>
+						</author>
+						<title level="a" type="main">BRAINBERT: SELF-SUPERVISED REPRESENTATION LEARNING FOR INTRACRANIAL RECORDINGS</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date type="published" when="2023-02-28">28 Feb 2023</date>
+						</imprint>
+					</monogr>
+					<idno type="MD5">76F05BCDB7B1B3E70CAE812F7C01952B</idno>
+					<idno type="arXiv">arXiv:2302.14367v1[cs.LG]</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2027-01-01T11:56+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">0.9.1</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>We create a reusable Transformer, BrainBERT, for intracranial field potential recordings bringing modern representation learning approaches to neuroscience. Much like in NLP and speech recognition, this Transformer enables classifying complex concepts, i.e., decoding neural data, with higher accuracy and with much less data by being pretrained in an unsupervised manner on a large corpus of unannotated neural recordings. Our approach generalizes to new subjects with electrodes in new positions and to unrelated tasks showing that the representations robustly disentangle the neural signal. Just like in NLP where one can study language by investigating what a language model learns, this approach enables investigating the brain by studying what a model of the brain learns. As a first step along this path, we demonstrate a new analysis of the intrinsic dimensionality of the computations in different areas of the brain. To construct BrainBERT, we combine super-resolution spectrograms of neural data with an approach designed for generating contextual representations of audio by masking. In the future, far more concepts will be decodable from neural recordings by using representation learning, potentially unlocking the brain like language models unlocked language.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1">INTRODUCTION</head><p>Methods that analyze neural recordings have an inherent tradeoff between power and explainability. Linear decoders, by far the most popular, provide explainability; if something is decodable, it is computed and available in that area of the brain. The decoder itself is unlikely to be performing the task we want to decode, instead relying on the brain to do so. Unfortunately, many interesting tasks and features may not be linearly decodable from the brain for many reasons including a paucity of annotated training data, noise from nearby neural processes, and the inherent spatial and temporal resolution of the instrument. More powerful methods that perform non-linear transformations have lower explainability: there is a danger that the task is not being performed by the brain, but by the decoder itself. In the limit, one could conclude that object class is computed by the retina using a CNN-based decoder but it is well established that the retina does not contain explicit information about objects. Self-supervised representation learning provides a balance between these two extremes. We learn representations that are generally useful for representing neural recordings, without any knowledge of a task being performed, and then employ a linear decoder.</p><p>The model we present here, BrainBERT<ref type="foot" target="#foot_0">foot_0</ref> , learns a complex non-linear transformation of neural data using a Transformer. Using BrainBERT, one can linearly decode neural recordings with much higher accuracy and with far fewer examples than from raw features. BrainBERT is pretrained once across a pool of subjects, and then provides off-the-shelf capabilities for analyzing new subjects with new electrode locations even when data is scarce. Neuroscientific experiments tend to have little data in comparison to other machine learning settings, making additional sample efficiency critical. Other applications, such as brain-computer interfaces can also benefit from shorter training regimes, as well as from BrainBERT's significant performance improvements. In addition, the embeddings of the neural data provide a new means by which to investigate the brain. BrainBERT provides contextualized neural embeddings, in the same way that masked language modeling provides contextual word embeddings. Such methods have proven themselves in areas like speech recognition where a modest amount of speech, 200 to 400 hours, leads to models from which one can linearly decode the word being spoken. We use a comparable amount of recordings, 43.7 hours across all subjects (4,551 electrode-hours), of unannotated neural recordings to build similarly reusable and robust representations.</p><p>To build contextualized embeddings, BrainBERT borrows from masked language modeling <ref type="bibr" target="#b8">(Devlin et al., 2019)</ref> and masked audio modeling <ref type="bibr" target="#b3">(Baevski et al., 2020;</ref><ref type="bibr" target="#b27">Liu et al., 2021)</ref>. Given neural activity, as recorded by a stereo-electroencephalographic (SEEG) probe, we compute a spectrogram per electrode. We mask random parts of that spectrogram and train BrainBERT to produce embeddings from which the original can be reconstructed. But unlike speech audio, neural activity has fractal and scale-free characteristics <ref type="bibr" target="#b29">(Lutzenberger et al., 1995;</ref><ref type="bibr" target="#b12">Freeman, 2005)</ref>, meaning that similar patterns appear at different time scales and different frequencies, and identifying these patterns is often a challenge. To that end, we adapt modern neural signal processing techniques for producing superresolution time-frequency representations of neurophysiological signals <ref type="bibr" target="#b32">(Moca et al., 2021)</ref>. Such techniques come with a variable trade-off in time-frequency resolution, which we account for in our adaptive masking strategy. Finally, the activity captured by intracranial electrodes is often sparse. To incentivize the model to better represent short-bursts of packet activity, we use a content-aware loss that places more weight on non-zero spectrogram elements.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Our contributions are:</head><p>1. the BrainBERT model -a reusable, off-the-shelf, subject-agnostic, and electrode-agnostic model that provides embeddings for intracranial recordings, 2. a demonstration that BrainBERT systematically improves the performance of linear decoders, 3. a demonstration that BrainBERT generalizes to previously unseen subjects with new electrode locations, and 4. a novel analysis of the intrinsic dimensionality of the computations performed by different parts of the brain made possible by BrainBERT embeddings.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2">METHOD</head><p>The core of BrainBERT is a stack of Transformer encoder layers <ref type="bibr" target="#b38">(Vaswani et al., 2017)</ref>. In pretraining, BrainBERT receives an unannotated time-frequency representation of the neural signal as input. This input is randomly masked, and the model learns to reconstruct the missing portions. The pretrained BrainBERT weights can then be combined with a classification head and trained on decoding tasks using supervised data.</p><p>Architecture Given the voltage measurements x ∈ R r•t of a single electrode sampled at rate r for t seconds, we first find the time-frequency representation Φ(x) = Y ∈ R n×m , which has n frequency channels and m time frames. BrainBERT is built around a Transformer encoder stack core <ref type="bibr" target="#b38">(Vaswani et al., 2017)</ref> with N layers, each with H attention heads and intermediate hidden dimension d h . The inputs to the first layer are non-contextual embeddings for each time frame, E 0 in = (W in Y + P ), which are produced using a weight matrix W in ∈ R d h ×n and combined with a static positional embedding P <ref type="bibr" target="#b8">(Devlin et al., 2019)</ref>. Each layer applies self-attention and a feed forward layer to the input, with layer normalization <ref type="bibr" target="#b1">(Ba et al., 2016)</ref> and dropout <ref type="bibr" target="#b36">(Srivastava et al., 2014)</ref> being applied after each. The outputs E j out of the j-th layer, become the inputs to the (j +1)-th layer. The outputs of BrainBERT are E N out , the outputs at the N -th layer. During pretraining, the hidden-layer outputs from the top of the stack are passed as input to a spectrogram prediction head, which is a stacked linear network with a single hidden layer, GeLU activation <ref type="bibr" target="#b16">(Hendrycks &amp; Gimpel, 2016)</ref>, and layer normalization.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Time-frequency representations</head><p>BrainBERT can take two different types of time-frequency representations as input: the Short-Time Fourier Transform (STFT) and the superlet transform <ref type="bibr" target="#b32">(Moca et al., 2021)</ref>, which is a composite of Morlet wavelet transforms; see appendix A.</p><p>Due to the Heisenberg-Gabor uncertainty principle, there exists an inherent trade-off between the time and frequency resolution that any representation can provide. The most salient difference between the STFT and superlet transform is the way they handle this trade-off. For the STFT, resolution is fixed for all frequencies. For the superlet transform, temporal resolution increases with frequency. This is a well-motivated choice for neural signal, where high frequency oscillations are tightly localized in time.</p><p>For both types of representations, the spectrograms are z-scored per frequency bin. This is done in order to better reveal oscillations at higher frequencies, which are usually hidden by the lower frequencies that typically dominate in power. Additionally, the z-score normalization makes Brain-BERT agnostic to the role that each frequency band might play for different tasks. Specific frequency bands have previously been implicated in different cognitive processes such as language <ref type="bibr" target="#b2">(Babajani-Feremi et al., 2016)</ref>, emotion <ref type="bibr" target="#b9">(Drane et al., 2021)</ref>, and vision <ref type="bibr" target="#b21">(Jia et al., 2013)</ref>. By intentionally putting all frequency bands on equal footing, we ensure that BrainBERT embeddings will be generic and useful for a wide variety of tasks.</p><p>Pretraining During pretraining, a masking strategy is applied to the time-frequency representation Y ∈ R n×m , and an augmented view of the spectrogram, Ỹ, is produced. Given Ỹ, BrainBERT creates representations for a spectrogram prediction network, which produces a reconstruction Ŷ of the original signal; see fig. <ref type="figure" target="#fig_0">1</ref>.d.</p><p>For the STFT, we adapt the masking strategy of <ref type="bibr" target="#b27">Liu et al. (2021)</ref>, in which the spectrogram is corrupted at randomly chosen time and frequency intervals. The width of each time-mask is a randomly chosen integer from the range [step time min , step time max ]. Following <ref type="bibr" target="#b8">Devlin et al. (2019)</ref>, intervals selected for masking are probabilistically either left untouched (probability p ID ), replaced with a random slice of the same spectrogram (probability p replace ), or filled in with zeros otherwise; see appendix D for the pseudocode summary and parameter settings. The procedure for masking frequency intervals is similar, but the width is chosen from the range [step freq min , step freq max ]. For the superlet model, we use an adaptive masking scheme that reflects the variable trade-off in time-frequency resolution made by the continuous wavelet transform. The temporal width of the time mask increases with the inverse of frequency. Similarly, when masking frequencies, more channels are masked at higher frequencies; see appendix C for parameters.</p><p>The model is optimized according to a novel content aware loss. For speech audio modeling, it is typical to use an L1 reconstruction loss <ref type="bibr" target="#b26">(Liu et al., 2020;</ref><ref type="bibr">2021)</ref>:</p><formula xml:id="formula_0">L L = 1 |M | (i,j)∈M Y i,j -Ŷi,j<label>(1)</label></formula><p>where M is the set of masked spectrogram positions.</p><p>But intracranial neural signal is characterized by spiking activity and short oscillation bursts. Furthermore, since the spectrogram is z-scored along the time-axis, approximately 68% of the z-scored spectrogram is 0 or &lt; 1. So, with just a bare reconstruction loss, the model tends to predict 0 for most of the masked portions, especially in the early stages of pretraining. To discourage this and to speed convergence, we add a term to the loss which incentivizes the faithful reconstruction of the spectrogram elements that are γ far away from 0, for some threshold γ.</p><formula xml:id="formula_1">L C = 1 |{(i, j) | Y i,j &gt; γ}| (i,j)|(i,j)∈M,Yi,j &gt;γ Y i,j -Ŷi,j<label>(2)</label></formula><p>This incentivizes the model to faithfully represent those portions of the signal where neural processes are most likely occurring.</p><p>Then, our loss function is:</p><formula xml:id="formula_2">L = L L + αL C<label>(3)</label></formula><p>Fine-tuning After pretraining, BrainBERT can be used as a feature extractor for a linear classifier. Then, given an input spectrogram Y ∈ R n×2l , the features are E = BrainBERT(Y). For a window size k, the center 2k features are W = E :,l-k:l+k , and the input to the classification network is the vector resulting from taking the mean of W along the time (first) axis. We use k = 5, which corresponds with a time duration of ≈ 244ms. During training, BrainBERT's weights can either be frozen (no fine-tuning) or they can be updated along with the classification head (fine-tuning). Fine-tuning uses more compute resources, but often results in better performance. We explore both use cases in this work.</p><p>Data Invasive intracranial field potential recordings were collected during 26 sessions from 10 subjects (5 male, 5 female; aged 4-19, µ 11.9, σ 4.6) with pharmacologically intractable epilepsy. Approximately, 4.37 hours of data were collected from each subject; see appendix J. During each session, subjects watched a feature length movie in a quiet room while their neural data was recorded at a rate of 2kHz. Brain activity was measured from electrodes on stereo-electroencephalographic (SEEG) probes, following the methods of <ref type="bibr" target="#b28">Liu et al. (2009)</ref>. Across all subjects, data was recorded from a total of 1,688 electrodes, with a mean of 167 electrodes per subject. Line noise was removed and the signal was Laplacian re-referenced <ref type="bibr" target="#b24">(Li et al., 2018)</ref>. During pretraining, data from all subjects and electrodes is segmented into 5s intervals, and all segments are combined into a single training pool. The complete preprocessing pipeline is described in appendix F.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3">EXPERIMENTS</head><p>For pretraining purposes, neural recordings from 19 of the sessions (µ duration = 2.3hrs) was selected, and the remaining 7 sessions (µ duration = 2.55hrs) were held out to evaluate performance on decoding tasks; see section 3 Tasks. All ten subjects are represented in the pretraining data. In total,</p><p>Published as a conference paper at ICLR 2023 Sentence onset Speech/Nonspeech Pitch Volume Task Avg. Linear (.25s, time domain) .54 ± .04 .52 ± .03 .48 ± .09 .54 ± .09 .52 ± .07 Linear (5s, time domain) .63 ± .04 .58 ± .06 .58 ± .07 .56 ± .19 .59 ± .11 Linear (.25s, STFT) .60 ± .04 .53 ± .04 .51 ± .06 .52 ± .06 .54 ± .06 Linear (.25s, superlet) .59 ± .03 .53 ± .03 .52 ± .06 .53 ± .08 .54 ± .06 Deep NN (5s, 5 FF layers)</p><p>.72 ± .10 .67 ± .08 .57 ± .06 .54 ± .11 .63 ± .12</p><p>BrainBERT (STFT) .82 ± .07 .93 ± .03 .75 ± .03 .83 ± .09 .83 ± .09 random initialization .68 ± .10 .59 ± .11 .50 ± .05 .61 ± .11 .60 ± .12 without content aware loss .81 ± .07 .90 ± .12 .68 ± .06 .84 ± .04 .81 ± .11 <ref type="bibr">BrainBERT (superlet)</ref> .78 ± .08 .86 ± .06 .62 ± .05 .70 ± .10 .74 ± .12 random initialization .66 ± .09 .54 ± .04 .52 ± .07 .60 ± .05 .58 ± .09 without content aware loss .74 ± .12 .79 ± .14 .59 ± .05 .70 ± .13 .71 ± .14 without adaptive mask .78 ± .08 .86 ± .05 .70 ± .04 .76 ± .06 .77 ± .08</p><p>Table <ref type="table">1</ref>: BrainBERT improves the performance of linear decoders across a wide range of tasks.</p><p>The tasks vary from low-level perceptual tasks like determining the volume of the audio that the subject heard, mid-level tasks like determining if the subject is listening to speech, and high-level tasks like determining if the subject heard the start of a new sentence as opposed to some other audio of speech. Five baselines (top): four linear decoders with varying receptive fields (taking as input either 0.25s and 5s of the neural recordings) and varying input modalities (the time-domain signal or spectorgrams computed by STFT or Superlets). BrainBERT with either STFT or Superlets (bottom). A linear decoder is trained on top of the embeddings from BrainBERT, jointly tuning both the parameters of BrainBERT and the linear decoder. See Table <ref type="table">2</ref> for results where BrainBERT is held fixed. Results are reported on the 10 best-performing electrodes (as measured by AUC) selected with the linear model (5s, time domain) model. This ensures that results are biased away from BrainBERT and toward the linear decoders. Despite this, BrainBERT significantly outperforms any other decoders, often by very large margins. Five different ablations are described in the text.</p><p>there are 21 unique movies represented across all sessions -the set of movies used in pretraining does not overlap with the held-out sessions. From this held-out set, for each task, session, and electrode, we extract annotated examples. Each example corresponds with a time-segment of the session recordings with time stamp t. Depending on the classifier architecture, the input for each example is either 0.25s or 5s of surrounding context, centered on t. The time-segments in each split are consistent across electrodes.</p><p>We run two sets of experiments, pretraining BrainBERT separately on both STFT and superlet representations. Pretraining examples are obtained by segmenting the neural recordings into 5s intervals.</p><p>Tasks To demonstrate BrainBERT's abilities to assist with a wide range of classification tasks, we demonstrate it on four such tasks. Tasks range from low-level perception such as determining the volume of the audio the subject is listening to, to mid-level tasks such as determining if the subject is hearing speech or non-speech, as well as the pitch of the overheard words, and higher-level tasks such as determining if the subject just heard the onset of a sentence as opposed to non-speech sounds.</p><p>BrainBERT is pretrained without any knowledge of these tasks.</p><p>Volume of the audio was computed automatically from the audio track of the movie. Segments of neural recordings that corresponded to where audio track that was one standard deviation above or below the mean in terms of volume were selected. Speech vs. non-speech examples were manually annotated. An automatic speech recognizer first produced a rough transcript which was then corrected by annotators in the lab. Pitch was automatically computed for each word with Librosa <ref type="bibr" target="#b31">(McFee et al., 2015)</ref> and the same one standard deviation cutoff was used to select the data. Sentence onsets were automatically derived from the transcript. In the case of the sentence onset task and the speech vs. non-speech task, the two classes were explicitly balanced. See appendix J for the exact number of examples used per class. All results are reported in terms of the ROC (receiver operating characteristic) AUC (area under the curve), where chance performance is 0.50 regardless of whether the dataset were balanced or not. The data was randomly split into a 80/10/10 training/validation set/test set.</p><p>Baselines To establish baselines on supervised performance, we train decoding networks both on the raw neural signal x and on the time-frequency representations, Φ(x). We train two linear classifiers, at two different time scales, which take the raw neural signal as input. One network receives 250ms of input, which is approximately the same size (244ms) as the window of BrainBERT Sentence onset Speech/Nonspeech Pitch Volume Task Avg.</p><p>BrainBERT (STFT) .66 ± .03 .63 ± .05 .51 ± .07 .60 ± .05 .60 ± .08 random initialization .62 ± .04 .57 ± .04 .52 ± .06 .59 ± .07 .57 ± .06 without content aware loss .65 ± .04 .64 ± .04 .51 ± .07 .60 ± .05 .60 ± .08 <ref type="bibr">BrainBERT (superlet)</ref> .71 ± .06 .69 ± .06 .53 ± .07 .60 ± .08 .63 ± .10 random initialization .62 ± .03 .56 ± .05 .52 ± .06 .59 ± .08 .57 ± .07 without content aware loss .68 ± .06 .67 ± .07 .53 ± .07 .60 ± .07 .62 ± .09 without adaptive mask .67 ± .06 .66 ± .06 .54 ± .06 .60 ± .07 .62 ± .08</p><p>Table <ref type="table">2</ref>: BrainBERT can be used with fine-tuning or without by freezing its weights. In Table <ref type="table">1</ref>, we showed results that include fine-tuning, jointly tuning the linear decoder and BrainBERT.</p><p>Here, we show AUC with frozen weights. BrainBERT with frozen parameters and just a linear decoder has the same performance as the deep NN shown in Table <ref type="table">1</ref>. We get the best of both worlds: performance of deep networks and explainability of linear decoders. Note that superletbased BrainBERT generalizes better without fine-tuning than the STFT-based BrainBERT.</p><p>embeddings received by the classifier network. The other linear network receives 5s of raw signal, which is the size of the receptive field for the BrainBERT embeddings. These networks provide baselines on the amount of linearly decodable information available in the raw signal. To get a sense of what is possible with more expressive power, we also train a deep network, which has 5 stacked feed forward layers.</p><p>Because BrainBERT receives a time-frequency representation, Φ(x), as input, we also train two linear networks that take time-frequency representations (either STFT or superlet) as input. Complete descriptions of each network architecture is given in appendix E.</p><p>Evaluation is performed per task and per electrode. In order to keep computational costs reasonable, we only evaluate on a subset of electrodes. Our comparison to the baselines thus proceeds in two stages. First, the Linear (5s time domain input) network is trained once per electrode, for all data recorded in the held-out sessions; see section 3. Then, we select, per task, the top 10 electrodes, S task , for which the linear decoder achieves the best ROC-AUC. For each task, this set S task is held fixed for all baselines, ablations, and comparisons to our model.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4">RESULTS</head><p>BrainBERT is pretrained as described above in an unsupervised manner without any manual annotations. Our goal is for BrainBERT to be usable off-the-shelf for new experiments with new data.</p><p>To that end, we demonstrate that it improves decoding performance on held-out data and held-out electrodes. Next, we show that its performance is conserved for never-before-seen subjects with novel electrode locations. After that, we demonstrate that a linear decoder using BrainBERT embeddings outperforms the alternatives with 1/5th as much data. Finally, we show that not only are BrainBERT embeddings extremely useful practically, they open the doors to new kinds of analyses like investigating properties of the computations being carried out by different brain regions.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Improving decoding accuracy</head><p>We compared a pretrained BrainBERT against the baseline models described above (variants of linear decoders and a 5 feed-forward layer network); see table <ref type="table">1</ref>. Using the linear decoder (5s time domain input) on the original data, without BrainBERT, we chose the 10 best electrodes across all of the subjects. This puts BrainBERT at a disadvantage since its highest performing electrodes might not be included in the top 10 from the linear decoder. Then we investigated if BrainBERT could offer a performance improvement when performing the four tasks with data from these 10 electrodes. Decoding BrainBERT embeddings resulted in far higher performance on every task. On average, a linear decoder using BrainBERT had an AUC of 0.83. The baseline deep network had an AUC of 0.63. A linear decoder on the unprocessed data had an AUC of 0.59. This difference is very meaningful: it takes a result which is marginal with a linear decoder and makes it an unqualified success using BrainBERT.</p><p>Decoding accuracy without fine-tuning In the previous experiment, we fine-tuned BrainBERT in conjunction with the linear decoder. In table 2, we report results without fine-tuning, only updating the parameters of the linear decoder. BrainBERT without fine-tuning has an average AUC of 0.63, on par with the baseline deep network. This is what we mean by BrainBERT being the best of both worlds: it provides the performance of a complex network with many non-linear transformations   <ref type="table">1</ref>), in each case finetuning BrainBERT's weights and training a linear decoder. Ten held-out electrodes were chosen from the held-out subject's data. As before, these electrodes have the highest linear decoding accuracy on the original data without BrainBERT. The first two columns in each group show Brain-BERT decoding results when a given subject is included in the pretraining set (blue), and when that subject is held out (orange). The performance difference between the two is negligible, and both significantly outperform the linear decoding baseline (green), showing that BrainBERT is robust and can be used off the shelf. Error bars show a 95% confidence interval over the ten electrodes.</p><p>while only tuning a task-specific linear decoder. Note that STFT provides the best performance when fine-tuning BrainBERT while superlets appear to be more robust when not fine-tuning.</p><p>Ablations BrainBERT might work only because of its structure; even a random network can disentangle part of its input. To verify that the pretraining is useful, in both table 1 and table 2 we show that BrainBERT with randomly initialized weights is considerably worse at increasing decoding accuracy than the pretrained BrainBERT. For example, BrainBERT with STFT and finetuning gains on average 0.23 AUC over its randomized ablation on average (table <ref type="table">1</ref>). In BrainBERT, the weights matter, not just the structural prior.</p><p>BrainBERT has two other novelties in it: the content aware loss and the superlet adaptive mask. We evaluate the impact on both in table 1 and table 2. The content aware loss has a mild impact on performance, e.g., BrainBERT with superlets and fine-tuning gains 0.01 AUC, increasing performance in 3 out of 4 tasks by about 5%. The adaptive mask has a similar impact, e.g., on the same model it also gains 0.01 AUC increasing performance on 2 out of 4 tasks by about 5%. Cumulatively these changes have a significant impact on performance, although a second order one compared to BrainBERT itself.</p><p>Generalizing to new subjects Since BrainBERT is meant to be used off-the-shelf to provide a performance boost for neuroscientific experiments, it must generalize to never-before-seen subjects with novel electrode locations. To test this, we perform a hold-one-out analysis. For a given subject, we train two variants of BrainBERT with superlet input, one that includes all subjects and one where the subject is held out. We evaluate the fine-tuning performance on all of the four tasks described above with both variants. In this analysis, we include only the held-out subject's best 10 electrodes (while previously we had included the best 10 electrodes across all subjects). We find that the performance difference while generalizing to a new subject with new electrode locations is negligible; see fig. <ref type="figure" target="#fig_3">4</ref>. For all cases, BrainBERT still gains a large boost over a linear decoder on the original data. BrainBERT generalizes extremely well to new subjects. Improved data efficiency Not only does BrainBERT increase performance, it does so with far fewer training examples than a linear decoder or the baseline deep network require. In fig. <ref type="figure" target="#fig_4">5</ref>, we compare the decoding AUC of baseline models and BrainBERT variants as a function of training examples. All models are trained on the data of a single electrode in the left superior temporal gyrus, which was selected from a full-brain analysis (see fig. <ref type="figure" target="#fig_2">3</ref>) to find the electrode with the best combined ranking of linear decoding (5s time duration) and BrainBERT performance. BrainBERT has a much steeper learning curve: it achieves the performance of the best baseline model with 1,000 examples with only 150 examples. In addition, if more examples are available, BrainBERT is able to use them and further increase its performance.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Intrinsic dimension</head><p>BrainBERT's embeddings provide value beyond just their immediate uses in increasing the performance of decoders. We demonstrate a first use of these embeddings to investigate a property of the computations in different areas of the brain without the restrictive lens of a task. We ask: what is the representation dimensionality (ID) of the neural activity? In other words, what is the minimal representation of that activity? Work with artificial networks has shown that this quantity can separate input and output regions from regions in a network that perform computations, such that high ID regions reflect increased intermediate preprocessing of the data <ref type="bibr" target="#b0">(Ansuini et al., 2019)</ref>.</p><p>Given a pretrained BrainBERT model, we estimate the intrinsic dimension at each electrode by way of principal component analysis (PCA); see appendix I. For each electrode, we find the number of PCs required to account for 95% of the variance in the signal (see fig. <ref type="figure" target="#fig_5">6</ref>). We find that results are locally consistent, and that intrinsic dimension seems to vary fairly smoothly. To determine where high ID processing is located, we take the electrodes which fall in the top 10-th percentile. These electrodes mainly fall in the frontal and temporal lobes. Among these electrodes, the regions with the highest mean ID are the supramarginal gyrus, which is involved with phonological processing <ref type="bibr" target="#b6">(Deschamps et al., 2014)</ref>, the lateral obitofrontal cortex, involved with sensory integration <ref type="bibr" target="#b35">(Rolls, 2004)</ref>, and the amygdala, involved with emotion <ref type="bibr" target="#b13">(Gallagher &amp; Chiba, 1996)</ref>. The intrinsic dimension is computed without respect to any decoding task, e.g. speech vs. non-speech or volume classification, and provides a novel view of functional regions in a task agnostic way.</p><p>Investigations into the embedding space of models of neural data like BrainBERT are in their infancy. They could in the future lead to an understanding of the relationship between brain regions, the general flow of computation in the brain, and brain state changes over time such as during sleep.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5">RELATED WORK</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Self-supervised representations</head><p>Our work builds on masked-spectrogram modeling approaches from the field of speech processing <ref type="bibr" target="#b27">(Liu et al., 2021;</ref><ref type="bibr">2020;</ref><ref type="bibr" target="#b25">Ling &amp; Liu, 2020)</ref>, which use a reconstructive loss to learn representations of Mel-scale audio spectrograms. In other fields, selfsupervised models have been used to produce representations for a variety of downstream applica- tions <ref type="bibr" target="#b33">(Oord et al., 2018)</ref>, including language <ref type="bibr" target="#b8">(Devlin et al., 2019)</ref>, audio <ref type="bibr" target="#b3">(Baevski et al., 2020;</ref><ref type="bibr" target="#b19">Hsu et al., 2021)</ref>, and images <ref type="bibr" target="#b5">(Chen et al., 2020)</ref>. The representations learned by these models can in turn be used to investigate their input domains. Language models have been used to study language processing by examining the semantic and syntactic content of the embeddings <ref type="bibr" target="#b37">(Tenney et al., 2019;</ref><ref type="bibr" target="#b34">Roger et al., 2022)</ref> and the dimensionality of the input space <ref type="bibr" target="#b18">(Hernandez &amp; Andreas, 2021)</ref>. Our work opens the doors for similar studies of neural processing. Here we investigate the intrinsic dimensionality of neural computation.</p><p>Neural decoding Intracranial probes, such as SEEG, have been proposed as key components in the next-generation of brain machine interfaces <ref type="bibr" target="#b20">(Jackson &amp; Hall, 2016;</ref><ref type="bibr" target="#b17">Herff et al., 2020)</ref>. Our work is the first to provide a modern representation learning approach to feature extraction for intracranial signals. Previous work gives approaches for other modalities, including fMRI data <ref type="bibr" target="#b30">(Malkiel et al., 2021)</ref>, and EEG <ref type="bibr" target="#b23">(Kostas et al., 2021;</ref><ref type="bibr" target="#b4">Banville et al., 2021)</ref>. But the signal obtained for these modalities have fundamentally different characteristics. Importantly, they lack the temporal resolution and spatial precision of intracranial electrodes, which directly measure electrophysiological brain activity from a small population of neurons.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="6">CONCLUSION</head><p>We present a self-supervised approach for learning representations of neurophysiological data. The resulting representations have three chief benefits. First, they improve the accuracy and dataefficiency of neural decoding. This is no small matter: many core results in neuroscience hinge on whether a linear decoder can perform a certain task. Moreover, neuroscience tends to be in the small data regime where gathering data for even small experiments is a significant investment; here, a large reduction in the amount of data required to decode something can make a large difference. Such decoding is also critical to building the next generation of brain machine interfaces. Second, they provide this performance improvement while maintaining the benefits of linear decoders, i.e., explainability, with the performance of complex decoders. This is a direct upgrade of one of the most popular techniques in neuroscience. Finally, by providing task-agnostic embeddings that can then be analyzed, they open the door for new investigations of cognitive processes. The changes in representations across time may reveal mechanisms and dynamics underlying sleep and other brain state changes in a completely data-driven manner. To further refine the representations that Brain-BERT builds, in the future, we intend to train much larger variants on continuous 24/7 recordings from numerous subjects. Fields like NLP have been revolutionized by such models; we hope that neuroscience will see similar benefits.</p><p>BrainBERT is available as a resource to the community along with the data and scripts to reproduce the results presented here. It should be noted that the pretrained weights that we release have been trained on activity induced by a particular stimulus, i.e., passive movie viewing. If the downstream use case departs significantly from this setting, then we recommend pretraining BrainBERT from scratch to improve performance. Otherwise, most groups investigating intracranial recordings should be able to use BrainBERT as a drop-in addition to their existing pipelines.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A SUPERLETS Superlet transforms are a technique for time-frequency analysis introduced by Moca et al. (2021).</head><p>The superlet transform is formed from a composite Morlet wavelet transforms. In contrast to traditional time-frequency techniques, such as the Short-time Fourier Transform (STFT) which has a fixed time-frequency resolution trade-off for all frequencies, the Morlet wavelet has lower temporal resolution at lower frequencies. This variable trade-off allows the resulting representation to better capture the dynamics of neural signal, for which high frequency oscillations often occur in short bursts and low frequency oscillations persist for longer durations.</p><p>However, the Morlet transform is not Pareto optimal, and the superlet transform makes improvements to both time and frequency resolution simultaneously in order to better capture the self-similar oscillations across different frequencies which are often present in neural signal. In this section, we briefly summarize the content of <ref type="bibr" target="#b32">Moca et al. (2021)</ref> relevant to our work.</p><p>Consider the following formulation of the Morlet wavelet for a given frequency of interest f :</p><formula xml:id="formula_3">ψ c,f (t) = 1 B c √ 2π exp - t 2 2B 2 c exp (j2πf t)<label>(4)</label></formula><formula xml:id="formula_4">B c = c f<label>(5)</label></formula><p>Here, c is the number of cycles, which is a parameter that controls the time-frequency resolution trade-off. The expression for the wavelet on the right side of the equation eq. ( <ref type="formula" target="#formula_3">4</ref>) can be understood as being composed of two terms: the first term can be thought of as a complex wave function (Euler's formula), and the second term can be understood as a Gaussian windowing function that modulates the amplitude of the wave. Note that the width σ of the windowing function falls off with frequency.</p><p>For a given frequency f , the superlet transform of order o is the geometric mean of Morlet transforms ψ c,f for a range of values c ∈ [1, o]. The superlet representation at a frequency of interest f for a signal x is then:</p><formula xml:id="formula_5">o o i=1 √ 2 • x * ψ c,f ,<label>(6)</label></formula><p>where * is the complex convolution operator. Although, compared to the Morlet wavelet transform, the overall resolution is improved, the f in the denominator of eq. ( <ref type="formula" target="#formula_4">5</ref>) means that there continues to be relatively lower time resolution at lower frequencies. In other words, there is more temporal smearing at the bottom of the spectrogram than at the top. To account for this, we use an adaptive masking strategy (see section 2: Pretraining).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>B TIME-FREQUENCY REPRESENTATION PARAMETERS</head><p>For the STFT, we use a window size of 400 samples (≈ 200ms) with an overlap of 350 samples (≈ 175ms) with frequency channels evenly spaced from 0 to 200Hz.</p><p>For the superlet, we use c 1 = 1 with orders o = 3-30. The frequencies of interest are evenly spaced from 0.1 to 200Hz. To match the down-sampling rate of the STFT, the superlet representation is decimated by a factor of 50. Finally, for both representations, we remove 5 columns from each array on either side (≈ 250ms) to account for edge-effects.</p><p>Superlets take the composite of many Morlet wavelets. Thus, a superlet is simply a collection of Morlet wavlets with different c:</p><formula xml:id="formula_6">SL c = {ψ f,ci | c 1 , ..., c o } (<label>7</label></formula><formula xml:id="formula_7">)</formula><p>where o is the order of the superlet.</p><p>For this work, we use the multiplicative, adaptive superlet transform. In the multiplicative version of the transform,</p><formula xml:id="formula_8">c i = c 1 • i.</formula><p>And in the adaptive version, the order of the superlet changes according to frequency: </p><formula xml:id="formula_9">o = o min + (o max -o min ) • f -f min f min -f max<label>(8)</label></formula></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C MASKING TIME AND FREQUENCY</head><p>During pre-training, BrainBERT receives an augmented version of the spectrogram, from which random time and frequency bands have been removed. In this work, we use two masking strategies: static masking, which is suited for spectrograms of fixed time-frequency resolution, and adaptive masking, which is appropriate for spectrograms with a variable trade-off in time-frequency resolution. Static masking For our static masking procedure, we adapt the work of <ref type="bibr" target="#b26">(Liu et al., 2020;</ref><ref type="bibr">2021)</ref>. The width of the temporal mask is randomly selected from the range [1, 5], and the width of the frequency mask is randomly selected from the range <ref type="bibr">[1,</ref><ref type="bibr">2]</ref>.</p><p>Adaptive masking For the superlet transform, we use adaptive temporal and frequency masks.</p><p>The temporal width of the adaptive mask as a function of frequency f is given by:</p><formula xml:id="formula_10">w t (f ) = 2 max m, 200 20 + f (<label>9</label></formula><formula xml:id="formula_11">)</formula><p>where m is the minimum width of the mask, which is randomly selected from {1, 2} per example. See fig. <ref type="figure" target="#fig_6">7</ref> for visualization.</p><p>The width of the frequency masks is given as a function of frequency f :</p><formula xml:id="formula_12">w f (f ) = max 1, 4.9f 250 (<label>10</label></formula><formula xml:id="formula_13">)</formula><p>The parameters of these equations are selected to roughly match the width of the masks used for the STFT.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>D MASKING PROCEDURE</head><p>The masking procedure is described in algorithm 1 (see section 2: Pretraining). Note that intervals are masked without overlap. The procedure is adapted from <ref type="bibr" target="#b27">Liu et al. (2021)</ref> and <ref type="bibr" target="#b8">Devlin et al. (2019)</ref>. During pre-training, we use p mask = 0.05, p ID = 0.1, and p replace = 0.1. The purpose of letting some segments go unaugmented is to make the distribution seen at train time and test time more similar. The purpose of replacing some segments with random signal is to prevent the model from simply learning the identity function.</p><p>Algorithm 1 Time-masking procedure</p><formula xml:id="formula_14">Y ← n × m spectrogram i ← 0 while i ≤ m do p ∼ Unif(0, 1) if p &lt; p mask then l ∼ Unif(step min , step max + 1) q ∼ Unif(0, 1) if q &lt; p ID then pass else if p ID ≤ q &lt; p ID + p replace then j ← Unif(0, m -l) Y[:, i : i + l] ← Y[:, j : j + l] else Y[:, i : i + l] ← 0 end if i ← i + l end if end while</formula></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>E BASELINES</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Linear baselines (time domain)</head><p>We train two feed forward networks with layer dimensions [d input , 1] and sigmoid activations. The first model, Linear (5s time domain), takes 5s of time domain input, sampled at 2048 Hz, so d input = 10, 240. The second model, Linear (0.25s time domain), takes 0.25s of input, so d input = 512.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Deep neural network (time domain)</head><p>We train a deep neural network, Deep NN (5s time domain), which consists of 5 stacked feed forward layers with dimensions [d input , 1024, 512, 256, 128] and ReLU activations on the hidden layers and a sigmoid activation on the output layer. The network takes 5s of time domain input, sampled at a rate of 2048 Hz, so d input = 10, 240.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Linear baselines (time-frequency domain)</head><p>We train two feed forward linear networks with dimension [d input , 1] and sigmoid activations that take the time-frequency representations as input. Linear (.25s STFT) and Linear (.25s superlet) receive the time-frequency representation, averaged across time in a ≈ 244ms interval, centered on the example. More precisely, given a time-frequency representation Y ∈ R n×2l , the model receives the vector obtained by averaging Y :,l-5,l+5 across the time axis. There are n = 40 frequency bands, so d input = 40. This is the same form as the input that our classification network receives from BrainBERT (see section 3). F PREPROCESSING Data was high-pass filtered at 0.1Hz. Line noise at 60Hz and its harmonics were removed. Each electrode was re-referenced by subtracting out the mean signal from the two adjacent electrodes on the same shaft (Laplacian re-referencing). This decreases the cross-correlation between electrodes <ref type="bibr" target="#b24">(Li et al., 2018)</ref>. Only electrodes which can be Laplacian re-referenced, i.e., have neighbors, are included in the pretraining data. Finally, signals from all electrodes are visually inspected, and recordings which show obvious signs of corruption are removed. In total, data from 1,249 electrodes (≈ 74% of total electrodes; 4,551 electrode-hours) are used for pretraining.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>G PRETRAINING PARAMETERS</head><p>All layers (N = 6) in the encoder stack are set with the following parameters: d h = 768, H = 12, and p dropout = 0.1. We pretrain the BrainBERT model with the LAMB optimizer <ref type="bibr" target="#b40">(You et al., 2019)</ref> and lr = 1e -4. We use a batch size of n batch = 256, train for 500k steps, and record the validation performance every 1,000 steps. Then, the weights with the best validation performance are retained.</p><p>During pretraining, the BrainBERT representations are passed to a spectrogram prediction head which consists of a two feed forward linear layers. The first layer, a hidden layer, has dimension Figure <ref type="figure">8</ref>: Intrinsic dimension averaged by region We find the intrinsic dimension (ID) for all held-out electrodes, and consider the electrodes in the top 10-th percentile. Among these electrodes, the percentage which fall in each region is shown in (a). However, the electrodes are not distributed uniformly across the brain, so to get a normalized view of the regions, we take the mean across electrodes in each region (b). Error bars show a 95% confidence interval .</p><p>d = 768 and a GeLU activation. The second layer, the output layer, has dimension d = 40 This matches the height of the spectrogram, which is determined by the number of frequencies of interest; see appendix B.</p><p>As part of our ablation test, we also include a BrainBERT with randomly initialized weights. For this, weights are initialized according to the uniform Xavier scheme <ref type="bibr" target="#b14">(Glorot &amp; Bengio, 2010)</ref>.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>H FINE-TUNING TRAINING PARAMETERS</head><p>The classifier is a fully connected linear layer with d in = 768, d out = 1 and a sigmoid activation. The model is trained using a binary cross entropy loss. When fine-tuning, we use the AdamW optimizer, with lr = 1e -3 for the classification head and lr = 1e -4 for the BrainBERT weights. When training with frozen BrainBERT weights, we use the AdamW optimizer with lr = 1e -3.</p><p>All models, both this classifier and the baseline models, are trained for 1,000 updates. Validation performance is computed every 100 updates, and test accuracy is reported using the weights with the best validation performance.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>I INTRINSIC DIMENSION</head><p>We use a standard method for determining intrinsic dimension <ref type="bibr" target="#b10">(Fan et al., 2010)</ref>. For a given threshold β, the intrinsic dimension is the d ∈ N such that the ratio of explained variance for d dimensions of a N dimensional PCA is above β:</p><formula xml:id="formula_15">d i=1 var(y i ) N j=1 var(y j ) &gt; β (<label>11</label></formula><formula xml:id="formula_16">)</formula><p>We use a PCA of N = 200 and a threshold of β = 0.95. For each session in the held out data, we segment the neural recordings into 5s intervals, for which the spectrogram is a matrix Y ∈ R n×m . We produce the BrainBERT embeddings E ∈ R n×m for each spectrogram, and average across the time-dimension to obtain a single n-dimensional vector representation of the interval. For each electrode, we find the intrinsic dimension of the manifold on which these BrainBERT embeddings lie. We find the regions with the highest intrinsic dimension, by first taking the electrodes in the top 10-th percentile. Among these electrodes, most of them lie in the precentral gyrus (13.5%), the lateral orbitofrontal cortex (10.1%), and the pars opercularis (9.0%). However, it should be noted that the electrodes are not distributed evenly across the cortex, so to get a sense of which regions have the highest ID, we should normalize across the number of electrodes in a region. We find that the regions with the highest mean ID are the supramarginal gyrus, the lateral orbitofrontal cortex, and the amygdala.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>I.1 TASKS</head><p>Sentence onset Once the movie transcript has been aligned to the brain activity, the brain activity which corresponds to the sentence onsets can be collected, each embedded in 5s of context. These intervals form the set of positive examples.</p><p>Speech vs. non-speech For this task, the positive examples are formed from the 5s of context surrounding any word. For both this task and the sentence onset task, the negative examples are formed by finding 1s intervals which do not overlap with any intervals of speech audio. Each example is embedded in 5s of context.</p><p>Volume For each word in the transcript, the volume is measured as the root-mean-square for a 500ms interval starting from the word onset. Those words which lie one standard deviation above the mean volume are labeled as "high-volume". Those words which lie one standard deviation below the mean volume are labeled as "low-volume".</p><p>Pitch For each word in the transcript, the pitch is extracted using librosa's piptrack function over a Mel-spectrogram (sampling rate 48,000 Hz, FFT window length of 2048, hop length of 512, and 128 mel filters). Those words which lie one standard deviation above the mean pitch are labeled as "high-pitch". Those words which lie one standard deviation below the mean pitch are labeled as "low-vpitch".</p><p>J DATASET STATISTICS Sentence onset Speech/Non-speech Volume Pitch Subject Onset Non-speech Speech Non-speech High Low High Low subject-1 1,587 1,587 6,333 6,333 1,135 542 1,723 1,724 subject-2 1,071 1,071 6,413 6,413 662 137 1,042 1,066 subject-3 2,057 2,057 2,581 2,581 1,350 980 1,591 1,592 subject-4 542 542 2,500 2,500 295 229 378 364 subject-5 1,059 1,059 3,183 3,183 769 521 1,009 980 subject-6 1,668 1,668 2,367 2,367 1,092 815 1,311 1,309 subject-10 1,971 1,971 1,971 1,971 1,350 980 1,591 1,592 Table 4: Subject statistics Subjects used in BrainBERT training, and held-out downstream evaluation. The number of uncorrupted, electrodes that can be Laplacian re-referenced are shown in the second column The average amount of recording data per subject is 4.3 (hrs).</p><p>M SUPPLEMENTARY FIGURES  N SUPPLEMENTARY RESULTS Sent. onset Speech/Nonspeech Pitch Volume Top 10</p><p>Linear (5s, time domain) .63±.04 .58 ± .06 .58 ± .07 .56 ± .19 BrainBERT (STFT) .82±.07 .93 ± .03 .75 ± .03 .83 ± .09 BrainBERT (superlet) .78±.08 .86 ± .06 .62 ± .05 .70 ± .10 Top 20 Linear (5s, time domain) .63±.04 .57 ± .04 .58 ± .06 .61 ± .10</p><p>CortexBERT (STFT) .82±.08 .91 ± .10 .74 ± .06 .85 ± .07 CortexBERT (superlet) .77±.10 .81 ± .12 .68 ± .06 .76 ± .09 Table <ref type="table">5</ref>: Performance is evaluated per task and per electrode. In order to keep computational costs reasonable, since there are many baselines and ablations to compare against, we only evaluate the performance for a subset of all electrodes. For a given task, this subset is selected by first training a linear classifier over all electrodes. In section 4, we find the top 10 electrodes with the highest linear classifier performance. This subset is then held fixed over all comparisons. The variance reported is calculated with respect to this set of electrodes. In this table, we report the results for the top 20 electrodes as well for comparison.</p><p>Figure <ref type="figure" target="#fig_1">12</ref>: Layerwise analysis We compute the decoding performance of the frozen BrainBERT features per layer of the transformer encoder stack. We see that for all tasks, performance increases with depth in the stack, peaking at the second to last layer. Note that in this work, we used the features taken from the last layer. And for the purposes of showing the advantages of BrainBERT's pre-training, the performance we obtain is sufficient.</p><p>Figure <ref type="figure" target="#fig_2">13</ref>: Generalization vs. age. The ability of BrainBERT to transfer to new subjects does not depend on age (Pearson's r = -0.27, with p-value 0.451). The y-axis shows the delta between the AUC-ROC, averaged across all tasks, between BrainBERT pretrained with and without a particular subject. The x-axis shows the age of the subject. See table 6 for complete breakdown per task.</p><p>Table 6: Held-one-out analysis. For each subject, we report the performance of two versions of BrainBERT with superlet input. One version is trained without that particular subject, and one version is trained using all subjects. Fine-tuning performance is reported on a subset of electrodes belonging to the subject in question. As before, this subset is determined by running a linear classifier over all electrodes and taking the top 10 electrodes with the highest performance. The performance of that linear classifier is also shown for comparison. In general, we see a close match between the two versions of BrainBERT. In some instances, the version without a particular subject even performs better. This can be attributed to the fact that one subject's data may have a negative contribution when it comes to learning useful representations for a particular task.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head>Figure 1 :</head><label>1</label><figDesc>Figure 1: (a) Locations of intracranial electrodes (yellow dots) projected onto the surface of the brain across all subjects for each hemisphere. (b) Subjects watched movies while neural data was recorded (bottom, example electrode trace). (c) Neural recordings were converted to spectrograms which are embedded with BrainBERT. The resulting spectrograms are useful for many downstream tasks, like sample-efficient classification. BrainBERT can be used off-the-shelf, zero-shot, or if data is available, by fine-tuning for each subject and/or task. (d) During pretraining, BrainBERT is optimized to produce embeddings that enable reconstruction of a masked spectrogram, for which it must learn to infer the masked neural activity from the surrounding context.</figDesc><graphic coords="2,108.00,59.44,395.99,168.78" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1"><head>Figure 2 :</head><label>2</label><figDesc>Figure 2: BrainBERT can be trained to either use spectrograms computed by a traditional method, such as the short-time Fourier Transform (top left), or modern methods designed for neural data, such as the superlet transform (bottom left). Shown above are spectrograms from a single electrode over a 5s interval. Superlets provide superresolution by compositing together Morlet wavelet transforms across a range of orders. As in Liu et al. (2021), we mask multiple continuous bands of random frequencies and time intervals (top right, red horizontal and vertical rectangles). Since the temporal resolution of superlets falls off as the inverse function of frequency (bottom right), we adopt a masking strategy that reflects this.</figDesc><graphic coords="3,108.00,50.48,396.00,114.33" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2"><head>Figure 3 :</head><label>3</label><figDesc>Figure 3: Using a linear decoder for classifying sentence onsets either (left) directly with the neural recordings or (right) with BrainBERT (superlet input) embeddings. Each circle denotes a different electrode. The color shows the classification performance (see color map on right). Electrodes are shown on the left or right hemispheres. Chance has AUC of 0.5. Only the 947 held-out electrodes are shown. Using BrainBERT highlights far more relevant electrodes, provides much better decoding accuracy, and more convincingly identifies language-related regions in the superior temporal and frontal regions.</figDesc><graphic coords="7,126.56,231.69,356.37,85.12" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_3"><head>Figure 4 :</head><label>4</label><figDesc>Figure 4: BrainBERT can be used off-the-shelf for new experiments with new subjects that have new electrode locations. The performance of BrainBERT does not depend on the subject data being seen during pretraining. We show AUC averaged across the four decoding tasks (table1), in each case finetuning BrainBERT's weights and training a linear decoder. Ten held-out electrodes were chosen from the held-out subject's data. As before, these electrodes have the highest linear decoding accuracy on the original data without BrainBERT. The first two columns in each group show Brain-BERT decoding results when a given subject is included in the pretraining set (blue), and when that subject is held out (orange). The performance difference between the two is negligible, and both significantly outperform the linear decoding baseline (green), showing that BrainBERT is robust and can be used off the shelf. Error bars show a 95% confidence interval over the ten electrodes.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_4"><head>Figure 5 :</head><label>5</label><figDesc>Figure 5: BrainBERT not only improves decoding accuracy, but it does so with far less data than other approaches. Performance on sentence onset classification is shown for an electrode in the superior temporal gyrus (red dot in brain inset). Error bars show standard deviation over 3 random seeds. Linear decoders (blue) saturate quickly; deep neural networks (green, 5 FF layers, details in text) perform much better but they lose explainability. BrainBERT without fine tuning matches the performance of deep networks, without needing to learn new non-linearities. With fine-tuning, BrainBERT significant outperforms, and it does so with 1/5th as many examples (the deep NN peak at 1,000 examples is exceeded with only 150 examples). This is a critical enabling step for other analyses where subjects may participate in only a few dozen trials as well as for BCI.</figDesc><graphic coords="8,166.16,50.48,277.19,123.11" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_5"><head>Figure 6 :</head><label>6</label><figDesc>Figure 6: Given neural recordings without any annotations, we compute the intrinsic dimensonality (ID) of the BrainBERT embeddings at each electrode. (a) These embeddings lie in a lower dimensional space (top) than those produced by a randomly initialized model (bottom). (b) The electrodes with the highest ID (top 10-th percentile; circled in red) can be found mainly in the frontal and temporal lobes, and demonstrate that electrodes that participate in similar computations on similar data will have similar ID, providing a new data-driven metric by which to identify functional regions and the relationship between them.</figDesc><graphic coords="9,126.56,50.48,356.39,129.38" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_6"><head>Figure 7 :</head><label>7</label><figDesc>Figure 7: Adaptive masking (Left) The adaptive temporal mask, for which the width increases with the inverse of frequency. (Right) The width of the frequency mask, which specifies the amount of masked frequency channels, increases as a function of frequency.</figDesc><graphic coords="14,108.00,81.86,396.01,143.07" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_7"><head>Figure 10 :</head><label>10</label><figDesc>Figure 10: Intrinsic dimension of STFT features In fig. 6, we show plot the intrinsic dimension for each electrode based on the BrainBERT representation of that electrode's activity. For comparison, a similar plot (b) can be made using the raw short-time Fourier transform (STFT) features. Unlike for the BrainBERT representations, the distribution of dimensions is tightly grouped around a few values (a).</figDesc><graphic coords="20,108.00,315.35,396.00,144.61" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_8"><head>Figure 11 :</head><label>11</label><figDesc>Figure11: Location of test electrodes The results in section 4 are given according to a fixed subset of electrodes per task. For each task, this subset is determined by training a linear classifier over all electrodes and taking the top 10 electrodes with the best performance. The location of these electrodes is shown here.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_9"><graphic coords="16,108.00,81.86,396.00,153.92" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_10"><graphic coords="21,146.35,302.07,316.75,159.62" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 3 :</head><label>3</label><figDesc>Annotated data statistics The number of examples per task and per subject for the held-out sessions are shown here. For the sentence onset task and speech vs. non-speech task, the number of examples is explicitly balanced between classes. Non-speech examples correspond with 1s intervals which do not overlap with any word-audio in the movie.</figDesc><table><row><cell cols="3">Subj. Age (yrs.) # Elec-</cell><cell>Movie</cell><cell>Recording</cell><cell>Held-</cell></row><row><cell></cell><cell></cell><cell>trodes</cell><cell></cell><cell>time (hrs)</cell><cell>out</cell></row><row><cell></cell><cell>19</cell><cell>91</cell><cell>Thor: Ragnarok</cell><cell>1.83</cell><cell></cell></row><row><cell>1</cell><cell></cell><cell></cell><cell>Fantastic Mr. Fox</cell><cell>1.75</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>The Martian</cell><cell>0.5</cell><cell>x</cell></row><row><cell></cell><cell>12</cell><cell>100</cell><cell>Venom</cell><cell>2.42</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Spider-Man: Homecoming</cell><cell>2.42</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Guardians of the Galaxy</cell><cell>2.5</cell><cell></cell></row><row><cell>2</cell><cell></cell><cell></cell><cell>Guardians of the Galaxy 2</cell><cell>3</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Avengers: Infinity War</cell><cell>4.33</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Black Panther</cell><cell>1.75</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Aquaman</cell><cell>3.42</cell><cell>x</cell></row><row><cell></cell><cell>18</cell><cell>91</cell><cell>Cars 2</cell><cell>1.92</cell><cell>x</cell></row><row><cell>3</cell><cell></cell><cell></cell><cell>Lord of the Rings 1</cell><cell>2.67</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Lord of the Rings 2 (extended</cell><cell>3.92</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>edition)</cell><cell></cell><cell></cell></row><row><cell>4</cell><cell>9</cell><cell>135</cell><cell>Megamind</cell><cell>2.58</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Toy Story</cell><cell>1.33</cell><cell></cell></row><row><cell></cell><cell></cell><cell></cell><cell>Coraline</cell><cell>1.83</cell><cell>x</cell></row><row><cell>5</cell><cell>11</cell><cell>205</cell><cell>Cars 2 Megamind</cell><cell>1.75 1.77</cell><cell>x</cell></row><row><cell></cell><cell>12</cell><cell>152</cell><cell>Incredibles</cell><cell>1.15</cell><cell></cell></row><row><cell>6</cell><cell></cell><cell></cell><cell>Shrek 3</cell><cell>1.68</cell><cell>x</cell></row><row><cell></cell><cell></cell><cell></cell><cell>Megamind</cell><cell>2.43</cell><cell></cell></row><row><cell>7</cell><cell>6</cell><cell>109</cell><cell>Fantastic Mr. Fox</cell><cell>1.5</cell><cell></cell></row><row><cell>8</cell><cell>4.5</cell><cell>102</cell><cell>Ant Man</cell><cell>2.28</cell><cell></cell></row><row><cell>9</cell><cell>16</cell><cell>72</cell><cell>Sesame Street Episode</cell><cell>1.28</cell><cell></cell></row><row><cell>10</cell><cell>12</cell><cell>173</cell><cell>Cars 2</cell><cell>1.58</cell><cell>x</cell></row><row><cell></cell><cell></cell><cell></cell><cell>Spider-Man: Far from Home</cell><cell>2.17</cell><cell></cell></row></table></figure>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="1" xml:id="foot_0"><p>https://github.com/czlwang/BrainBERT</p></note>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><p>ACKNOWLEDGEMENTS This work was supported by the <rs type="funder">Center for Brains, Minds, and Machines, NSF</rs> <rs type="grantName">STC award</rs> <rs type="grantNumber">CCF-1231216</rs>, the <rs type="funder">NSF</rs> award <rs type="grantNumber">2124052</rs>, the <rs type="funder">MIT CSAIL Systems that Learn Initiative</rs>, the <rs type="institution">MIT CSAIL Machine Learning Applications Initiative</rs>, the <rs type="institution">MIT-IBM Watson AI Lab</rs>, the <rs type="grantName">CBMM-Siemens Graduate Fellowship</rs>, the <rs type="funder">DARPA Artificial Social Intelligence for Successful Teams (ASIST) program</rs>, the <rs type="funder">DARPA</rs> <rs type="programName">Knowledge Management at Scale and Speed (KMASS) program</rs>, the <rs type="funder">United States Air Force Research Laboratory</rs> and <rs type="funder">United States Air Force Artificial Intelligence Accelerator</rs> under Cooperative Agreement Number <rs type="grantNumber">FA8750-19-2-1000</rs>, the <rs type="funder">Air Force Office of Scientific Research (AFOSR)</rs> under award number <rs type="grantNumber">FA9550-21-1-0014</rs>, and the <rs type="funder">Office of Naval Research</rs> under award number <rs type="grantNumber">N00014-20-1-2589</rs> and award number <rs type="grantNumber">N00014-20-1-2643</rs>. The views and conclusions contained in this document are those of the authors and should not be interpreted as representing the official policies, either expressed or implied, of the <rs type="institution">U.S. Government</rs>. The U.S. Government is authorized to reproduce and distribute reprints for Government purposes notwithstanding any copyright notation herein We would also like to thank <rs type="person">Colin Conwell</rs> and <rs type="person">Hector Luis Penagos-Vargas</rs> for helpful comments and discussion.</p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funding" xml:id="_99mBReu">
+					<idno type="grant-number">CCF-1231216</idno>
+					<orgName type="grant-name">STC award</orgName>
+				</org>
+				<org type="funding" xml:id="_T7m3jjc">
+					<idno type="grant-number">2124052</idno>
+				</org>
+				<org type="funding" xml:id="_Eudndfa">
+					<orgName type="grant-name">CBMM-Siemens Graduate Fellowship</orgName>
+				</org>
+				<org type="funding" xml:id="_T4CZ2F5">
+					<orgName type="program" subtype="full">Knowledge Management at Scale and Speed (KMASS) program</orgName>
+				</org>
+				<org type="funding" xml:id="_5xzJPWU">
+					<idno type="grant-number">FA8750-19-2-1000</idno>
+				</org>
+				<org type="funding" xml:id="_xRwVZvR">
+					<idno type="grant-number">FA9550-21-1-0014</idno>
+				</org>
+				<org type="funding" xml:id="_fb9a9N5">
+					<idno type="grant-number">N00014-20-1-2589</idno>
+				</org>
+				<org type="funding" xml:id="_zBStzTj">
+					<idno type="grant-number">N00014-20-1-2643</idno>
+				</org>
+			</listOrg>
+			<div type="annex">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>ETHICS STATEMENT</head><p>Experiments that contributed to this work were approved by IRB. All subjects consented to participate. All electrode locations were exclusively dictated by clinical considerations.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>REPRODUCIBILITY STATEMENT</head><p>Code to train models and reproduce the results was submitted as part of the supplementary materials and can be accessed here: <ref type="url" target="https://github.com/czlwang/BrainBERT">https://github.com/czlwang/BrainBERT</ref>.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>K ELECTRODE VISUALIZATION</head><p>For each subject, pre-operative T1 MRI scans without contrast were processed with FreeSurfer <ref type="bibr" target="#b11">(Fischl et al., 2004)</ref>, which performed skull stripping, white matter segmentation, and surface generation. iELVis <ref type="bibr" target="#b15">(Groppe et al., 2017)</ref> was used to co-register a post-operative fluoroscopy scan to the preoperative MRI. Electrodes were manually identified using BioImageSuite <ref type="bibr" target="#b22">(Joshi et al., 2011)</ref>, and then assigned to one of 94 regions (according to the Desikan-Killiany atlas <ref type="bibr" target="#b7">(Desikan et al., 2006)</ref>) using FreeSurfer's automatic parcellation. The alignment to the atlas was manually verified for each subject.</p><p>Depth electrodes in the white matter, if they were within 1.5 mm of the gray-white matter boundary, were projected to the nearest point on that boundary, and were labeled as coming from that region (for the purposes of region analyses). This procedure is very similar to the post brain-shift correction methods used for electrocorticography electrodes <ref type="bibr" target="#b39">(Yang et al., 2012)</ref>. For solely visualization purposes, all electrodes identified to lie in the gray matter or on the gray-white matter boundary were first projected to the pial surface (using nearest neighbors), and then mapped to an average brain (using Freesurfer's fsaverage atlas) for the visualizations shown in fig. <ref type="figure">3</ref>  </p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_11"><head>Figure 9 :</head><label>9</label><figDesc>Pretraining performance (a) During pretraining, BrainBERT with superlet inputs achieves 0.81 content-aware reconstruction loss. The L1 reconstruction component (not pictured) of this loss is 0.41. (c) BrainBERT with STFT inputs achieves 0.42 content aware reconstruction loss, of which the L1 component accounts for 0.20. (b) and (d) show sample reconstructions produced by BrainBERT after 500k updates.</figDesc></figure>
+			</div>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Intrinsic dimension of data representations in deep neural networks</title>
+		<author>
+			<persName><forename type="first">Alessio</forename><surname>Ansuini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Alessandro</forename><surname>Laio</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jakob</forename><forename type="middle">H</forename><surname>Macke</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Davide</forename><surname>Zoccolan</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<monogr>
+		<title/>
+		<author>
+			<persName><forename type="first">Jimmy</forename><surname>Lei Ba</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jamie</forename><surname>Ryan Kiros</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Geoffrey</forename><forename type="middle">E</forename><surname>Hinton</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1607.06450</idno>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">Layer normalization. arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Language mapping using high gamma electrocorticography, fMRI, and TMS versus electrocortical stimulation</title>
+		<author>
+			<persName><forename type="first">Abbas</forename><surname>Babajani-Feremi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shalini</forename><surname>Narayana</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Roozbeh</forename><surname>Rezaie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Asim</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Choudhri</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Frederick</forename><forename type="middle">A</forename><surname>Stephen P Fulton</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">James</forename><forename type="middle">W</forename><surname>Boop</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrew</forename><forename type="middle">C</forename><surname>Wheless</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Papanicolaou</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Clinical Neurophysiology</title>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">wav2vec 2.0: A framework for self-supervised learning of speech representations</title>
+		<author>
+			<persName><forename type="first">Alexei</forename><surname>Baevski</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Henry</forename><surname>Zhou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Abdelrahman</forename><surname>Mohamed</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Michael</forename><surname>Auli</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Uncovering the structure of clinical EEG signals with self-supervised learning</title>
+		<author>
+			<persName><forename type="first">Hubert</forename><surname>Banville</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Omar</forename><surname>Chehab</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Aapo</forename><surname>Hyvärinen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of neural engineering</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note>Denis Alexander Engemann, and Alexandre Gramfort</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">A simple framework for contrastive learning of visual representations</title>
+		<author>
+			<persName><forename type="first">Ting</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Simon</forename><surname>Kornblith</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Mohammad</forename><surname>Norouzi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Geoffrey</forename><surname>Hinton</surname></persName>
+		</author>
+		<idno>PMLR</idno>
+	</analytic>
+	<monogr>
+		<title level="m">International conference on machine learning</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">On the role of the supramarginal gyrus in phonological processing and verbal working memory: evidence from rTMS studies</title>
+		<author>
+			<persName><forename type="first">Isabelle</forename><surname>Deschamps</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shari</forename><forename type="middle">R</forename><surname>Baum</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Vincent</forename><forename type="middle">L</forename><surname>Gracco</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuropsychologia</title>
+		<imprint>
+			<biblScope unit="volume">53</biblScope>
+			<biblScope unit="page" from="39" to="46" />
+			<date type="published" when="2014">2014</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Rahul</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Florent</forename><surname>Desikan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bruce</forename><surname>Ségonne</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Brian</forename><forename type="middle">T</forename><surname>Fischl</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bradford</forename><forename type="middle">C</forename><surname>Quinn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Deborah</forename><surname>Dickerson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Randy</forename><forename type="middle">L</forename><surname>Blacker</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Anders</forename><forename type="middle">M</forename><surname>Buckner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">Paul</forename><surname>Dale</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bradley</forename><forename type="middle">T</forename><surname>Maguire</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Marilyn</forename><forename type="middle">S</forename><surname>Hyman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ronald</forename><forename type="middle">J</forename><surname>Albert</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Killiany</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">NeuroImage</title>
+		<imprint>
+			<date type="published" when="2006">2006</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">BERT: Pre-training of deep bidirectional transformers for language understanding</title>
+		<author>
+			<persName><forename type="first">Jacob</forename><surname>Devlin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ming-Wei</forename><surname>Chang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kenton</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kristina</forename><surname>Toutanova</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the Conference of the North American Chapter</title>
+		<meeting>the Conference of the North American Chapter</meeting>
+		<imprint>
+			<publisher>the Association for Computational Linguistics</publisher>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b9">
+	<analytic>
+		<title level="a" type="main">Cognitive and emotional mapping with SEEG</title>
+		<author>
+			<persName><forename type="first">Nigel</forename><forename type="middle">P</forename><surname>Daniel L Drane</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">S</forename><surname>Pedersen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Cady</forename><surname>Sabsevitz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Adam</forename><forename type="middle">S</forename><surname>Block</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Abdulrahman</forename><surname>Dickey</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ammar</forename><surname>Alwaki</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Kheder</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Neurology</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b10">
+	<monogr>
+		<title level="m" type="main">Intrinsic dimension estimation of data by principal component analysis</title>
+		<author>
+			<persName><forename type="first">Mingyu</forename><surname>Fan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Nannan</forename><surname>Gu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Hong</forename><surname>Qiao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bo</forename><surname>Zhang</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1002.2050</idno>
+		<imprint>
+			<date type="published" when="2010">2010</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b11">
+	<analytic>
+		<title/>
+		<author>
+			<persName><forename type="first">Bruce</forename><surname>Fischl</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">André</forename><surname>Van Der Kouwe</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christophe</forename><surname>Destrieux</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Eric</forename><surname>Halgren</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Florent</forename><surname>Ségonne</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">H</forename><surname>Salat</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Evelina</forename><surname>Busa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Larry</forename><forename type="middle">J</forename><surname>Seidman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jill</forename><surname>Goldstein</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><surname>Kennedy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Verne</forename><surname>Caviness</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Nikos</forename><surname>Makris</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bruce</forename><surname>Rosen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Anders</forename><forename type="middle">M</forename><surname>Dale</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Automatically Parcellating the Human Cerebral Cortex. Cerebral Cortex</title>
+		<imprint>
+			<date type="published" when="2004">2004</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b12">
+	<analytic>
+		<title level="a" type="main">A field-theoretic approach to understanding scale-free neocortical dynamics</title>
+		<author>
+			<persName><forename type="first">Freeman</forename><surname>Walter</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Biological cybernetics</title>
+		<imprint>
+			<date type="published" when="2005">2005</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b13">
+	<monogr>
+		<title level="m" type="main">The amygdala and emotion. Current opinion in neurobiology</title>
+		<author>
+			<persName><forename type="first">Michela</forename><surname>Gallagher</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrea</forename><forename type="middle">A</forename><surname>Chiba</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="1996">1996</date>
+			<biblScope unit="volume">6</biblScope>
+			<biblScope unit="page" from="221" to="227" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Understanding the difficulty of training deep feedforward neural networks</title>
+		<author>
+			<persName><forename type="first">Xavier</forename><surname>Glorot</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yoshua</forename><surname>Bengio</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the thirteenth international conference on artificial intelligence and statistics</title>
+		<meeting>the thirteenth international conference on artificial intelligence and statistics</meeting>
+		<imprint>
+			<date type="published" when="2010">2010</date>
+		</imprint>
+	</monogr>
+	<note>JMLR Workshop and Conference Proceedings</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">iELVis: An open source matlab toolbox for localizing and visualizing human intracranial electrode data</title>
+		<author>
+			<persName><forename type="first">David</forename><forename type="middle">M</forename><surname>Groppe</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Stephan</forename><surname>Bickel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrew</forename><forename type="middle">R</forename><surname>Dykstra</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xiuyuan</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Pierre</forename><surname>Mégevand</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Manuel</forename><forename type="middle">R</forename><surname>Mercier</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Fred</forename><forename type="middle">A</forename><surname>Lado</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Ashesh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christopher</forename><forename type="middle">J</forename><surname>Mehta</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Honey</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of Neuroscience Methods</title>
+		<imprint>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b16">
+	<monogr>
+		<author>
+			<persName><forename type="first">Dan</forename><surname>Hendrycks</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kevin</forename><surname>Gimpel</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1606.08415</idno>
+		<title level="m">Gaussian error linear units (GELUs)</title>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b17">
+	<analytic>
+		<title level="a" type="main">The potential of stereotactic-eeg for braincomputer interfaces: current progress and future directions</title>
+		<author>
+			<persName><forename type="first">Christian</forename><surname>Herff</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dean</forename><forename type="middle">J</forename><surname>Krusienski</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Pieter</forename><surname>Kubben</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in neuroscience</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b18">
+	<analytic>
+		<title level="a" type="main">The low-dimensional linear geometry of contextualized word representations</title>
+		<author>
+			<persName><forename type="first">Evan</forename><surname>Hernandez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jacob</forename><surname>Andreas</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the 25th Conference on Computational Natural Language Learning</title>
+		<meeting>the 25th Conference on Computational Natural Language Learning</meeting>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b19">
+	<analytic>
+		<title level="a" type="main">Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units</title>
+		<author>
+			<persName><forename type="first">Wei-Ning</forename><surname>Hsu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Benjamin</forename><surname>Bolte</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Hubert</forename><surname>Yao-Hung</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kushal</forename><surname>Tsai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ruslan</forename><surname>Lakhotia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Abdelrahman</forename><surname>Salakhutdinov</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Mohamed</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Hubert</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE/ACM Transactions on Audio, Speech, and Language Processing</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b20">
+	<analytic>
+		<title level="a" type="main">Decoding local field potentials for neural interfaces</title>
+		<author>
+			<persName><forename type="first">Andrew</forename><surname>Jackson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Thomas</forename><forename type="middle">M</forename><surname>Hall</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Transactions on Neural Systems and Rehabilitation Engineering</title>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b21">
+	<analytic>
+		<title level="a" type="main">Gamma and the coordination of spiking activity in early visual cortex</title>
+		<author>
+			<persName><forename type="first">Xiaoxuan</forename><surname>Jia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Seiji</forename><surname>Tanabe</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Adam</forename><surname>Kohn</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuron</title>
+		<imprint>
+			<date type="published" when="2013">2013</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">Unified framework for development, deployment and robust testing of neuroimaging algorithms</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Joshi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Scheinost</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Okuda</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Belhachemi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Murphy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">H</forename><surname>Staib</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Papademetris</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroinformatics</title>
+		<imprint>
+			<date type="published" when="2011">2011</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b23">
+	<analytic>
+		<title level="a" type="main">BENDR: using transformers and a contrastive self-supervised learning task to learn from massive amounts of EEG data</title>
+		<author>
+			<persName><forename type="first">Demetres</forename><surname>Kostas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Stephane</forename><surname>Aroca-Ouellette</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Frank</forename><surname>Rudzicz</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Human Neuroscience</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b24">
+	<analytic>
+		<title level="a" type="main">Optimal referencing for stereoelectroencephalographic (SEEG) recordings</title>
+		<author>
+			<persName><forename type="first">Guangye</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shize</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Sivylla</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Meng</forename><surname>Paraskevopoulou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yang</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Zehan</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Liang</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dingguo</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gerwin</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Schalk</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">NeuroImage</title>
+		<imprint>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b25">
+	<monogr>
+		<title level="m" type="main">Decoar 2.0: Deep contextualized acoustic representations with vector quantization</title>
+		<author>
+			<persName><forename type="first">Shaoshi</forename><surname>Ling</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yuzong</forename><surname>Liu</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2012.06659</idno>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">Mockingjay: Unsupervised speech representation learning with deep bidirectional transformer encoders</title>
+		<author>
+			<persName><forename type="first">Andy</forename><forename type="middle">T</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shu-Wen</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Po-Han</forename><surname>Chi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Po-Chun</forename><surname>Hsu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Hung-Yi</forename><surname>Lee</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">IEEE International Conference on Acoustics, Speech and Signal Processing</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b27">
+	<analytic>
+		<title level="a" type="main">TERA: Self-Supervised Learning of Transformer Encoder Representation for Speech</title>
+		<author>
+			<persName><forename type="first">Andy</forename><forename type="middle">T</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shang</forename></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wen</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Hung</forename><surname>Yi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lee</forename></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE/ACM Transactions on Audio Speech and Language Processing</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b28">
+	<analytic>
+		<title level="a" type="main">Timing, timing, timing: fast decoding of object information from intracranial field potentials in human visual cortex</title>
+		<author>
+			<persName><forename type="first">Hesheng</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yigal</forename><surname>Agam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gabriel</forename><surname>Joseph R Madsen</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Kreiman</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuron</title>
+		<imprint>
+			<date type="published" when="2009">2009</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b29">
+	<analytic>
+		<title level="a" type="main">Fractal dimension of electroencephalographic time series and underlying brain processes</title>
+		<author>
+			<persName><forename type="first">Werner</forename><surname>Lutzenberger</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Hubert</forename><surname>Preissl</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Friedemann</forename><surname>Pulvermüller</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Biological Cybernetics</title>
+		<imprint>
+			<date type="published" when="1995">1995</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b30">
+	<monogr>
+		<title level="m" type="main">Pre-training and fine-tuning transformers for fMRI prediction tasks</title>
+		<author>
+			<persName><forename type="first">Itzik</forename><surname>Malkiel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gony</forename><surname>Rosenman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lior</forename><surname>Wolf</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Talma</forename><surname>Hendler</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2112.05761</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b31">
+	<analytic>
+		<title level="a" type="main">Eric Battenberg, and Oriol Nieto. librosa: Audio and music signal analysis in Python</title>
+		<author>
+			<persName><forename type="first">Brian</forename><surname>Mcfee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Colin</forename><surname>Raffel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dawen</forename><surname>Liang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">W</forename><surname>Daniel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Matt</forename><surname>Ellis</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Mcvicar</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the 14th Python in Science Conference</title>
+		<meeting>the 14th Python in Science Conference</meeting>
+		<imprint>
+			<date type="published" when="2015">2015</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b32">
+	<analytic>
+		<title level="a" type="main">Time-frequency super-resolution with superlets</title>
+		<author>
+			<persName><forename type="first">Harald</forename><surname>Vasile V Moca</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Adriana</forename><surname>Bârzan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Raul</forename><forename type="middle">C</forename><surname>Nagy-Dȃbâcan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">An</forename><surname>Mures</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Nature communications</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b33">
+	<monogr>
+		<author>
+			<persName><forename type="first">Aaron</forename><surname>Van Den Oord</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yazhe</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Oriol</forename><surname>Vinyals</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1807.03748</idno>
+		<title level="m">Representation learning with contrastive predictive coding</title>
+		<imprint>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b34">
+	<analytic>
+		<title level="a" type="main">Missing links: The functional unification of language and memory (LuM)</title>
+		<author>
+			<persName><forename type="first">Elise</forename><surname>Roger</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sonja</forename><surname>Banjac</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Michel</forename><surname>Thiebaut De Schotten</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Monica</forename><surname>Baciu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroscience and Biobehavioral Reviews</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b35">
+	<analytic>
+		<title level="a" type="main">Convergence of sensory systems in the orbitofrontal cortex in primates and brain design for emotion</title>
+		<author>
+			<persName><forename type="first">Edmund</forename><forename type="middle">T</forename><surname>Rolls</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">The Anatomical Record Part A: Discoveries in Molecular, Cellular, and Evolutionary Biology: An Official Publication of the American Association of Anatomists</title>
+		<imprint>
+			<biblScope unit="volume">281</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="1212" to="1225" />
+			<date type="published" when="2004">2004</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b36">
+	<analytic>
+		<title level="a" type="main">Dropout: a simple way to prevent neural networks from overfitting</title>
+		<author>
+			<persName><forename type="first">Nitish</forename><surname>Srivastava</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Geoffrey</forename><surname>Hinton</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Alex</forename><surname>Krizhevsky</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ilya</forename><surname>Sutskever</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ruslan</forename><surname>Salakhutdinov</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">The journal of machine learning research</title>
+		<imprint>
+			<date type="published" when="2014">2014</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b37">
+	<monogr>
+		<author>
+			<persName><forename type="first">Ian</forename><surname>Tenney</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dipanjan</forename><surname>Das</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ellie</forename><surname>Pavlick</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1905.05950</idno>
+		<title level="m">BERT rediscovers the classical NLP pipeline</title>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b38">
+	<analytic>
+		<title level="a" type="main">Attention is all you need</title>
+		<author>
+			<persName><forename type="first">Ashish</forename><surname>Vaswani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Noam</forename><surname>Shazeer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Niki</forename><surname>Parmar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jakob</forename><surname>Uszkoreit</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Llion</forename><surname>Jones</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Aidan</forename><forename type="middle">N</forename><surname>Gomez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Łukasz</forename><surname>Kaiser</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Illia</forename><surname>Polosukhin</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in neural information processing systems</title>
+		<imprint>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b39">
+	<analytic>
+		<title level="a" type="main">Localization of dense intracranial electrode arrays using magnetic resonance imaging</title>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">I</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><forename type="middle">K</forename><surname>Doyle</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Halgren</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Carlson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">L</forename><surname>Belcher</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">S</forename><surname>Cash</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">O</forename><surname>Devinsky</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Thesen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroimage</title>
+		<imprint>
+			<date type="published" when="2012">2012</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b40">
+	<analytic>
+		<title level="a" type="main">Sentence onset Speech/Nonspeech Pitch Volume Average pretrain w/ subject 1</title>
+		<author>
+			<persName><forename type="first">Yang</forename><surname>You</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jing</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sashank</forename><surname>Reddi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jonathan</forename><surname>Hseu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sanjiv</forename><surname>Kumar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Srinadh</forename><surname>Bhojanapalli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xiaodan</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">James</forename><surname>Demmel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kurt</forename><surname>Keutzer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Cho-Jui</forename><surname>Hsieh</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1904.00962</idno>
+		<idno>74±.09 .85 ± .06 .79 ± .05 .92 ± .03 .82 ± .09 pretrain w/o subject 1 .73±.09 .85 ± .05 .77 ± .10 .92 ± .03 .82 ± .10 Linear (5s) .62±.04 .56 ± .04 .52 ± .02 .62 ± .06 .58 ± .06</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Training BERT in 76 minutes</title>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note>Large batch optimization for deep learning</note>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

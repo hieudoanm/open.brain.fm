@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-brain-fm-pipeline"
+version = "0.0.1"
+description = "Multimodal OpenNeuro cataloguing, preprocessing, and training orchestration for neural foundation models"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "hieudoanm" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = []
+
+[project.optional-dependencies]
+data = [
+  "nibabel==5.5.0",
+  "numpy==2.6.0",
+]
+neurophysiology = [
+  "h5py==3.16.0",
+  "mne==1.12.1",
+  "numpy==2.6.0",
+]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.8",
+]
+all = [
+  "h5py==3.16.0",
+  "mne==1.12.1",
+  "nibabel==5.5.0",
+  "numpy==2.6.0",
+  "pytest==9.2.0",
+  "ruff==0.17.8",
+]
+
+[project.urls]
+Source = "https://github.com/hieudoanm/open.brain.fm"
+
+[project.scripts]
+open-brain-fm-pipeline = "stroke_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["stroke_ai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["stroke_ai"]

@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stroke-fm-model"
+name = "open-brain-fm-model"
 version = "0.0.1"
-description = "A masked spatiotemporal transformer foundation model for stroke-aware fMRI representation learning"
+description = "A masked spatiotemporal transformer foundation model for multimodal brain-signal representation learning"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -31,13 +31,13 @@ all = [
 ]
 
 [project.urls]
-Source = "https://github.com/hieudoanm/stroke.fm"
+Source = "https://github.com/hieudoanm/open.brain.fm"
 
 [project.scripts]
-stroke-fm-train = "stroke_model.train:main"
-stroke-fm-cohort = "stroke_model.cohorts:main"
-stroke-fm-finetune = "stroke_model.finetune:main"
-stroke-fm-case-study = "stroke_model.case_study:main"
+open-brain-fm-train = "stroke_model.train:main"
+open-brain-fm-cohort = "stroke_model.cohorts:main"
+open-brain-fm-finetune = "stroke_model.finetune:main"
+open-brain-fm-case-study = "stroke_model.case_study:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

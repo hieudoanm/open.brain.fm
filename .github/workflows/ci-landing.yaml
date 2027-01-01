@@ -37,11 +37,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Lint
-        run: pnpm --filter '@stroke.fm/landing' run lint
+        run: pnpm --filter '@open.brain.fm/landing' run lint
       - name: Typecheck
-        run: pnpm --filter '@stroke.fm/landing' run typecheck
+        run: pnpm --filter '@open.brain.fm/landing' run typecheck
       - name: Test
-        run: pnpm --filter '@stroke.fm/landing' run test:coverage
+        run: pnpm --filter '@open.brain.fm/landing' run test:coverage
       - name: Build static export
         working-directory: packages/landing
         run: pnpm run build

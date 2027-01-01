@@ -17,8 +17,8 @@ const DatasetPanel: FC = () => (
           OpenNeuro datasets in use
         </h3>
         <p className="text-base-content/50 m-0 text-sm">
-          {OPENNEURO_REGISTRY.datasetCount.toLocaleString()} fixed datasets ·{' '}
-          {OPENNEURO_REGISTRY.participantCount.toLocaleString()} participants
+          {OPENNEURO_REGISTRY.datasetCount.toLocaleString()} seed accessions ·{' '}
+          multimodal registry
         </p>
       </div>
     </div>
@@ -43,10 +43,10 @@ const DatasetPanel: FC = () => (
       ))}
     </div>
     <p className="text-base-content/50 border-base-300 m-0 mt-4 border-t pt-3 text-xs leading-5">
-      Examples are shown here; the complete fixed registry contains{' '}
-      {OPENNEURO_REGISTRY.datasetCount.toLocaleString()} accessions selected
-      from {OPENNEURO_REGISTRY.scannedDatasetCount.toLocaleString()} public MRI
-      dataset nodes.{' '}
+      Examples are shown here; the complete multimodal seed registry contains{' '}
+      {OPENNEURO_REGISTRY.datasetCount.toLocaleString()} accessions. The
+      original fMRI registry contributed 960 accessions and about{' '}
+      {OPENNEURO_REGISTRY.participantCount.toLocaleString()} participants.{' '}
       <a
         href={OPENNEURO_REGISTRY.href}
         target="_blank"

@@ -1,13 +1,15 @@
-"""Masked spatiotemporal transformer for fMRI foundation-model pretraining."""
+"""Masked spatiotemporal transformer for multimodal brain-signal pretraining."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import torch
 from torch import nn
 
-from .config import StrokeModelConfig
+from .config import OpenBrainModelConfig
+from .modalities import NeuralModalitySpec, get_modality_spec
 from .patchify import patchify
 
 
@@ -16,21 +18,40 @@ def trunc_normal_(tensor: torch.Tensor, std: float = 0.02) -> torch.Tensor:
         return tensor.normal_(0.0, std).clamp_(-2 * std, 2 * std)
 
 
-class StrokeBrainFoundationModel(nn.Module):
-    """A masked autoencoder over space-time fMRI patches.
+class OpenBrainFoundationModel(nn.Module):
+    """A masked autoencoder over modality-specific space-time patches.
 
-    The encoder consumes only visible tokens during pretraining. ``encode`` runs without masking
-    and returns contextual tokens for downstream probes; ``embed`` mean-pools those tokens.
+    EEG, MEG, fMRI, fNIRS, iEEG, and OPM-MEG use modality-specific input projections and
+    reconstruction heads because their sampling rates and patch widths differ. They share the
+    transformer encoder/decoder trunk and receive learned modality embeddings. The encoder consumes
+    only visible tokens during pretraining. ``encode`` runs without masking and returns contextual
+    tokens for downstream probes; ``embed`` mean-pools those tokens.
     """
 
-    def __init__(self, config: StrokeModelConfig | None = None) -> None:
+    def __init__(self, config: OpenBrainModelConfig | None = None) -> None:
         super().__init__()
-        self.config = config or StrokeModelConfig()
+        self.config = config or OpenBrainModelConfig()
         self.config.validate()
         cfg = self.config
-        self.input_projection = nn.Linear(cfg.patch_dim, cfg.embed_dim)
-        self.spatial_position = nn.Parameter(torch.zeros(1, cfg.max_spatial_patches, cfg.embed_dim))
-        self.temporal_position = nn.Parameter(torch.zeros(1, cfg.max_time_patches, cfg.embed_dim))
+        self.modality_specs = self._build_modality_specs(cfg)
+        self.modalities = tuple(self.modality_specs)
+        self._modality_indices = {modality: index for index, modality in enumerate(self.modalities)}
+        self.max_spatial_patches = max(
+            spec.max_spatial_patches for spec in self.modality_specs.values()
+        )
+        self.max_time_patches = max(spec.max_time_patches for spec in self.modality_specs.values())
+
+        self.input_projections = nn.ModuleDict(
+            {
+                modality: nn.Linear(spec.patch_dim, cfg.embed_dim)
+                for modality, spec in self.modality_specs.items()
+            }
+        )
+        self.modality_embeddings = nn.Parameter(torch.zeros(1, len(self.modalities), cfg.embed_dim))
+        self.spatial_position = nn.Parameter(
+            torch.zeros(1, self.max_spatial_patches, cfg.embed_dim)
+        )
+        self.temporal_position = nn.Parameter(torch.zeros(1, self.max_time_patches, cfg.embed_dim))
         encoder_layer = nn.TransformerEncoderLayer(
             d_model=cfg.embed_dim,
             nhead=cfg.encoder_heads,
@@ -54,11 +75,14 @@ class StrokeBrainFoundationModel(nn.Module):
             else nn.Identity()
         )
         self.mask_token = nn.Parameter(torch.zeros(1, 1, cfg.decoder_dim))
+        self.decoder_modality_embeddings = nn.Parameter(
+            torch.zeros(1, len(self.modalities), cfg.decoder_dim)
+        )
         self.decoder_spatial_position = nn.Parameter(
-            torch.zeros(1, cfg.max_spatial_patches, cfg.decoder_dim)
+            torch.zeros(1, self.max_spatial_patches, cfg.decoder_dim)
         )
         self.decoder_temporal_position = nn.Parameter(
-            torch.zeros(1, cfg.max_time_patches, cfg.decoder_dim)
+            torch.zeros(1, self.max_time_patches, cfg.decoder_dim)
         )
         decoder_layer = nn.TransformerEncoderLayer(
             d_model=cfg.decoder_dim,
@@ -76,8 +100,31 @@ class StrokeBrainFoundationModel(nn.Module):
             enable_nested_tensor=False,
         )
         self.decoder_norm = nn.LayerNorm(cfg.decoder_dim, eps=cfg.layer_norm_eps)
-        self.decoder_prediction = nn.Linear(cfg.decoder_dim, cfg.patch_dim)
+        self.decoder_predictions = nn.ModuleDict(
+            {
+                modality: nn.Linear(cfg.decoder_dim, spec.patch_dim)
+                for modality, spec in self.modality_specs.items()
+            }
+        )
         self.reset_parameters()
+
+    @staticmethod
+    def _build_modality_specs(cfg: OpenBrainModelConfig) -> dict[str, NeuralModalitySpec]:
+        specs: dict[str, NeuralModalitySpec] = {}
+        for modality in cfg.modalities:
+            spec = get_modality_spec(modality)
+            if modality == "fmri":
+                # Keep the historical fMRI configuration surface backwards-compatible: custom
+                # configs can still control the fMRI patch grid through OpenBrainModelConfig.
+                spec = replace(
+                    spec,
+                    spatial_patch_size=cfg.spatial_patch_size,
+                    time_patch_size=cfg.time_patch_size,
+                    max_spatial_patches=cfg.max_spatial_patches,
+                    max_time_patches=cfg.max_time_patches,
+                )
+            specs[modality] = spec
+        return specs
 
     def reset_parameters(self) -> None:
         trunc_normal_(self.spatial_position)
@@ -85,6 +132,36 @@ class StrokeBrainFoundationModel(nn.Module):
         trunc_normal_(self.decoder_spatial_position)
         trunc_normal_(self.decoder_temporal_position)
         trunc_normal_(self.mask_token)
+        # Modality embeddings start at zero. This preserves the effective behavior of older
+        # fMRI-only checkpoints while allowing multimodal training to learn modality offsets.
+        with torch.no_grad():
+            self.modality_embeddings.zero_()
+            self.decoder_modality_embeddings.zero_()
+
+    def modality_spec(self, modality: str) -> NeuralModalitySpec:
+        key = get_modality_spec(modality).key
+        try:
+            return self.modality_specs[key]
+        except KeyError as exc:
+            enabled = ", ".join(self.modalities)
+            raise ValueError(f"modality {modality!r} is not enabled; enabled: {enabled}") from exc
+
+    def _modality_embedding(self, modality: str, embeddings: torch.Tensor) -> torch.Tensor:
+        key = self.modality_spec(modality).key
+        return embeddings[:, self._modality_indices[key]].unsqueeze(1)
+
+    def _check_grid(self, grid: tuple[int, int], spec: NeuralModalitySpec) -> None:
+        spatial_count, temporal_count = grid
+        if spatial_count > spec.max_spatial_patches:
+            raise ValueError(
+                f"{spec.key} input has {spatial_count} spatial patches; maximum is "
+                f"{spec.max_spatial_patches}"
+            )
+        if temporal_count > spec.max_time_patches:
+            raise ValueError(
+                f"{spec.key} input has {temporal_count} temporal patches; maximum is "
+                f"{spec.max_time_patches}"
+            )
 
     def _position_embedding(
         self,
@@ -137,10 +214,20 @@ class StrokeBrainFoundationModel(nn.Module):
         return visible, mask, restore
 
     def encode_patches(
-        self, patches: torch.Tensor, grid: tuple[int, int], *, mask_ratio: float = 0.0
+        self,
+        patches: torch.Tensor,
+        grid: tuple[int, int],
+        *,
+        mask_ratio: float = 0.0,
+        modality: str = "fmri",
     ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
-        tokens = self.input_projection(patches)
+        spec = self.modality_spec(modality)
+        self._check_grid(grid, spec)
+        tokens = self.input_projections[spec.key](patches)
         tokens = tokens + self.encoder_position_embedding(grid).to(tokens.dtype)
+        tokens = tokens + self._modality_embedding(spec.key, self.modality_embeddings).to(
+            tokens.dtype
+        )
         mask = restore = None
         if mask_ratio > 0:
             tokens, mask, restore = self.random_masking(tokens, mask_ratio)
@@ -148,21 +235,21 @@ class StrokeBrainFoundationModel(nn.Module):
         return self.encoder_norm(encoded), mask, restore
 
     def channel_validity_token_mask(
-        self, valid_channels: torch.Tensor, grid: tuple[int, int]
+        self, valid_channels: torch.Tensor, grid: tuple[int, int], *, modality: str = "fmri"
     ) -> torch.Tensor:
         """Expand ``(batch, channels)`` validity to token loss mask for a patch grid.
 
         A spatial patch remains loss-eligible when at least one of its channels is valid. The mask
         is replicated across temporal patches because token order is spatial-major, then time.
-        Completely invalid/padded patches can then be excluded without treating lesion-induced or
-        coverage-induced zeros as signal to imitate.
+        Completely invalid/padded patches can then be excluded without treating missing coverage as
+        signal to imitate.
         """
         if valid_channels.ndim == 1:
             valid_channels = valid_channels.unsqueeze(0)
         if valid_channels.ndim != 2:
             raise ValueError("valid_channels must have shape (batch, channels) or (channels,)")
         spatial_count, temporal_count = grid
-        patch_size = self.config.spatial_patch_size
+        patch_size = self.modality_spec(modality).spatial_patch_size
         required = spatial_count * patch_size
         if valid_channels.shape[1] > required:
             raise ValueError(
@@ -185,8 +272,7 @@ class StrokeBrainFoundationModel(nn.Module):
         """Mean squared reconstruction error over selected tokens.
 
         Targets are normalized independently within each patch so high-variance patches do not
-        dominate the objective. ``loss_mask`` can exclude tokens known to be invalid, for example
-        tokens completely outside brain coverage in a future lesion-aware objective.
+        dominate the objective. ``loss_mask`` can exclude tokens known to be invalid.
         """
         mean = target.mean(dim=-1, keepdim=True)
         variance = target.var(dim=-1, unbiased=False, keepdim=True)
@@ -205,20 +291,25 @@ class StrokeBrainFoundationModel(nn.Module):
         mask_ratio: float | None = None,
         loss_mask: torch.Tensor | None = None,
         valid_channels: torch.Tensor | None = None,
+        modality: str = "fmri",
     ) -> dict[str, Any]:
         """Run masked reconstruction pretraining on ``(batch, channels, time)`` input.
 
-        ``valid_channels`` optionally marks channels with real brain coverage. Tokens whose spatial
-        patch has no valid channels are excluded from reconstruction loss.
+        Each forward batch must belong to one modality because patch widths differ across
+        modalities. The training batch sampler constructs homogeneous modality batches before
+        calling this method. ``valid_channels`` optionally marks channels with real brain coverage.
         """
         cfg = self.config
+        spec = self.modality_spec(modality)
         ratio = cfg.mask_ratio if mask_ratio is None else mask_ratio
         patches, grid = patchify(
             x,
-            spatial_patch_size=cfg.spatial_patch_size,
-            time_patch_size=cfg.time_patch_size,
+            spatial_patch_size=spec.spatial_patch_size,
+            time_patch_size=spec.time_patch_size,
         )
-        latent, mask, restore = self.encode_patches(patches, grid, mask_ratio=ratio)
+        latent, mask, restore = self.encode_patches(
+            patches, grid, mask_ratio=ratio, modality=spec.key
+        )
         decoder_input = self.decoder_projection(latent)
         batch, _, decoder_width = decoder_input.shape
         token_count = patches.shape[1]
@@ -234,11 +325,16 @@ class StrokeBrainFoundationModel(nn.Module):
         decoder_input = decoder_input + self.decoder_position_embedding(grid).to(
             decoder_input.dtype
         )
+        decoder_input = decoder_input + self._modality_embedding(
+            spec.key, self.decoder_modality_embeddings
+        ).to(decoder_input.dtype)
         decoded = self.decoder(decoder_input)
         decoded = self.decoder_norm(decoded)
-        prediction = self.decoder_prediction(decoded)
+        prediction = self.decoder_predictions[spec.key](decoded)
         if valid_channels is not None:
-            channel_tokens = self.channel_validity_token_mask(valid_channels, grid)
+            channel_tokens = self.channel_validity_token_mask(
+                valid_channels, grid, modality=spec.key
+            )
             loss_mask = channel_tokens if loss_mask is None else loss_mask & channel_tokens
         if cfg.mask_zero_targets:
             nonzero_targets = patches.abs().amax(dim=-1) > 0
@@ -251,21 +347,23 @@ class StrokeBrainFoundationModel(nn.Module):
             "mask": mask,
             "latent": latent,
             "grid": grid,
+            "modality": spec.key,
         }
 
-    def encode(self, x: torch.Tensor) -> torch.Tensor:
+    def encode(self, x: torch.Tensor, *, modality: str = "fmri") -> torch.Tensor:
         """Encode a window without token masking and return contextual tokens."""
+        spec = self.modality_spec(modality)
         patches, grid = patchify(
             x,
-            spatial_patch_size=self.config.spatial_patch_size,
-            time_patch_size=self.config.time_patch_size,
+            spatial_patch_size=spec.spatial_patch_size,
+            time_patch_size=spec.time_patch_size,
         )
-        encoded, _, _ = self.encode_patches(patches, grid, mask_ratio=0.0)
+        encoded, _, _ = self.encode_patches(patches, grid, mask_ratio=0.0, modality=spec.key)
         return encoded
 
-    def embed(self, x: torch.Tensor) -> torch.Tensor:
+    def embed(self, x: torch.Tensor, *, modality: str = "fmri") -> torch.Tensor:
         """Mean-pooled window embedding for linear probes and retrieval."""
-        return self.encode(x).mean(dim=1)
+        return self.encode(x, modality=modality).mean(dim=1)
 
     def parameter_count(self, *, encoder_only: bool = False) -> int:
         """Number of trainable parameters, optionally excluding decoder/prediction weights."""
@@ -274,11 +372,12 @@ class StrokeBrainFoundationModel(nn.Module):
         decoder_prefixes = (
             "decoder_projection",
             "mask_token",
+            "decoder_modality_embeddings",
             "decoder_spatial_position",
             "decoder_temporal_position",
             "decoder.",
             "decoder_norm",
-            "decoder_prediction",
+            "decoder_predictions",
         )
         return sum(
             parameter.numel()
@@ -287,12 +386,16 @@ class StrokeBrainFoundationModel(nn.Module):
         )
 
 
-def parameter_summary(model: StrokeBrainFoundationModel) -> dict[str, Any]:
+StrokeBrainFoundationModel = OpenBrainFoundationModel
+
+
+def parameter_summary(model: OpenBrainFoundationModel) -> dict[str, Any]:
     """Small serializable model summary used in checkpoints and experiment cards."""
     return {
         "parameters": model.parameter_count(),
         "encoder_parameters": model.parameter_count(encoder_only=True),
         "parameters_millions": round(model.parameter_count() / 1e6, 3),
         "encoder_parameters_millions": round(model.parameter_count(encoder_only=True) / 1e6, 3),
+        "modalities": list(model.modalities),
         "config": model.config.to_dict(),
     }

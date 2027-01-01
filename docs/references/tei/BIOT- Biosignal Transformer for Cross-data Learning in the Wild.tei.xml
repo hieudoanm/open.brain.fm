@@ -1,0 +1,1834 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">BIOT: Biosignal Transformer for Cross-data Learning in the Wild</title>
+				<funder ref="#_BurbXtw #_Fg8X8SE #_ZuTvaCY">
+					<orgName type="full">National Science Foundation</orgName>
+					<orgName type="abbreviated">NSF</orgName>
+				</funder>
+				<funder>
+					<orgName type="full">Jump</orgName>
+				</funder>
+				<funder>
+					<orgName type="full">Health Care Engineering Systems Center</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown"><licence/></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author role="corresp">
+							<persName><forename type="first">Chaoqi</forename><surname>Yang</surname></persName>
+							<email>chaoqiy2@illinois.edu</email>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Illinois Urbana-Champaign</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">M</forename><surname>Brandon Westover</surname></persName>
+							<affiliation key="aff1">
+								<orgName type="department">Harvard Medical School</orgName>
+							</affiliation>
+							<affiliation key="aff2">
+								<orgName type="department">Deaconess Medical Center</orgName>
+								<orgName type="institution">Beth Israel</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Jimeng</forename><surname>Sun</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Illinois Urbana-Champaign</orgName>
+							</affiliation>
+						</author>
+						<title level="a" type="main">BIOT: Biosignal Transformer for Cross-data Learning in the Wild</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date/>
+						</imprint>
+					</monogr>
+					<idno type="MD5">CC39244693ABBDA9AF368CB80BBFF1AA</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2027-01-01T11:56+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">0.9.1</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>Biological signals, such as electroencephalograms (EEG), play a crucial role in numerous clinical applications, exhibiting diverse data formats and quality profiles. Current deep learning models for biosignals (based on CNN, RNN, and Transformers) are typically specialized for specific datasets and clinical settings, limiting their broader applicability. This paper explores the development of a flexible biosignal encoder architecture that can enable pre-training on multiple datasets and fine-tuned on downstream biosignal tasks with different formats. To overcome the unique challenges associated with biosignals of various formats, such as mismatched channels, variable sample lengths, and prevalent missing values, we propose Biosignal Transformer (BIOT). The proposed BIOT model can enable cross-data learning with mismatched channels, variable lengths, and missing values by tokenizing different biosignals into unified "sentences" structure. Specifically, we tokenize each channel separately into fixed-length segments containing local signal features and then re-arrange the segments to form a long "sentence". Channel embeddings and relative position embeddings are added to each segment (viewed as "token") to preserve spatio-temporal features. The BIOT model is versatile and applicable to various biosignal learning settings across different datasets, including joint pre-training for larger models. Comprehensive evaluations on EEG, electrocardiogram (ECG), and human activity sensory signals demonstrate that BIOT outperforms robust baselines in common settings and facilitates learning across multiple datasets with different formats. Using CHB-MIT seizure detection task as an example, our vanilla BIOT model shows 3% improvement over baselines in balanced accuracy, and the pre-trained BIOT models (optimized from other data sources) can further bring up to 4% improvements. Our repository is public at <ref type="url" target="https://github.com/ycq091044/BIOT">https://github.com/ycq091044/BIOT</ref>.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1">Introduction</head><p>Biosignals, such as EEG and ECG, are multi-channel time series recorded at high sampling rates (e.g., 256Hz) in various healthcare domains, including sleep medicine, neurological and cardiovascular disease detection, and activity monitoring. Deep learning (DL) models have demonstrated impressive success in automating biosignal analysis across diverse applications <ref type="bibr" target="#b53">(Yang et al., 2021)</ref>, encompassing sleep stage classification <ref type="bibr" target="#b5">(Biswal et al., 2018;</ref><ref type="bibr" target="#b53">Yang et al., 2021;</ref><ref type="bibr" target="#b38">Phan and Mikkelsen, 2022)</ref>, emotion analysis via EEG <ref type="bibr" target="#b57">(Zhang et al., 2020;</ref><ref type="bibr" target="#b46">Suhaimi et al., 2020)</ref>, action and motor imagery recognition <ref type="bibr" target="#b48">(Venkatachalam et al., 2020)</ref>, acute stress detection through electrodermal activity <ref type="bibr" target="#b15">(Greco et al., 2021)</ref>, EEG-based seizure epilepsy classification <ref type="bibr" target="#b52">(Yang et al., 2023;</ref><ref type="bibr" target="#b21">Jing et al., 2023)</ref>, and ECG-driven cardiac arrhythmia detection <ref type="bibr" target="#b20">(Isin and Ozdalili, 2017;</ref><ref type="bibr" target="#b36">Parvaneh et al., 2019)</ref>.</p><p>Various deep learning methods have been developed for biosignal learning. Some works use 1D convolutional neural networks (CNN) on raw signals <ref type="bibr" target="#b21">(Jing et al., 2023;</ref><ref type="bibr" target="#b33">Nagabushanam et al., 2020;</ref><ref type="bibr" target="#b9">Dar et al., 2020)</ref>, while others preprocess the data with short-time Fourier transform (STFT) and employ 2D CNN models on the resulting spectrogram <ref type="bibr" target="#b51">(Yang et al., 2022;</ref><ref type="bibr" target="#b24">Kim et al., 2020;</ref><ref type="bibr" target="#b8">Cui et al., 2020)</ref>. Researchers also segment the signal and use a CNN segment encoder with a downstream sequence model <ref type="bibr" target="#b55">(Zhang et al., 2019;</ref><ref type="bibr" target="#b5">Biswal et al., 2018;</ref><ref type="bibr" target="#b22">Jing et al., 2020;</ref><ref type="bibr" target="#b1">Almutairi et al., 2021)</ref>, such as Transformer or recurrent neural networks (RNN), to capture temporal dynamics. Other approaches involve ensemble learning, feature fusion from multiple encoders <ref type="bibr" target="#b28">(Li et al., 2022)</ref>, and multi-level transformers to encode spatial and temporal features across and within different channels <ref type="bibr" target="#b27">(Lawhern et al., 2018;</ref><ref type="bibr" target="#b44">Song et al., 2021;</ref><ref type="bibr" target="#b30">Liu et al., 2021)</ref>.</p><p>These models <ref type="bibr" target="#b21">(Jing et al., 2023;</ref><ref type="bibr" target="#b53">Yang et al., 2021;</ref><ref type="bibr" target="#b5">Biswal et al., 2018;</ref><ref type="bibr" target="#b26">Kostas et al., 2021;</ref><ref type="bibr" target="#b12">Du et al., 2022;</ref><ref type="bibr" target="#b56">Zhang et al., 2022)</ref> predominantly focus on biosignal samples with fixed formats for specific tasks, while real-world data may exhibit mismatched channels, variable lengths, and missing values. In this paper, our objective is to devise a flexible training strategy that can handle diverse biosignal datasets with varying channels, lengths, and levels of missingness. For example, is it possible to transfer knowledge from abnormal EEG detection (a binary classification task with samples having 64 channels, 5-second duration, recorded at 256Hz) to improve another EEG task, such as seizure type classification (a multi-class task with 16 channels and a 10-second duration at 200Hz)? In reality, such data mismatches often arise from varying devices, system errors, and recording limitations. Additionally, it is also important to explore the potential of utilizing various unlabeled data sources.</p><p>To apply existing deep learning models to such settings of different biosignals, significant data processing is required to align the formats across multiple datasets. This may involve truncating or padding signals for consistent lengths <ref type="bibr" target="#b56">(Zhang et al., 2022)</ref>, and imputing missing channels or segments <ref type="bibr" target="#b4">(Bahador et al., 2021)</ref>. Such practices, however, may introduce unnecessary noise and shift data distributions, leading to poor generalization performance. Developing a flexible and unified model that accommodates biosignals with diverse formats can be advantageous.</p><p>In our paper, we develop the biosignal transformer (BIOT, summarized in Figure <ref type="figure" target="#fig_0">1</ref>), which, to the best of our knowledge, is the first multi-channel time series learning model that can handle biosignals of various formats. Our motivation stems from the vision transformer (ViT) <ref type="bibr" target="#b11">(Dosovitskiy et al., 2020)</ref> and the audio spectrogram transformer (AST) <ref type="bibr" target="#b14">(Gong et al., 2021)</ref>. The ViT splits the image into a "sentence" of patches for image representation while the AST splits the audio spectrogram into a "sentence" for 1D audio representation. We are inspired by that these "sentence" structures combined with Transformer <ref type="bibr" target="#b47">(Vaswani et al., 2017)</ref> can handle variable-sized inputs.</p><p>However, it is non-trivial to transform diverse biosignals of various formats into unified "sentence" structures. This paper proposes BIOT to solve the challenge by a novel biosignal tokenization module that segments each channel separately into tokens and then flattens the tokens to form consistent biosignal "sentences" (illustrated in Figure <ref type="figure" target="#fig_2">2</ref>). With the design, our BIOT can enable the knowledge transfer cross different data in the wild and allow joint (pre-)training on multiple biosignal data sources seamlessly. Our contributions are listed below.</p><p>• Biosignal transformer (BIOT). This paper proposes a generic biosignal learning model BIOT by tokenizing biosignals of various formats into unified "sentences."</p><p>• Knowledge transfer across different data. Our BIOT can enable joint (pre-)training and knowledge transfer across different biosignal datasets in the wild, which could inspire the research of large foundation models for biosignals.</p><p>• Strong empirical performance. We evaluate our BIOT on several unsupervised and supervised EEG, ECG, and human sensory datasets. Results show that BIOT outperforms baseline models and can utilize the models pre-trained on similar data of other formats to benefit the current task.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2">BIOT: Biosignal Transformer</head><p>As shown in Figure <ref type="figure" target="#fig_0">1</ref>, our BIOT encoder cascades two modules: (i) the biosignal tokenization module that tokenizes an arbitrary biosignal (variable lengths, different channels, and missing values) into a "sentence" structure. This design can potentially enable previous language modeling techniques <ref type="bibr" target="#b10">(Devlin et al., 2018;</ref><ref type="bibr" target="#b31">Liu et al., 2019;</ref><ref type="bibr" target="#b35">OpenAI, 2023)</ref> to empower the current biosignal models;</p><p>(ii) a linear transformer module that captures complex token interactions within the "sentence" while maintaining linear complexity. After that, we also discuss the application of BIOT in different real-world settings. For all the notations used in the paper, we summarize them in Appendix A. Given a new data sample, we initially perform data preprocessing (resampling, normalization, tokenization, and flattening) to create a biosignal "sentence" using the biosignal tokenization module. We then learn the complex interactions within the "sentence" through the linear transformer module. (Lower) BIOT encoder is versatile, enabling supervised learning on complete data, data with missing values, and pre-training and fine-tuning across diverse data formats and tasks.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.1">Module 1: Biosignal Tokenization</head><p>Motivation. The goal of this paper is to model heterogeneous biosignals (e.g., EEG samples with different channels for different tasks) with a unified model. For example, common EEG samples <ref type="bibr" target="#b32">(Lopez et al., 2015)</ref>, such as those for seizure detection, are recorded at 256Hz in the international 10-20 system<ref type="foot" target="#foot_0">foot_0</ref> for 10-second long <ref type="bibr" target="#b25">(Klem et al., 1999)</ref>. With standard 16 montage editing, the sample is essentially a multi-channel time-series, represented as a matrix of size (16, 2560). However, format mismatch may prevent the applications on other similar data, such as different sampling rate (e.g., 200Hz vs 256Hz) <ref type="bibr" target="#b21">(Jing et al., 2023)</ref>, mismatched channels (i.e., different datasets have their own novel channels), variable recording duration (i.e., 30s per sample vs. 10s) <ref type="bibr" target="#b56">(Zhang et al., 2022)</ref>, missing segments (i.e., part of the recording is damaged due to device error). Thus, existing models may fail to utilize the mismatched data from different datasets.</p><p>Our BIOT solves the above challenges of mismatches by the following steps. We assume one biosignal sample as S ∈ R I×J . Here, I as the channels and J = duration(s) × rate(Hz) as the length.</p><p>• Resampling. We first resample all data to the same rate, denoted by r ∈ R + (such as 200Hz), by linear interpolation. The common rate r could be selected following clinical knowledge of a certain biosignal. For example, the highest frequency of interest in both EEG and ECG signals is commonly around 100 Hz, and thus 200 Hz or 250 Hz can be suitable for typical EEG or ECG applications, according to Nyquist-Shannon sampling theorem <ref type="bibr" target="#b34">(Nyquist, 1928;</ref><ref type="bibr" target="#b42">Shannon, 1949)</ref>.</p><p>• Normalization: To alleviate the unit difference and amplitude mismatch across different channels and datasets, we use the 95-percentile of the absolute amplitude to normalize each channel. Formally, each channel S[i] is normalized by  Using our method, we can still tokenize Sample 2 in a comparable "sentence". On both samples, the peach orange area indicates the spatial-or temporal-relevant tokens w.r.t. the highlighted token.</p><formula xml:id="formula_0">S[i]</formula><p>• Tokenization: For handling length variation, we tokenize the recording of each channel into segments/tokens of length t ∈ R + , and neighboring tokens can have overlaps of length p ∈ R (p &lt; t, e.g., t = r and p = 0.5r corresponds to 1s and 0.5s). Thus, the k-th token (k = 1, 2, .., K) in the i-th channel can be represented by slicing</p><formula xml:id="formula_1">S[i, (t -p)(k -1) : (t -p)(k -1) + t].</formula><p>The number of tokens K per channel is limited by the inequality: (t -p)(K -1) + t ≤ J. Here, the overlap p is essential to maintain the temporal information for shorter signals. For example, if the length of a signal is 3 seconds (i.e., J = 3r), the set t = r, p = 0 only generates 3 tokens per channel, while the set t = r, p = 0.5r gives 5 tokens per channel (see Appendix C.3). In cases of missing values, we drop the corresponding tokens directly (as shown in Sample 2). Note that, our tokenization applies to each channel, separately, which is different from previous works <ref type="bibr" target="#b1">(Almutairi et al., 2021;</ref><ref type="bibr" target="#b12">Du et al., 2022</ref>) that split all channels together (which cannot work on Sample 2).</p><p>• Flattening: We finally flatten tokens from all channels into a consistent "sentence".</p><p>The above steps are non-parametric. To study the effect of sampling rate r, token length t, and overlap p, we provide ablation studies and insights in Appendix C.3. In the following, we design the token embedding for the biosignal "sentence", which combines information from three aspects.</p><p>• Segment embedding. We leverage fast Fourier transform (FFT) to extract an energy vector for each token where every dimension indicates the energy of a specific frequency. A fully connected network (FCN) is then applied on the energy vector to transform it into the segment embedding. Directly modeling the raw time-series to learn a segment embedding can be another option.</p><p>• Channel embedding (spatial). We learn an embedding table for all different channels and add the corresponding channel embedding to the token. Each color represents one channel in Figure <ref type="figure" target="#fig_2">2</ref>.</p><p>• Positional embedding (temporal). In biosignals, the token order within the channel captures temporal information. We thus add relative positional embedding to the token embedding by using the sinusoidal/cosine functions <ref type="bibr" target="#b47">(Vaswani et al., 2017)</ref>, which does not need learnable parameters.</p><p>The above three embeddings are summed to create the token embedding, which can effectively capture the segment features as well as the spatio-temporal features. Finally, we denote the tokenzied "sentence" as X ∈ R N ×l1 where N is the number of tokens and l 1 is the embedding dimension.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.2">Module 2: Linear Transformer</head><p>Transformer with linear complexity for long biosignal "sentence". Next, we want to leverage the Transformer model <ref type="bibr" target="#b47">(Vaswani et al., 2017)</ref> for modeling the "biosignal sentence". However, our transformation may lead to long "sentences" due to multiple channels. For example, the "sentence" of a 64-channel EEG signal for 20 seconds (without overlaps) may have 64 × 20 = 1280 tokens, and longer with the overlaps. Given that the original Transformer model is known to have quadratic complexity in both time and space, we adopt the linear attention mechanism <ref type="bibr" target="#b50">(Wang et al., 2020;</ref><ref type="bibr" target="#b23">Katharopoulos et al., 2020)</ref> for biosignal learning applications.</p><p>Formally, let us assume W K , W V , W Q ∈ R l1×l2 be the key, value, and query matrices. Our self-attention module uses a rank-d approximation for the softmax attention (N × N ) by reduced-rank parameter matrices E ⊤ ∈ R N ×d , F ∈ R d×N (where d ≪ N ). The output H ∈ R N ×l2 is,</p><formula xml:id="formula_2">H = Attention(XW Q , EXW K , FXW V ) (1) = softmax (XW Q )(EXW K ) ⊤ √ l 2 N ×d • FXW V d×l2 .<label>(2)</label></formula><p>Main components of this module include one linear self-attention layer and one fully connected network. To enable stable training, we add layer normalization <ref type="bibr" target="#b3">(Ba et al., 2016)</ref> before each component, residual connection <ref type="bibr" target="#b19">(He et al., 2016)</ref> after each component, and dropout <ref type="bibr" target="#b45">(Srivastava et al., 2014)</ref> right after the self-attention (see Figure <ref type="figure" target="#fig_0">1</ref>), which improves the convergence.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>BIOT</head><p>Encoder. An illustration of our proposed BIOT encoder is shown in Figure <ref type="figure" target="#fig_0">1</ref> (upper), which comprises the biosignal tokenization module and multiple blocks of linear transformer modules. We obtain the final biosignal "sentence" embedding by a mean pooling step over all tokens. Note that appending a classification [CLS] token at the beginning of the "sentence" (after Module 1) is also a common option. However, we find it yields a slightly worse performance in our application, and thus we use mean pooling in the experiments.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.3">Biosignal Learning in the Wild</head><p>Our proposed BIOT encoder can be applied in various real-world biosignal applications (illustrated in the lower part of Figure <ref type="figure" target="#fig_0">1</ref>). These applications include (1) standard supervised learning, (2) learning with missing channels or segments, ( <ref type="formula" target="#formula_3">3</ref>) &amp; (4) pre-training on one or more datasets, and fine-tuning on other similar datasets with different input formats.</p><p>(1) Supervised Learning is the most common setting in the previous literature <ref type="bibr" target="#b21">(Jing et al., 2023;</ref><ref type="bibr" target="#b5">Biswal et al., 2018)</ref>. With the BIOT encoder model, we finally apply an exponential linear unit (ELU) activation <ref type="bibr" target="#b7">(Clevert et al., 2015)</ref> and a linear layer for classification tasks.</p><p>(2) Supervised Learning (with missing). Many real biosignal data have mismatched channels, missing segments, and variable lengths, which prevents the applications of existing models <ref type="bibr" target="#b21">(Jing et al., 2023;</ref><ref type="bibr" target="#b44">Song et al., 2021)</ref>. Flexible as our model is, BIOT can be applied in this setting using the same model structure as in (1).</p><p>(3) Unsupervised Pre-training. We can jointly pre-train a general-purpose BIOT encoder on multiple large unlabeled datasets. In the experiments, we pre-train an unsupervised encoder using 5 million resting EEG samples (16 channels, 10s, 200Hz) and 5 million sleep EEG samples (2 channels, 30s, 125Hz), which is later utilized to improve various downstream tasks.</p><p>For the unsupervised pre-training, we take the following steps (a diagram is shown in Figure <ref type="figure" target="#fig_0">1</ref>).</p><p>• Assume S is the original biosignal. We first randomly dropout part of its channels and dropout part of the tokens from the remaining channels, resulting in a perturbed signal S.</p><p>• We then obtain the embeddings of S and S by the same BIOT encoder. To form the objective, we want to use the perturbed signal to predict the embedding of the original signal. Thus, an additioanl predictor (i.e., two-layer neural network) is appended for the perturbed signal following <ref type="bibr" target="#b16">(Grill et al., 2020)</ref>. We use Z and Z to denote the real embedding of S and predicted embedding from S.</p><formula xml:id="formula_3">Z = BIOT(S), Z = predictor(BIOT( S)).<label>(3)</label></formula><p>• Finally, contrastive loss <ref type="bibr" target="#b18">(He et al., 2020;</ref><ref type="bibr" target="#b6">Chen et al., 2020)</ref> is used on Z and Z to form the objective.</p><formula xml:id="formula_4">L = CrossEntropyLoss softmax ⟨Z, Z⊤ ⟩/T , I .<label>(4)</label></formula><p>Here, T represents the temperature (T = 0.2 throughout the paper) and I is an identity matrix. In the implementation, we also apply sample-wise L2-normalization on Z and Z before matrix product.</p><p>(4) Supervised Pre-training aims to pre-train a model by supervised learning on one task and then generalize and fine-tune the encoder on a new task. The goal here is to transfer knowledge among different datasets and gain improvements on the new task compared to training from scratch. Our BIOT model allows the new datasets to have mismatched channels and different lengths.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3">Experiments</head><p>This section shows the strong performance of BIOT on several EEG, ECG, and human sensory datasets. Section 3.2, 3.3 compare BIOT with baselines on supervised learning and learning with missing settings. Section 3.4, 3.5, 3.6 show the that BIOT can be flexibly pre-trained on various datasets (supervised or unsupervised) to improve a new task with different sample formats.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1">Experimental Setups</head><p>Biosignal Datasets. We consider the following datasets in the evaluation: (i) SHHS <ref type="bibr" target="#b54">(Zhang et al., 2018;</ref><ref type="bibr" target="#b39">Quan et al., 1997)</ref>  Dataset Processing. The first three datasets are used entirely for unsupervised pre-training. The next four datasets are used for supervised learning, and we used the common 16 bipolar montage channels in the international 10-20 system. For CHB-MIT (containing 23 patients), we first use patient 1 to 19 for training, 20,21 for validation, and 22,23 for test. Then, we flip the validation and test sets and conduct the experiments again, and we report the average performance on these two settings. For IIIC seizure, we divide patient groups into training/validation/test sets by 60%:20%:20%. For TUAB and TUEV, the training and test separation is provided by the dataset. We further divide the training patients into training and validation groups by 80%:20%. For PTB-XL, we divide patient groups into training/validation/test sets by 80%:10%:10%. The train and test set of HAR is provided, and we further divide the test patients into validation/test by 50%:50%. For all the datasets, after assigning the patients to either training, validation, or test groups, we will further split the patient's recording to samples, and the sample duration accords to the annotation files. The dataset statistics can be found in Table <ref type="table" target="#tab_0">1</ref>, and we provides more descriptions and processing details in Appendix B.1.</p><p>Baseline. We consider the following representative models: (i) SPaRCNet <ref type="bibr" target="#b21">(Jing et al., 2023)</ref> is a 1D-CNN based model with dense residual connections, more advanced than the popular ConvNet <ref type="bibr" target="#b41">(Schirrmeister et al., 2017)</ref>, CSCM <ref type="bibr" target="#b40">(Sakhavi et al., 2018)</ref> </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Environments and Settings.</head><p>The experiments are implemented by Python 3.9.12, Torch 1.13.1+cu117, Pytorch-lightning 1.6.4 on a Linux server with 512 GB memory, 128-core CPUs and eight RTX A6000 GPUs. All the models are optimized on training set and evaluated on the test set. The best model and hyperparameter combinations are selected based on the validation set. For Table <ref type="table" target="#tab_1">2</ref> and Table <ref type="table" target="#tab_2">3</ref>, we obtain five sets of results with different random seeds and report the mean and standard deviation values. For Figure <ref type="figure" target="#fig_4">3</ref> and Figure <ref type="figure">4</ref>, we report the results under three random seeds. More experimental and implementation details can refer to Appendix B.2.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2">Setting (1) -standard supervised learning</head><p>This section shows that BIOT is comparable or better than baselines in the supervised learning settings.</p><p>• Four EEG Tasks. Both CHB-MIT and TUAB are designed to predict binary output, and we use binary cross entropy (BCE) for TUAB and the focal loss <ref type="bibr" target="#b29">(Lin et al., 2017)</ref> for CHB-MIT due to its imbalances (around 0.6% positive ratio in training set). We use balanced accuracy (Balanced Acc.), area under precision-recall curve (AUC-PR) and AUROC as the metrics. Both IIIC Seizure and TUEV are multi-class classification tasks with cross entropy loss. We employ Balanced Acc., Cohen's Kappa, and Weighted F1 as the multi-class evaluation. To save space, we only show the performance on CHB-MIT and IIIC Seizure in Table <ref type="table" target="#tab_1">2</ref> and move the other two to Appendix C.1.</p><p>• ECG and Sensory Tasks. PTB-XL is formulated as a binary classification on detecting arrhythmias phenotypes. We use the BCE loss and binary evaluation metrics. HAR (classifying actions) uses the cross entropy loss and is evaluated by multi-class metrics. Results are reported in Table <ref type="table" target="#tab_2">3</ref>. We provide the running time comparison of all experiments in Appendix C.4.</p><p>Table <ref type="table" target="#tab_1">2</ref> and 3 show that our model has superior performance over baselines in most tasks, especially on CHB-MIT, IIIC Seizure, and HAR. The reason might be that the frequency features are more useful in these three tasks as our BIOT extracts the main features from spectral perspective. SPaRCNet is a strong model among all the baselines except on the CHB-MIT task. The model might be vulnerable in the imbalanced classification setting even with the focal loss. The pre-training models at the end of the tables will be introduced and explained in Section 3.4, 3.6.  <ref type="bibr" target="#b53">(Yang et al., 2021)</ref> 0.6344 ± 0.0002 0.2264 ± 0.0174 0.8097 ± 0.0114 0.5519 ± 0.0058 0.4623 ± 0.0148 0.5486 ± 0.0137 CNN-Transformer <ref type="bibr" target="#b37">(Peh et al., 2022)</ref> 0.6389 ± 0.0067 0.2479 ± 0.0227 0.8662 ± 0.0082 0.5476 ± 0.0103 0.4481 ± 0.0139 0.5346 ± 0.0127 FFCL <ref type="bibr" target="#b28">(Li et al., 2022)</ref> 0.6262 ± 0.0104 0.2049 ± 0.0346 0.8271 ± 0.0051 0.5617 ± 0.0117 0.4704 ± 0.0130 0.5617 ± 0.0171 ST-Transformer <ref type="bibr" target="#b44">(Song et al., 2021)</ref> 0.5915 ± 0.0195 0.1422 ± 0.0094 0.8237 ± 0.0491 0.5423 ± 0.0056 0.4492 ± 0.0056 0.5440 ± 0.0014 (Vanilla) BIOT 0.6640 ± 0.0037 0.2573 ± 0.0088 0.8646 ± 0.0030 0.5762 ± 0.0034 0.4932 ± 0.0046 0.5773 ± 0.0031 Pretrained BIOT (PREST) 0.6942 ± 0.0431 0.3072 ± 0.1187 0.8679 ± 0.0106 0.5787 ± 0.0066 0.4980 ± 0.0054 0.5828 ± 0.0049 Pretrained BIOT (PREST+SHHS) 0.6788 ± 0.0036 0.3090 ± 0.0003 0.8752 ± 0.0022 0.5800 ± 0.0004 0.5040 ± 0.0041 0.5878 ± 0.0015 Pretrained BIOT (6 EEG datasets) 0.7068 ± 0.0457 0.3277 ± 0.0460 0.8761 ± 0.0284 0.5779 ± 0.0087 0.4949 ± 0.0103 0.5737 ± 0.0088 1. All models use the same training set of the task, while the pre-trained BIOT models are initially pre-trained on other data sources (see Section 3.4, 3.6). 2. Bold for the best model (trained from scratch) and box for the best pre-trained models. Running time comparison is in Appendix C.4. SPaRCNet <ref type="bibr" target="#b21">(Jing et al., 2023)</ref> 0.8275 ± 0.0047 0.9040 ± 0.0067 0.7550 ± 0.0073 0.9371 ± 0.0160 0.9236 ± 0.0189 0.9365 ± 0.0155 ContraWR <ref type="bibr" target="#b53">(Yang et al., 2021)</ref> 0.7532 ± 0.0561 0.7549 ± 0.0164 0.5258 ± 0.1190 0.9068 ± 0.0164 0.8879 ± 0.0201 0.9055 ± 0.0182 CNN-Transformer <ref type="bibr" target="#b37">(Peh et al., 2022)</ref> 0.6650 ± 0.0459 0.7175 ± 0.0558 0.4996 ± 0.0936 0.8690 ± 0.0839 0.8273 ± 0.0953 0.8352 ± 0.1166 FFCL <ref type="bibr" target="#b28">(Li et al., 2022)</ref> 0.7034 ± 0.0052 0.7088 ± 0.0053 0.5127 ± 0.0051 0.8519 ± 0.0148 0.8216 ± 0.0177 0.8508 ± 0.0138 ST-Transformer <ref type="bibr" target="#b44">(Song et al., 2021)</ref> 0.</p><p>7238 ± 0.0083 0.7775 ± 0.0153 0.6003 ± 0.0179 0.9336 ± 0.0063 0.9213 ± 0.0076 0.9337 ± 0.0068 (Vanilla) BIOT 0.8315 ± 0.0008 0.8978 ± 0.0020 0.7493 ± 0.0167 0.9461 ± 0.0134 0.9351 ± 0.0160 0.9458 ± 0.0136 Pretrained BIOT (Cardiology-6) 0.8350 ± 0.0073 0.9128 ± 0.0094 0.7671 ± 0.0116 / / / Pretrained BIOT (Cardiology-12) 0.8421 ± 0.0030 0.9221 ± 0.0075 0.7659 ± 0.0076 / / / * Bold for the best model. All models use the same training set of the task. The Pretrained BIOT (Cardiology-6) and Pretrained BIOT (Cardiology-12) are pre-trained on Cardiology data (see Section 3.4), and they do not apply to HAR data (due to different biosignal types). 3.3 Setting (2) -learning with missing channels and segments</p><p>The section simulates the TUEV dataset (16 channels and 5s per sample) and IIIC Seizure (16 channels and 10s per sample) to mimic the setting of supervised learning with missing channels and segments, which shows the strong performance of BIOT. We consider three missing cases:</p><p>• Missing segments: Randomly mask out a segments (each segment spans for 0.5 seconds), a = 0, 1, 2, 3, 4, 5 with equal probability. The segment masking is applied separately for each channel.</p><p>• Missing channels: Randomly mask out b channels, b = 0, 1, 2, 3, 4 with equal probability. We assume that the masking will not alter the underlying labels (the same assumption for other cases).</p><p>• Missing both channels and segments: Combine both masking strategies simultaneously.</p><p>To enable the baseline models compatible with the setting, we use all zeros to impute the masked regions. The comparison is plotted in Figure <ref type="figure" target="#fig_4">3</ref>, which shows that (i) all models decrease the performance with more missings while BIOT and the pre-trained BIOT are less impacted (especially on Kappa and Weighted F1); (ii) "Missing channels" affects the performance more than "Missing segments", which makes sense as segment masking still preserves information from all channels.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.4">Setting (3) -unsupervised pre-training</head><p>This section shows that BIOT enables unsupervised pre-training on existing datasets with various formats. Note that, all the pre-trained models in this paper have a similar scale (∼3.3 million parameters). We defer the study of "scaling effect" of pre-trained BIOT to future work.</p><p>• Pre-trained (PREST): This model is pre-trained on 5 million resting EEG samples (PREST) with 2,048 as the batch size. We save the pre-trained model at the 100-th epoch.</p><p>• Pre-trained (PREST+SHHS): This model is jointly pre-trained on 5M PREST and 5M SHHS EEG samples. Though two datasets have different sample formats, our model is able to use them together. Also, we use 2048 as the batch size and save model at the 100-th epoch.</p><p>• Pre-trained (Cardiology-12) is jointly pre-trained on raw data of five datasets in Cardiology corpus (details in Appendix B.1). We use 1024 as batch size and save model at the 100-th epoch.</p><p>• Pre-trained (Cardiology-6) is pre-trained similarly as Pre-trained (Cardiology-12), while we only utilize the first 6 ECG leads. By contast, Pre-trained (Cardiology-12) uses full 12 leads.</p><p>We fine-tune the first two pre-trained EEG models on four EEG tasks and append the results to Table 2 (also in Appendix C.1). We fine-tune the last two pre-trained ECG models on PTB-XL datasets in Table <ref type="table" target="#tab_2">3</ref>. The pre-trained models can be seamlessly applied to various downstream tasks with different sample formats. Results show that the pre-trained models can improve the performance consistently after fine-tuning on the training set of downstream tasks in Table <ref type="table" target="#tab_1">2</ref> and Table <ref type="table" target="#tab_2">3</ref>.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.5">Setting (4) -supervised pre-training on other tasks</head><p>This section shows that BIOT allows knowledge transfer from one task to another similar task with different sample formats. We pre-train on the training set of CHB-MIT, IIIC Seizure, TUAB and fine-tunes on TUEV (which has 16 channels and 5s duration). All datasets use 200Hz sampling rate. We design three sets of configurations for the pre-trained datasets: Format (i) uses the first 8 channels and 10s duration; Format (ii) uses the full 16 channels but only the first 5s recording; Format (iii) uses full 16 channels and full 10s recording. During fine-tuning, we then remove the prediction layers from these pre-trained model and add a new prediction layer to fit the TUEV dataset.</p><p>Figure <ref type="figure">4</ref>: Fine-tuned on TUEV from different supervised pre-trained models (best number in bold). Similar supervised fine-tuning analysis on CHB-MIT dataset is shown in Appendix C.2.</p><p>The fine-tuning results on TUEV are shown in Figure <ref type="figure">4</ref> where we also add the vanilla BIOT for reference. We find that (i) the model pre-trained on IIIC Seizure and TUAB are generally beneficial for the event classification task on TUEV. The reason might be that TUAB and TUEV are both recorded from Temple University and share some common information, while IIIC seizure and TUEV are both related to seizure detection and may share some latent patterns. (ii) More pre-training data leads to better results in the downstream task: though the pre-training configuration (16 channels, 5 seconds) aligns better with the TUEV data formats, the results show that configuration of (16 channels, 10 seconds) encodes longer duration and works consistently better. (iii) Compared to the TUEV results in Appendix C.1, we also find that oftentimes the supervised pre-training (e.g., on IIIC seizure or TUAB) can be more effective than unsupervised pre-training (e.g., on SHHS and PREST).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.6">Pre-trained on all EEG datasets</head><p>In this section, we show that BIOT can leverage all six EEG resources considered in the paper. We obtain a Pre-trained (6 EEG datasets) model by loading the Pre-trained (PREST+SHHS) model and further train it on the training sets of CHB-MIT, IIIC Seizure, TUAB, and TUEV. We add separate classification layers for four tasks. Essentially, this model is pre-trained on all six EEG datasets. To use the model, we still fine-tune it on the training set of downstream tasks and append the results to Table <ref type="table" target="#tab_1">2</ref> and Appendix C.1. Apparently, Pre-trained (6 EEG datasets) outperforms the vanilla BIOT and is better than the unsupervised and the supervised pre-trained BIOT models in most cases.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4">Conclusions and Discussions</head><p>This paper proposes a new biosignal transformer model (BIOT) that learns embeddings for biosignals with various formats. BIOT can enable effective knowledge transfer across different data and allow joint training on multiple sources. We conduct extensive evaluations on nine biosignal datasets and show that our BIOT is flexible and effective in various cross-data learning settings. Future efforts can explore the different types of biosignals and pre-training an all-in-one unified biosignal model. We hope our work can inspire more follow-up researches of large foundational models for biosignals.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A Notaion Table</head><p>The listed the notations used in the main text in the following Table <ref type="table" target="#tab_3">4</ref>. the length of biosignals, such as 10s × 200Hz (use a complete sample for ease of notation) S ∈ R I×J the mulit-channel biosignal S[i] ∈ R J the i-th channel of the biosignal.</p><p>r ∈ R + the sampling rate, such as 200Hz t ∈ R + the length of the biosignal token, such as 1s × 200Hz p ∈ R + the overlap length between two neighboring tokens, such as 0.5s × 200Hz, t &gt; p k ∈ N + the k-th token in the i-th channel is denoted by</p><formula xml:id="formula_5">S[i, (t -p)(k -1) : (t -p)(k -1) + t] which has length t K ∈ N + max number of tokens in one channel N ∈ N + the number of tokens in tokenized biosignal "sentence" l1 ∈ N +</formula><p>the dimension of the token embedding X ∈ R N ×l1 the tokenized biosignal "sentence" l2 ∈ N +</p><p>the new dimensions of tokens after self-attention module</p><formula xml:id="formula_6">W K , W V , W Q ∈ R l1×l2</formula><p>the key, value, and query matrices in self-attention module E, F ∈ R d×N the low-rank projection matrices d ∈ N +</p><p>the reduced rank for self-attention matrices,</p><formula xml:id="formula_7">d ≪ N H ∈ R N ×l2</formula><p>the output of the self-attention module S ∈ R I×J the perturbed biosignal sample Z, Z the real and predicted embeddings of S T the temperature hyperparameter in the contrastive loss I the identity matrix in the contrastive loss, has the size of (batch size, batch size) a ∈ [0, 1, 2, 3, 4, 5] the discrete uniformly distributed variable for the number of masked segments in Section 3.3 b ∈ [0, 1, 2, 3, 4]</p><p>the discrete uniformly distributed variable for the number of masked channels in Section 3.3</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>B Details of Datasets and Experimental Settings</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>B.1 More for Datasets and Processings</head><p>We provide more descriptions on each dataset in this section.</p><p>For EEG datasets. First, the 16 derivations (in 10-20 international system) are "FP1-F7", "F7-T7", "T7-P7", "P7-O1", "FP2-F8", "F8-T8", "T8-P8", "P8-O2", "FP1-F3", "F3-C3", "C3-P3", "P3-O1", "FP2-F4", "F4-C4", "C4-P4", "P4-O2".</p><p>• Sleep Heart Health Study (SHHS) <ref type="bibr" target="#b54">(Zhang et al., 2018;</ref><ref type="bibr" target="#b39">Quan et al., 1997</ref>) is a multi-center cohort study from the National Heart Lung &amp; Blood Institute assembled to study sleep-disordered breathing, which contains 5,445 recordings. The data is accessible upon request in their website<ref type="foot" target="#foot_1">foot_1</ref> . Each recording has 14 Polysomnography (PSG) channels, and the recording frequency is 125.0 Hz. We use the C3/A2 and C4/A1 EEG channels. The dataset is released with sleep annotations. We use the existing codes<ref type="foot" target="#foot_2">foot_2</ref> and split each recordings into 30-second samples. In this study, we use SHHS samples for unsupervised pre-training without the original labels.</p><p>• PREST is a private dataset recorded in hospital sleep lab, primarily for seizure and abnormal EEG detection purpose (such as spikes). The local IRB waived the requirement for informed consent for this retrospective analysis of EEG data. We follow the clinician's instructions and split each recordings into 10 seconds without labels. In the experiment, we use it for EEG model pre-training.</p><p>• The CHB-MIT database<ref type="foot" target="#foot_3">foot_3</ref>  <ref type="bibr" target="#b43">(Shoeb, 2009)</ref> is publicly available, which is collected at the Children's Hospital Boston, consists of EEG recordings from pediatric subjects with intractable seizures. The dataset is under Open Data Commons Attribution License v1.0 5 and is used to predict whether the EEG recordings contain seizure signals. Each recording initially contains 23 bipolar channels and we select the 16 standard derivations in the experiments. We utilize the existing preprocessing<ref type="foot" target="#foot_5">foot_5</ref> and follow the typical practices to further split each recordings into 10-second non-overlapping samples by default. Since the dataset is highly imbalanced, we use 5 seconds as overlaps to split the seizure regions (which could potentially double the positive samples). After processing, the positive ratio in the training set is around 0.6%.</p><p>• IIIC Seizure is requested from <ref type="bibr" target="#b13">Ge et al. (2021)</ref>; <ref type="bibr" target="#b21">Jing et al. (2023)</ref>, and we follow the license and usage statements in <ref type="bibr" target="#b21">Jing et al. (2023)</ref>. The samples follow 16 derivations and span 10-second signals at 200Hz. This dataset is used for predicting one of the six classes: lateralized periodic discharges (LPD), generalized periodic discharges (GPD), lateralized rhythmic delta activity (LRDA), generalized rhythmic delta activity (GRDA), Seizure types, and Other.</p><p>• TUH Abnormal EEG Corpus (TUAB) <ref type="bibr" target="#b32">(Lopez et al., 2015)</ref> and TUH EEG Events (TUEV) <ref type="bibr" target="#b17">(Harati et al., 2015)</ref> is accessible upon request at Temple University Electroencephalography (EEG) Resources<ref type="foot" target="#foot_6">foot_6</ref> . We process both datasets to follow the 16 EEG derivations.</p><p>For ECG datasets. We use the Cardiology collection to pre-train the ECG models and apply it on downstream supervisd PTB-XL task.</p><p>• The Cardiology collection <ref type="bibr" target="#b0">(Alday et al., 2020)</ref> is publicly available at physionet<ref type="foot" target="#foot_7">foot_7</ref> , which was used in the PhysioNet/Computing in Cardiology Challenge 2020. This collection is under Creative Commons Attribution 4.0 International Public License<ref type="foot" target="#foot_8">foot_8</ref> . In this study, we use five sets from the training portion of the collection (It has in total six sets. Another one overlaps with the PTB-XL dataset, and thus we drop it for pre-training), which contains recordings from CPSC2018 (6,877 recordings), CPSC2018Extra (China 12-Lead ECG Challenge Database -unused CPSC 2018 data, 3,453 recordings), St Petersburg Incart (12-lead Arrhythmia Database, 74 recordings), PTB (Diagnostic ECG Database, 516 recordings), Georgia (12-Lead ECG Challenge Database, 10,344 recordings). For preprocessing, we extract 10-second samples from each recording with 0.5s as the overlapping window (for obtaining more unsupervised trianing corpus). All the samples are merged together as an unsupervised pre-training ECG corpus of nearly 0.5 million samples. We pre-train a Pre-trained BIOT (Cardiology-12) on all the channels and a Pre-trained BIOT (Cardiology-6) on the first 6-channels of all samples. The sample sizes are different from the below PTB-XL dataset.</p><p>• Physikalisch-Technische Bundesanstalt (PTB-XL)<ref type="foot" target="#foot_9">foot_9</ref> (Wagner et al., 2020) is a publicly available large dataset of 12-lead ECGs from 18885 patients. It is under the Creative Commons Attribution 4.0 International Public License<ref type="foot" target="#foot_10">foot_10</ref> . The raw waveform data was annotated by up to two cardiologists, who assigned potentially multiple ECG statements to each record up to 27 diagnoses: 1:1st degree AV block, 2:Atrial fibrillation, 3:Atrial flutter, 4:Bradycardia, 5:Complete right bundle branch block, 6:Incomplete right bundle branch block, 7:Left anterior fascicular block, 8:Left axis deviation, 9:Left bundle branch block, 10:Low QRS voltages, 11:Nonspecific intraventricular conduction disorder, 12:Pacing rhythm, 13:Premature atrial contraction, 14:Premature ventricular contractions, 15:Prolonged PR interval, 16:Prolonged QT interval, 17:Q wave abnormal, 18:Right axis deviation, 19:Right bundle branch block, 20:Sinus arrhythmia, 21:Sinus bradycardia, 22:Sinus rhythm, 23:Sinus tachycardia, 24:Supraventricular premature beats, 25:T wave abnormal, 26:T wave inversion, 27:Ventricular premature beats. We following clinical knowledges and further groups them into six broader categories: Arrhythmias, Bundle branch blocks and fascicular blocks, Axis deviations, Conduction delays, Wave abnormalities, Miscellaneous. Each recordings can be associated to multiple categories. In this paper, we conduct the "Arrhythmias" phenotyping prediction task. If the recordings have at least one diagnosis belonging to the Arrhythmias group, then we label them as positive, otherwise as negative.</p><p>For human activity sensory data. Human activity recognition (HAR) dataset<ref type="foot" target="#foot_11">foot_11</ref>  <ref type="bibr" target="#b2">(Anguita et al., 2013)</ref> is publicly available at UCI machine learning repository. The data is collected from smartphone accelerometer and gyroscope data with 3D coordinates to detect six actions: walking, walking upstairs, walking downstairs, sitting, standing, laying. The samples are already splitted and provided in the original datasets.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>B.2 More for Experimental Settings</head><p>For model implementation, the SPaRCNet code is requested from the authors <ref type="bibr" target="#b21">(Jing et al., 2023)</ref>, the ContraWR code is downloaded and modified upon the github<ref type="foot" target="#foot_12">foot_12</ref> , CNN-Transformer is easily implemented following the Fig. <ref type="figure" target="#fig_4">3</ref> of the original paper <ref type="bibr" target="#b37">(Peh et al., 2022)</ref>, FFCL <ref type="bibr" target="#b28">(Li et al., 2022)</ref> combines a CNN model and a LSTM model for learning separete representations and then merges them before the final prediction layer, the implementation of ST-Transformer refer to this repo<ref type="foot" target="#foot_13">foot_13</ref> . The linear-complexity attention module is referred to this repo<ref type="foot" target="#foot_14">foot_14</ref> in our BIOT implementation.</p><p>For all EEG tasks, we resample the datasets into 200Hz. The ECG tasks use 500Hz, and the HAR tasks use 50Hz by default. For each specific tasks, we have to adjust the baseline model architectures (e.g, number of layers, input channel sizes, etc) accordingly since the input data have various formats. While for our BIOT, we only adjust the fft size based on their sampling rate (200Hz for EEG, 1000Hz for ECG, 100Hz for HAR) and use 0.5s, 0.2s, and 0.1s as the hop length (i.e., overlaps) in three signal types. These model configurations are chosen by testing several combinations based on the validation performance and we select the best one. For our BIOT model, we use 8 as the number of head, 4 as the number of transformer layers, and T = 2 as the temperature in unsupervised pre-training by default. We use the Adam optimizer with learning rate 1 × 10 -3 and 1 × 10 -5 as the coefficient for L2 regularization by default. We use the pytorch lightning framework (with 100 as the max epoch) to handle the training, validation, and test pipeline by setting AUROC as the monitoring metirc for binary classification and Coken's Kappa as the monitoring metric for multi-class classification in the validation. More details can refer to our Supplementary codes. Below, we provide the definition of each metric used in the paper.</p><p>Balanced Accuracy is defined as the average of recall obtained on each class. It is used for both binary classification and multi-class classification.</p><p>AUC-PR is the area under the precision recall (PR) curve for binary classification task.</p><p>AUROC is the area under the ROC curve, summarizing the ROC curve into an single number that describes the performance of a model for multiple thresholds at the same time. It is used for binary classification.</p><p>Coken's Kappa is a statistic that measures inter-annotator agreement, which is usually used for imbalanced multi-class classification task. The calculation can refer to sklearn metrics <ref type="foot" target="#foot_15">16</ref> .</p><p>Weighted F1 is used for multi-class classification in this paper, which is a weighted average of individual F1-scores from each class, with each score weighted by the number of samples in the corresponding class.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C Additional Results</head><p>This section provides additional experimental results to support claims in the main paper.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C.1 Additional Experiments on TUEV and TUAB</head><p>We have provided the supervised learning results on EEG dataset IIIC Seizure and CHB-MIT in the main text. For completeness, we provide similar comparison results on TUAB and TUEV below in Table <ref type="table">5</ref> 6, which show a similar trend that our BIOT shows better performance against baseline models, and the pre-trained BIOT models can bring significant improvements on two downstream tasks, especially on TUEV. For TUEV, we also append the results of all different pre-trained models (e.g., train from scratch, supervised training, unsupervised training, etc) in the end in Table <ref type="table">6</ref>. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C.3 Ablation Studies on Hyperparameters</head><p>This section provides ablation studies on three hyperparameters in data processing: target sampling rate r, token length t, and the overlap size p between two neighboring tokens. We use two EEG datasets as example: IIIC Seizure and TUAB. The default configuration in the main paper is (1) sampling: r = 200Hz, (2) token length: t = 1s × r, (3) overlaps: p = 0.5s × r as reference.</p><p>We also show an illustration for tokenization with overlap in Figure <ref type="figure" target="#fig_6">6</ref>. The example shows one channel with 3 seconds. The configuration of (t = r, p = 0) gives 3 tokens while the configuration of (t = r, p = 0.5r) gives 5 tokens. Different configurations lead to different lengths.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C.3.1 Ablation Study on Target Sampling Rate r</head><p>In this experiment, we fix the coefficient "1" and "0.5" in (2)(3) and conduct ablation study on the target sampling rate r. The original IIIC Seizure data is at 200Hz and the TUAB data is at 256Hz. For IIIC Seizure, we vary the sampling rate to 26Hz, 50Hz, 100Hz, 150Hz, and 200Hz. For TUAB, we vary the sampling rate to 50Hz, 100Hz, 150Hz, 200Hz, 250Hz, and 300Hz. We use the tool scipy.signal.resample. The evaluations are conducted under three different random seeds and the mean and standard deviation values are reported.</p><p>For IIIC Seizure, we can observe that a higher sampling rate could give slightly better performance, especially on balanced acc. and coken's kappa. The reason is that higher sampling rate can preserve more detailed (high-frequency) biosignal information. The results on TUAB shows that the performances increase and then decrease slightly during increasing the sampling rate. We guess that with the increasing of r, initially the performance improves due to obtaining more information. Later, higher sampling rate does not bring more benefits but unnecessary frequency bands might incur some noise. We also conjecture that different tasks might have diverse sensitivity to the the frequency bands. For example, the task on IIIC seizure is to classify different seizure types, which may need to capture minor clues from high-frequency waves (such as Gamma waves (50-100Hz)), while the TUAB dataset is for abnormal detection, and using brain waves under 50Hz might be enough for the task. In sum, the target sampling rate r should be selected based on the predicting targets.</p><p>Figure <ref type="figure">7</ref>: Ablation Study on Target Sampling Rate r</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C.3.2 Ablation Study on Token Lengths t</head><p>In this experiments, we fix (1)(3) and conduct ablation study on the coefficient in token length t. Both datasets have 10s as the entire sample length and 0.5s as the overlap lengths. For both of the datasets, we vary the token length coefficient to 0.75s, 1s, 1.5s, 2s, 2.5s, 5s. The evaluations are conducted under three different random seeds and the mean and standard deviation values are reported.</p><p>For each configuration, we also set the fft size to match the token length, which means that 5s token duration will bring more frequency information. However, we find that by increasing the token lengths, the model performance starts to decrease. Model performances on IIIC Seizure starts to decrease after 1s while the performance on TUAB decreases after 2s. The reason could be that (i) longer token length (i.e., frequency bands) do not provide extra benefits for learning the tasks; (ii) given the increasing token lengths t, the total biosignal "sentence" length, which is J-t t-p + 1 = 10-t t-0.5 + 1, will decrease (here, J = 10r is the channel duration, t is the token length, p = 0.5r is the overlapping length). For example, with t = 5r as the token lengths, the number of tokens becomes 2 per channel while the number of tokens per channel is 19 in the default configuration with t = r. The performance drops is due to transformer models will be less beneficial in shorter "sentence"s. C.5 Discussion on handling long recordings and multiple channels</p><p>Currently, the BIOT model already have two designs to handle long recordings and more channels: (i) the current model uses linear complexity transformer, so that the complexity scales linearly with sample lengths and channel sizes; (ii) we can remove the token overlaps and enlarge the token sizes to reduce the token numbers (i.e., "sentence" length). With minor adjustments, the BIOT model can better handle long recordings and multiple channels. For long recordings, we could segment the recordings into 10-30s samples and then apply our BIOT on each sample and finally use a top level LSTM or Transformer to learn sequence embedding. For multiple channels (more than 256 channels), we can group neighboring channels or symmetric channels and tokenize them together, which could greatly shrink the final "sentence" length. However, additional adjustments are not needed in this paper and further discussion is beyond the scope of this paper.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head>Figure 1 :</head><label>1</label><figDesc>Figure1: Biosignal Transformer (BIOT). (Upper) Given a new data sample, we initially perform data preprocessing (resampling, normalization, tokenization, and flattening) to create a biosignal "sentence" using the biosignal tokenization module. We then learn the complex interactions within the "sentence" through the linear transformer module. (Lower) BIOT encoder is versatile, enabling supervised learning on complete data, data with missing values, and pre-training and fine-tuning across diverse data formats and tasks.</figDesc><graphic coords="3,108.00,72.01,388.06,287.61" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1"><figDesc>percentile([|S[i,1]|,|S[i,2]|,...,|S[i,J]|], 95%) .</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2"><head>Figure 2 :</head><label>2</label><figDesc>Figure 2: Biosignal Tokenization (no segment overlap in the examples). Sample 1 has four channels (Fp1, Fp2, O1, and O2) for 5 seconds. We tokenize each channel into segments/tokens and then parameterize these 20 segments with three embeddings. On the right, we use different colors to represent the channels (blue-Fp1, brown-Fp2, green-O1, and yellow-O2). Sample 2 has mismatched channels (no O2), variable lengths (Fp1 and Fp2 are shorter and flipped), and missing values (in O1).Using our method, we can still tokenize Sample 2 in a comparable "sentence". On both samples, the peach orange area indicates the spatial-or temporal-relevant tokens w.r.t. the highlighted token.</figDesc><graphic coords="4,108.00,72.00,380.12,165.74" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_3"><figDesc>; (ii) ContraWR's<ref type="bibr" target="#b53">(Yang et al., 2021)</ref> encoder model first transforms the biosignals into multi-channel spectrogram and then uses 2D-CNN based ResNet<ref type="bibr" target="#b19">(He et al., 2016)</ref>; (iii) CNN-Transformer<ref type="bibr" target="#b37">(Peh et al., 2022)</ref> is superior to CNN-LSTM models<ref type="bibr" target="#b55">(Zhang et al., 2019)</ref>; (iv) FFCL<ref type="bibr" target="#b28">(Li et al., 2022)</ref> combines embeddings from CNN and LSTM encoders for feature fusion; (v)ST-Transformer Song et al. (2021)  proposes an multi-level EEG transformer for learning spatial (S) and temporal (T) features simultaneously, empirically better than EEGNet<ref type="bibr" target="#b27">Lawhern et al. (2018)</ref>. Our BIOT model trained from scratch is denoted by (vanilla).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_4"><head>Figure 3 :</head><label>3</label><figDesc>Figure 3: Supervised learning with missing channels or segments (on TUEV and IIIC Seizure)</figDesc><graphic coords="8,108.00,72.00,384.13,206.28" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_5"><head>Figure 5 :</head><label>5</label><figDesc>Figure 5: Fine-tuned on CHB-MIT from different supervised pre-trained models. IIIC Seizure and TUAV datasets follow Format (i)(ii)(iii), while TUEV follows the Format (iv)(v)(ii).</figDesc><graphic coords="18,108.00,72.00,388.09,181.30" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_6"><head>Figure 6 :</head><label>6</label><figDesc>Figure6: Illustration on tokenization with token length t and overlap p. The example shows one channel with 3 seconds. The configuration of (t = r, p = 0) gives 3 tokens while the configuration of (t = r, p = 0.5r) gives 5 tokens. Different configurations lead to different lengths.</figDesc><graphic coords="18,126.56,391.60,356.38,129.63" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_7"><head>Figure 8 :</head><label>8</label><figDesc>Figure 8: Ablation Study on Token Lengths t</figDesc><graphic coords="19,108.00,535.23,376.20,153.60" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_8"><graphic coords="9,108.00,168.37,371.46,167.14" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_9"><graphic coords="20,108.00,219.01,376.19,153.49" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 1 :</head><label>1</label><figDesc>is a large sleep EEG corpus from patients aged 40 years and older. (ii) PREST is a large unlabeled proprietary resting EEG dataset; (iii) Cardiology<ref type="bibr" target="#b0">(Alday et al., 2020)</ref> is a collection of five ECG datasets (initially contains six, and we exclude the PTB-XL introduced below).Dataset Statistics</figDesc><table><row><cell>Datasets</cell><cell>Type (subtype)</cell><cell># Recordings</cell><cell>Rate</cell><cell>Channels</cell><cell>Duration</cell><cell># Sample</cell><cell>Tasks</cell></row><row><cell>SHHS</cell><cell>EEG (sleep)</cell><cell>5,445</cell><cell>125Hz</cell><cell>C3-A2, C4-A1</cell><cell>30 seconds</cell><cell>5,093,522</cell><cell>Unsupervised pre-training</cell></row><row><cell>PREST</cell><cell>EEG (resting)</cell><cell>6,478</cell><cell>200Hz</cell><cell>16 montages</cell><cell>10 seconds</cell><cell>5,110,992</cell><cell>Unsupervised pre-training</cell></row><row><cell>Cardiology</cell><cell>ECG</cell><cell>21,264</cell><cell cols="2">500Hz 6 or 12 ECG leads</cell><cell>10 seconds</cell><cell>495,970</cell><cell>Unsupervised pre-training</cell></row><row><cell>CHB-MIT</cell><cell>EEG (resting)</cell><cell>686</cell><cell>256Hz</cell><cell>16 montages</cell><cell>10 seconds</cell><cell>326,993</cell><cell>Binary (seizure or not)</cell></row><row><cell>IIIC Seizure</cell><cell>EEG (resting)</cell><cell>2,702</cell><cell>200Hz</cell><cell>16 montages</cell><cell>10 seconds</cell><cell>165,309</cell><cell>Multi-class (6 seizure types)</cell></row><row><cell>TUAB</cell><cell>EEG (unknown)</cell><cell>2,339</cell><cell>256Hz</cell><cell>16 montages</cell><cell>10 seconds</cell><cell>409,455</cell><cell>Binary (abnormal or not)</cell></row><row><cell>TUEV</cell><cell>EEG (sleep and resting)</cell><cell>11,914</cell><cell>256Hz</cell><cell>16 montages</cell><cell>5 seconds</cell><cell>112,491</cell><cell>Multi-class (6 event types)</cell></row><row><cell>PTB-XL</cell><cell>ECG</cell><cell>21,911</cell><cell>500Hz</cell><cell>12 ECG leads</cell><cell>5 seconds</cell><cell>65,511</cell><cell>Binary (arrhythmias or not)</cell></row><row><cell>HAR</cell><cell>Wearable sensors</cell><cell>10,299</cell><cell>50Hz</cell><cell>9 coordinates</cell><cell>2.56 seconds</cell><cell>10,299</cell><cell>Multi-class (6 actions)</cell></row></table><note><p>(iv) The CHB-MIT database<ref type="bibr" target="#b43">(Shoeb, 2009)</ref> </p><p>is collected from pediatric patients for epilepsy seizure detection. (v) IIIC Seizure dataset is from<ref type="bibr" target="#b13">Ge et al. (2021)</ref></p><p>;<ref type="bibr" target="#b21">Jing et al. (2023)</ref> </p><p>for detecting one of the six ictal-interictal-injury-continuum (IIIC) seizure patterns (OTH, ESZ, LPD, GPD, LRDA, GRDA); (vi) TUH Abnormal EEG Corpus (TUAB)<ref type="bibr" target="#b32">(Lopez et al., 2015)</ref> </p><p>is an EEG dataset that has been annotated as normal or abnormal; (vii) TUH EEG Events (TUEV)<ref type="bibr" target="#b17">(Harati et al., 2015)</ref> </p><p>is a corpus of EEG that contains annotations of segments as one of six sleep or resting event types: spike and sharp wave (SPSW), generalized periodic epileptiform discharges (GPED), periodic lateralized epileptiform discharges (PLED), eye movement (EYEM), artifact (ARTF) and background (BCKG); (viii) PTB-XL<ref type="bibr" target="#b49">(Wagner et al., 2020)</ref> </p><p>is an ECG dataset with 12-lead recordings for diagnosis prediction, and we used it for arrhythmias phenotyping in this paper; (ix) HAR<ref type="bibr" target="#b2">(Anguita et al., 2013)</ref> </p><p>is a human action recognition dataset using smartphone accelerometer and gyroscope data.</p></note></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_1"><head>Table 2 :</head><label>2</label><figDesc>EEG classification tasks (Results of TUAB and TUEV are in Appendix C.1)</figDesc><table><row><cell>Models</cell><cell cols="3">CHB-MIT (seizure detection)</cell><cell cols="3">IIIC Seizure (seizure type classification)</cell></row><row><cell></cell><cell>Balanced Acc.</cell><cell>AUC-PR</cell><cell>AUROC</cell><cell>Balanced Acc.</cell><cell>Cohen's Kappa</cell><cell>Weighted F1</cell></row><row><cell>SPaRCNet (Jing et al., 2023)</cell><cell>0.5876 ± 0.0191</cell><cell>0.1247 ± 0.0119</cell><cell>0.8143 ± 0.0148</cell><cell>0.5546 ± 0.0161</cell><cell>0.4679 ± 0.0228</cell><cell>0.5569 ± 0.0184</cell></row><row><cell>ContraWR</cell><cell></cell><cell></cell><cell></cell><cell></cell><cell></cell><cell></cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_2"><head>Table 3 :</head><label>3</label><figDesc>ECG and human activity sensory classification tasks</figDesc><table><row><cell>Models</cell><cell cols="3">PTB-XL (arrhythmias phenotype prediction)</cell><cell cols="3">HAR (huamn action recognition)</cell></row><row><cell></cell><cell>Balanced Acc.</cell><cell>AUC-PR</cell><cell>AUROC</cell><cell>Balanced Acc.</cell><cell>Cohen's Kappa</cell><cell>Weighted F1</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_3"><head>Table 4 :</head><label>4</label><figDesc>Notations used in BIOT</figDesc><table><row><cell>Symbols</cell><cell>Descriptions</cell></row><row><cell>I ∈ N +</cell><cell>the number of channels in biosignal, such as 16</cell></row><row><cell>J ∈ R +</cell><cell></cell></row></table></figure>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="1" xml:id="foot_0"><p>https://en.wikipedia.org/wiki/10-20_system_(EEG)</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="2" xml:id="foot_1"><p>https://sleepdata.org/datasets/shhs</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="3" xml:id="foot_2"><p>https://github.com/ycq091044/ContraWR/tree/main/preprocess</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="4" xml:id="foot_3"><p>https://physionet.org/content/chbmit/1.0.0/</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="5" xml:id="foot_4"><p>https://physionet.org/content/chbmit/view-license/1.0.0/</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="6" xml:id="foot_5"><p>https://github.com/bernia/chb-mit-scalp</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="7" xml:id="foot_6"><p>https://isip.piconepress.com/projects/tuh_eeg/html/downloads.shtml</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="8" xml:id="foot_7"><p>https://physionet.org/content/challenge-2020/1.0.2/</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="9" xml:id="foot_8"><p>https://physionet.org/content/challenge-2020/view-license/1.0.2/</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="10" xml:id="foot_9"><p>https://physionet.org/content/ptb-xl/1.0.1/</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="11" xml:id="foot_10"><p>https://physionet.org/content/ptb-xl/view-license/1.0.1/</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="12" xml:id="foot_11"><p>https://archive.ics.uci.edu/ml/datasets/human+activity+recognition+using+smartphones</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="13" xml:id="foot_12"><p>https://github.com/ycq091044/ContraWR</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="14" xml:id="foot_13"><p>https://github.com/eeyhsong/EEG-Transformer</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="15" xml:id="foot_14"><p>https://github.com/lucidrains/linear-attention-transformer</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="16" xml:id="foot_15"><p>https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html</p></note>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head>Acknowledgments</head><p>This work was supported by <rs type="funder">NSF</rs> award <rs type="grantNumber">SCH-2205289</rs>, <rs type="grantNumber">SCH-2014438</rs>, and <rs type="grantNumber">IIS-2034479</rs>. This project has been funded by the <rs type="funder">Jump</rs> ARCHES endowment through the <rs type="funder">Health Care Engineering Systems Center</rs>.</p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funding" xml:id="_BurbXtw">
+					<idno type="grant-number">SCH-2205289</idno>
+				</org>
+				<org type="funding" xml:id="_Fg8X8SE">
+					<idno type="grant-number">SCH-2014438</idno>
+				</org>
+				<org type="funding" xml:id="_ZuTvaCY">
+					<idno type="grant-number">IIS-2034479</idno>
+				</org>
+			</listOrg>
+			<div type="annex">
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>(Supervised pre-trained models in Section 3.5):</p><p>Pre-trained BIOT (pre-trained on CHB-MIT with 8 channels and 10s) 0.4123 ± 0.0087 0.4285 ± 0.0065 0.6989 ± 0.0015 Pre-trained BIOT (pre-trained on CHB-MIT with 16 channels and 5s) 0.4218 ± 0.0117 0.4427 ± 0.0093 0.7147 ± 0.0058 Pre-trained BIOT (pre-trained on CHB-MIT with 16 channels and 10s) 0.4344 ± 0.0065 0.4719 ± 0.0231 0.7280 ± 0.0126 Pre-trained BIOT (pre-trained on IIIC seizure with 8 channels and 10s) 0.4956 ± 0.0552 0.4719 ± 0.0475 0.7214 ± 0.0220 Pre-trained BIOT (pre-trained on IIIC seizure with 16 channels and 5s) 0.4894 ± 0.0189 0.4881 ± 0.0045 0.7348 ± 0.0056 Pre-trained BIOT (pre-trained on IIIC seizure with 16 channels and 10s) 0.4935 ± 0.0288 0.5316 ± 0.0176 0.7555 ± 0.0111 Pre-trained BIOT (pre-trained on TUAB with 8 channels and 10s) 0.4980 ± 0.0384 0.4487 ± 0.0535 0.7044 ± 0.0365 Pre-trained BIOT (pre-trained on TUAB with 16 channels and 5s) 0.4954 ± 0.0305 0.5053 ± 0.0079 0.7447 ± 0.0049 Pre-trained BIOT (pre-trained on TUAB with 16 channels and 10s) 0.5256 ± 0.0348 0.5187 ± 0.0160 0.7504 ± 0.0102 (Supervised + unsupervised pre-trained model in Section 3.6):</p><p>Pre-trained BIOT (6 EEG datasets) 0.5281 ± 0.0225 0.5273 ± 0.0249 0.7492 ± 0.0082</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C.2 Additional Experiments on CHB-MIT</head><p>This section performs a similar experiment on CHB-MIT, similar to Section 3.2. We pre-train on the training set of IIIC Seizure (which has 16 channels and 10s duration), TUAB (which has 16 channels and 10s duration), TUEV (which has 16 channels and 5s duration) and fine-tunes on CHB-MIT (which has 16 channels and 10s duration). All datasets use 200Hz sampling rate. We design five sets of configurations for the pre-trained datasets: Format (i) uses the first 8 channels and 10s duration; Format (ii) uses the full 16 channels but only the first 5s recording; Format (iii) uses full 16 channels and full 10s recording; Format (iv) uses 8 channels and 5s recording, and Format (v) uses full 16 channels and 2.5s recording. The last two are only for the TUEV dataset. During fine-tuning, we then remove the prediction layers from these pre-trained model and add a new prediction layer to fit the CHB-MIT dataset.</p><p>The results are reported in Figure <ref type="figure">5</ref>, which shows that the supervised pre-training on both IIIC seizure and TUEV can help improve the downstream performance on CHB-MIT task compared to training from scratch. The reason is that IIIC Seizure is on multiple seizure type classification while CHB-MIT is on binary "seizure or not" classification, and the context of both tasks are fairly related. Although TUEV is not entirely on seizure related classification, some classes in TUEV are seizure subtypes (such as GPED, PLED), and thus its supervisd pre-trained models can also bring benefits for the CHB-MIT task.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>C.3.3 Ablation Study on Overlapping Lengths p</head><p>In this experiments, we fix (1)(2) and conduct ablation study on the coefficient in the overlap length p. Both datasets have 10s as the entire sample length and 1s as the token lengths. For both of the datasets, we vary the overlap length coefficient to 0.875s, 0.75s, 0.5s, 0.25s, 0s. The evaluations are conducted under three different random seeds and the mean and standard deviation values are reported.</p><p>Based on the "sentence" length formula J-t t-p +1, smaller overlap length p will decrease the "sentence" length. On both datasets, we find that larger overlap can brings better results due to that the biosignal "sentence" becomes longer, and Transformer models can be more beneficial in the cases. Another reason is that with larger overlaps, neighboring tokens can capture more transitioning information and help the transformer model to better capture the temporal dynamics. This section compares the running time of all models on all supervised learning tasks (CHB-MIT, TUAB, IIIC Seizure, TUEV, PTB-XL, HAR). When recording the running time, we duplicated the environment mentioned in Section 3.2, stopped other programs, and ran all the models one by one on one GPU. We record the first 10 epochs of all models and report the per epoch mean and standard deviation of the time cost in Table <ref type="table" target="#tab_6">7</ref>. In the setting, we use 512 as the batch size for CHB-MIT, TUAB, TUEV, and PTB-XL, 256 as batch size for IIIC Seizure, and 64 as batch size for HAR.</p><p>The results show that our model has a similar running time profile as CNN-Transformer and the ST-Transformer models. These two baselines and our BIOT are all transformer based models and have the same number of heads and layers. BIOT uses linear self-attention module which should be faster than CNN-Transformer and the ST-Transformer, however, our sequence structure are also generally longer due to the flattening transformation. We also find that the CNN models (SPaRCNet and ContraWR) are faster than the transformer based models in our experiments.</p><p>In all, the running time of all models are in the same magnitude, and the actual running time on certain applications can vary due to the signal length, number of channels, selected number of CNN or transformer layers or attention heads. The reported running time comparisons here work as references using our selected model architectures. We think the running time of BIOT is acceptable given its decent performance. </p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_10"><head>Figure 9 :</head><label>9</label><figDesc>Ablation Study on Overlapping Lengths p Between TokensC.4 Running Time Comparison</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_4"><head>Table 5 :</head><label>5</label><figDesc>Additional Supervised Learning Results on TUABBold for the best model (trained from scratch) and box for the best pre-trained models.</figDesc><table><row><cell>Models</cell><cell cols="3">TUAB (abnormal detection)</cell></row><row><cell></cell><cell>Balanced Acc.</cell><cell>AUC-PR</cell><cell>AUROC</cell></row><row><cell>SPaRCNet</cell><cell>0.7896 ± 0.0018</cell><cell>0.8414 ± 0.0018</cell><cell>0.8676 ± 0.0012</cell></row><row><cell>ContraWR</cell><cell>0.7746 ± 0.0041</cell><cell>0.8421 ± 0.0104</cell><cell>0.8456 ± 0.0074</cell></row><row><cell>CNN-Transformer</cell><cell>0.7777 ± 0.0022</cell><cell>0.8433 ± 0.0039</cell><cell>0.8461 ± 0.0013</cell></row><row><cell>FFCL</cell><cell>0.7848 ± 0.0038</cell><cell>0.8448 ± 0.0065</cell><cell>0.8569 ± 0.0051</cell></row><row><cell>ST-Transformer</cell><cell>0.7966 ± 0.0023</cell><cell>0.8521 ± 0.0026</cell><cell>0.8707 ± 0.0019</cell></row><row><cell>(Vanilla) BIOT</cell><cell>0.7925 ± 0.0035</cell><cell>0.8707 ± 0.0087</cell><cell>0.8691 ± 0.0033</cell></row><row><cell>Pre-trained BIOT (PREST)</cell><cell>0.7907 ± 0.0050</cell><cell>0.8752 ± 0.0051</cell><cell>0.8730 ± 0.0021</cell></row><row><cell>Pre-trained BIOT (PREST+SHHS)</cell><cell>0.8019 ± 0.0021</cell><cell>0.8749 ± 0.0054</cell><cell>0.8739 ± 0.0019</cell></row><row><cell>Pre-trained BIOT (6 EEG datasets)</cell><cell>0.7959 ± 0.0057</cell><cell>0.8792 ± 0.0023</cell><cell>0.8815 ± 0.0043</cell></row><row><cell>*</cell><cell></cell><cell></cell><cell></cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_5"><head>Table 6 :</head><label>6</label><figDesc>Additional Supervised Learning Results on TUEV (All-in-one-table comparison)</figDesc><table><row><cell>Models</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_6"><head>Table 7 :</head><label>7</label><figDesc>Running time comparison (seconds per epoch)± 0.9952 17.4635 ± 1.0861 24.8728 ± 2.9339 7.1237 ± 1.8801 1.9485 ± 0.0926 7.3850 ± 0.0599 ContraWR 24.7308 ± 0.7905 13.4650 ± 0.4554 14.9449 ± 0.9323 5.3337 ± 0.2003 2.3235 ± 0.1308 5.1978 ± 0.0366 CNN-Transforemr 53.3355 ± 1.8880 25.8983 ± 0.7969 25.7742 ± 1.2990 9.0415 ± 0.2501 3.0207 ± 0.0463 7.9851 ± 0.0400 FFCL 43.6103 ± 0.7927 21.6868 ± 0.5668 23.7682 ± 1.0757 7.0863 ± 0.1333 2.6649 ± 0.0973 6.5135 ± 0.0228 ST-Transformer 50.4725 ± 0.9978 24.5641 ± 0.4770 26.3251 ± 3.2320 7.9027 ± 0.0758 2.7954 ± 0.0698 11.1495 ± 0.0200 (Vanilla) BIOT 55.5780 ± 0.4229 25.2788 ± 0.1200 25.4500 ± 4.0835 8.1812 ± 0.1228 2.9560 ± 0.0563 12.1791 ± 0.0452</figDesc><table><row><cell>Model</cell><cell>CHB-MIT</cell><cell>TUAB</cell><cell>IIIC Seizure</cell><cell>TUEV</cell><cell>HAR</cell><cell>PTB-XL</cell></row><row><cell>SPaRCNet</cell><cell>32.4417</cell><cell></cell><cell></cell><cell></cell><cell></cell><cell></cell></row></table></figure>
+			</div>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Classification of 12-lead ecgs: the physionet/computing in cardiology challenge</title>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">A P</forename><surname>Alday</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Gu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">J</forename><surname>Shah</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Robichaux</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A.-K</forename><forename type="middle">I</forename><surname>Wong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">B</forename><surname>Rad</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Elola</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Seyedi</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Physiological measurement</title>
+		<imprint>
+			<biblScope unit="volume">41</biblScope>
+			<biblScope unit="issue">12</biblScope>
+			<biblScope unit="page">124003</biblScope>
+			<date type="published" when="2020">2020. 2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<monogr>
+		<title level="m" type="main">Detection of obstructive sleep apnoea by ecg signals using deep learning architectures</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Almutairi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">M</forename><surname>Hassan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Datta</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+			<publisher>IEEE</publisher>
+			<biblScope unit="page" from="1382" to="1386" />
+		</imprint>
+	</monogr>
+	<note>In 2020 28th European signal processing conference (EUSIPCO</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b2">
+	<monogr>
+		<title level="m" type="main">A public domain dataset for human activity recognition using smartphones</title>
+		<author>
+			<persName><forename type="first">D</forename><surname>Anguita</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Ghio</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Oneto</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Parra</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">L</forename><surname>Reyes-Ortiz</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2013">2013</date>
+			<biblScope unit="volume">3</biblScope>
+			<biblScope unit="page">3</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b3">
+	<monogr>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">L</forename><surname>Ba</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">R</forename><surname>Kiros</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">E</forename><surname>Hinton</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1607.06450</idno>
+		<title level="m">Layer normalization</title>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Reconstruction of missing channel in electroencephalogram using spatiotemporal correlation-based averaging</title>
+		<author>
+			<persName><forename type="first">N</forename><surname>Bahador</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Jokelainen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Mustola</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Kortelainen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of Neural Engineering</title>
+		<imprint>
+			<biblScope unit="volume">18</biblScope>
+			<biblScope unit="issue">5</biblScope>
+			<biblScope unit="page">56045</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Expert-level sleep scoring with deep neural networks</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Biswal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Goparaju</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">B</forename><surname>Westover</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">T</forename><surname>Bianchi</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of the American Medical Informatics Association</title>
+		<imprint>
+			<biblScope unit="volume">25</biblScope>
+			<biblScope unit="issue">12</biblScope>
+			<biblScope unit="page" from="1643" to="1650" />
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">A simple framework for contrastive learning of visual representations</title>
+		<author>
+			<persName><forename type="first">T</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Kornblith</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Norouzi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Hinton</surname></persName>
+		</author>
+		<idno>PMLR</idno>
+	</analytic>
+	<monogr>
+		<title level="m">International conference on machine learning</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+			<biblScope unit="page" from="1597" to="1607" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b7">
+	<monogr>
+		<title level="m" type="main">Fast and accurate deep network learning by exponential linear units (elus)</title>
+		<author>
+			<persName><forename type="first">D.-A</forename><surname>Clevert</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Unterthiner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Hochreiter</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1511.07289</idno>
+		<imprint>
+			<date type="published" when="2015">2015</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">Eeg-based emotion recognition using an end-to-end regional-asymmetric convolutional neural network</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Cui</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Chen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Knowledge-Based Systems</title>
+		<imprint>
+			<biblScope unit="volume">205</biblScope>
+			<biblScope unit="page">106243</biblScope>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b9">
+	<analytic>
+		<title level="a" type="main">Cnn and lstm-based emotion charting using physiological signals</title>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">N</forename><surname>Dar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">U</forename><surname>Akram</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">G</forename><surname>Khawaja</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">N</forename><surname>Pujari</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Sensors</title>
+		<imprint>
+			<biblScope unit="volume">20</biblScope>
+			<biblScope unit="issue">16</biblScope>
+			<biblScope unit="page">4551</biblScope>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b10">
+	<monogr>
+		<author>
+			<persName><forename type="first">J</forename><surname>Devlin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M.-W</forename><surname>Chang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Toutanova</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1810.04805</idno>
+		<title level="m">Bert: Pre-training of deep bidirectional transformers for language understanding</title>
+		<imprint>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b11">
+	<monogr>
+		<author>
+			<persName><forename type="first">A</forename><surname>Dosovitskiy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Beyer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Kolesnikov</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Weissenborn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Unterthiner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Dehghani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Minderer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Heigold</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Gelly</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2010.11929</idno>
+		<title level="m">An image is worth 16x16 words: Transformers for image recognition at scale</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b12">
+	<analytic>
+		<title level="a" type="main">Eeg temporal-spatial transformer for person identification</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Ma</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Scientific Reports</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">14378</biblScope>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b13">
+	<analytic>
+		<title level="a" type="main">Deep active learning for interictal ictal injury continuum eeg patterns</title>
+		<author>
+			<persName><forename type="first">W</forename><surname>Ge</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Jing</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>An</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Herlopian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Ng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">F</forename><surname>Struck</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Appavu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">L</forename><surname>Johnson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Osman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><forename type="middle">A</forename><surname>Haider</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of neuroscience methods</title>
+		<imprint>
+			<biblScope unit="volume">351</biblScope>
+			<biblScope unit="page">108966</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b14">
+	<monogr>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Gong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y.-A</forename><surname>Chung</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Glass</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2104.01778</idno>
+		<title level="m">Ast: Audio spectrogram transformer</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">Acute stress state classification based on electrodermal activity modeling</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Greco</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Valenza</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Lázaro</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">M</forename><surname>Garzón-Rey</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Aguiló</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>De-La Camara</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Bailón</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">P</forename><surname>Scilingo</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Transactions on Affective Computing</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b16">
+	<analytic>
+		<title level="a" type="main">Bootstrap your own latent-a new approach to self-supervised learning</title>
+		<author>
+			<persName><forename type="first">J.-B</forename><surname>Grill</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Strub</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Altché</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Tallec</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Richemond</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Buchatskaya</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Doersch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Avila Pires</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Guo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Gheshlaghi Azar</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in neural information processing systems</title>
+		<imprint>
+			<biblScope unit="volume">33</biblScope>
+			<biblScope unit="page" from="21271" to="21284" />
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b17">
+	<analytic>
+		<title level="a" type="main">Improved eeg event classification using differential energy</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Harati</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Golmohammadi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Lopez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Obeid</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Picone</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Signal Processing in Medicine and Biology Symposium (SPMB)</title>
+		<imprint>
+			<biblScope unit="page" from="1" to="4" />
+			<date type="published" when="2015">2015. 2015</date>
+			<publisher>IEEE</publisher>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b18">
+	<analytic>
+		<title level="a" type="main">Momentum contrast for unsupervised visual representation learning</title>
+		<author>
+			<persName><forename type="first">K</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Fan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Xie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Girshick</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE/CVF conference on computer vision and pattern recognition</title>
+		<meeting>the IEEE/CVF conference on computer vision and pattern recognition</meeting>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+			<biblScope unit="page" from="9729" to="9738" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b19">
+	<analytic>
+		<title level="a" type="main">Deep residual learning for image recognition</title>
+		<author>
+			<persName><forename type="first">K</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Ren</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Sun</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE conference on computer vision and pattern recognition</title>
+		<meeting>the IEEE conference on computer vision and pattern recognition</meeting>
+		<imprint>
+			<date type="published" when="2016">2016</date>
+			<biblScope unit="page" from="770" to="778" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b20">
+	<analytic>
+		<title level="a" type="main">Cardiac arrhythmia detection using deep learning</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Isin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Ozdalili</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Procedia computer science</title>
+		<imprint>
+			<biblScope unit="volume">120</biblScope>
+			<biblScope unit="page" from="268" to="275" />
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b21">
+	<monogr>
+		<title level="m" type="main">Development of expert-level classification of seizures and rhythmic and periodic patterns during eeg interpretation</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Jing</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Ge</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Hong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">B</forename><surname>Fernandes</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>An</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">F</forename><surname>Struck</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Herlopian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Karakis</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+			<publisher>Neurology</publisher>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">Development of expert-level automated detection of epileptiform discharges during electroencephalogram interpretation</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Jing</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">A</forename><surname>Kim</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Herlopian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Karakis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Ng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">J</forename><surname>Halford</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Maus</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Chan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Dolatshahi</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">JAMA neurology</title>
+		<imprint>
+			<biblScope unit="volume">77</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="103" to="108" />
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b23">
+	<analytic>
+		<title level="a" type="main">Transformers are rnns: Fast autoregressive transformers with linear attention</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Katharopoulos</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Vyas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Pappas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Fleuret</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the International Conference on Machine Learning (ICML)</title>
+		<meeting>the International Conference on Machine Learning (ICML)</meeting>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b24">
+	<analytic>
+		<title level="a" type="main">A study on user recognition using 2d ecg based on ensemble of deep convolutional neural networks</title>
+		<author>
+			<persName><forename type="first">M.-G</forename><surname>Kim</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Ko</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">B</forename><surname>Pan</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of Ambient Intelligence and Humanized Computing</title>
+		<imprint>
+			<biblScope unit="volume">11</biblScope>
+			<biblScope unit="page" from="1859" to="1867" />
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b25">
+	<analytic>
+		<title level="a" type="main">The ten-twenty electrode system of the international federation</title>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">H</forename><surname>Klem</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Lüders</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><forename type="middle">H</forename><surname>Jasper</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">E</forename><surname>Elger</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="s">the international federation of clinical neurophysiology. Electroencephalography and clinical neurophysiology. Supplement</title>
+		<imprint>
+			<biblScope unit="volume">52</biblScope>
+			<biblScope unit="page" from="3" to="6" />
+			<date type="published" when="1999">1999</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">Bendr: using transformers and a contrastive self-supervised learning task to learn from massive amounts of eeg data</title>
+		<author>
+			<persName><forename type="first">D</forename><surname>Kostas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Aroca-Ouellette</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Rudzicz</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Human Neuroscience</title>
+		<imprint>
+			<biblScope unit="volume">15</biblScope>
+			<biblScope unit="page">653659</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b27">
+	<analytic>
+		<title level="a" type="main">Eegnet: a compact convolutional neural network for eeg-based brain-computer interfaces</title>
+		<author>
+			<persName><forename type="first">V</forename><forename type="middle">J</forename><surname>Lawhern</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">J</forename><surname>Solon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><forename type="middle">R</forename><surname>Waytowich</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">M</forename><surname>Gordon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">P</forename><surname>Hung</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">J</forename><surname>Lance</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of neural engineering</title>
+		<imprint>
+			<biblScope unit="volume">15</biblScope>
+			<biblScope unit="issue">5</biblScope>
+			<biblScope unit="page">56013</biblScope>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b28">
+	<analytic>
+		<title level="a" type="main">Motor imagery eeg classification algorithm based on cnn-lstm feature fusion network</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Ding</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Xiu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Biomedical signal processing and control</title>
+		<imprint>
+			<biblScope unit="volume">72</biblScope>
+			<biblScope unit="page">103342</biblScope>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b29">
+	<analytic>
+		<title level="a" type="main">Focal loss for dense object detection</title>
+		<author>
+			<persName><forename type="first">T.-Y</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Goyal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Girshick</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Dollár</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE international conference on computer vision</title>
+		<meeting>the IEEE international conference on computer vision</meeting>
+		<imprint>
+			<date type="published" when="2017">2017</date>
+			<biblScope unit="page" from="2980" to="2988" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b30">
+	<monogr>
+		<author>
+			<persName><forename type="first">J</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Zhao</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2110.06553</idno>
+		<title level="m">Transformers for eeg emotion recognition</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b31">
+	<monogr>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Ott</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Goyal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Joshi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">O</forename><surname>Levy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Lewis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Zettlemoyer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><surname>Stoyanov</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:1907.11692</idno>
+		<title level="m">Roberta: A robustly optimized bert pretraining approach</title>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b32">
+	<analytic>
+		<title level="a" type="main">Automated identification of abnormal adult eegs</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Lopez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Suarez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Jungreis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Obeid</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Picone</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Signal Processing in Medicine and Biology Symposium (SPMB)</title>
+		<imprint>
+			<biblScope unit="page" from="1" to="5" />
+			<date type="published" when="2015">2015. 2015</date>
+			<publisher>IEEE</publisher>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b33">
+	<analytic>
+		<title level="a" type="main">Artifact removal using elliptic filter and classification using 1d-cnn for eeg signals</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Nagabushanam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">T</forename><surname>George</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Davu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Bincy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Naidu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Radha</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">2020 6th International Conference on Advanced Computing and Communication Systems (ICACCS)</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+			<biblScope unit="page" from="551" to="556" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b34">
+	<analytic>
+		<title level="a" type="main">Certain topics in telegraph transmission theory</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Nyquist</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Transactions of the American Institute of Electrical Engineers</title>
+		<imprint>
+			<biblScope unit="volume">47</biblScope>
+			<biblScope unit="issue">2</biblScope>
+			<biblScope unit="page" from="617" to="644" />
+			<date type="published" when="1928">1928</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b35">
+	<monogr>
+		<author>
+			<persName><surname>Openai</surname></persName>
+		</author>
+		<title level="m">Gpt-4 technical report</title>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b36">
+	<analytic>
+		<title level="a" type="main">Cardiac arrhythmia detection using deep learning: A review</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Parvaneh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Rubin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Babaeizadeh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Xu-Wilson</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of electrocardiology</title>
+		<imprint>
+			<biblScope unit="volume">57</biblScope>
+			<biblScope unit="page" from="70" to="S74" />
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b37">
+	<analytic>
+		<title level="a" type="main">Transformer convolutional neural networks for automated artifact detection in scalp eeg</title>
+		<author>
+			<persName><forename type="first">W</forename><forename type="middle">Y</forename><surname>Peh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Yao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Dauwels</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">2022 44th Annual International Conference of the IEEE Engineering in Medicine &amp; Biology Society (EMBC)</title>
+		<imprint>
+			<publisher>IEEE</publisher>
+			<date type="published" when="2022">2022</date>
+			<biblScope unit="page" from="3599" to="3602" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b38">
+	<analytic>
+		<title level="a" type="main">Automatic sleep staging of eeg signals: recent development, challenges, and future directions</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Phan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Mikkelsen</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Physiological Measurement</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b39">
+	<analytic>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">F</forename><surname>Quan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">V</forename><surname>Howard</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Iber</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">P</forename><surname>Kiley</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><forename type="middle">J</forename><surname>Nieto</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">T</forename><surname>O'connor</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">M</forename><surname>Rapoport</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Redline</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Robbins</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">M</forename><surname>Samet</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The sleep heart health study: design, rationale, and methods</title>
+		<imprint>
+			<date type="published" when="1997">1997</date>
+			<biblScope unit="volume">20</biblScope>
+			<biblScope unit="page" from="1077" to="1085" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b40">
+	<analytic>
+		<title level="a" type="main">Learning temporal information for brain-computer interface using convolutional neural networks</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Sakhavi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Guan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Yan</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE transactions on neural networks and learning systems</title>
+		<imprint>
+			<biblScope unit="volume">29</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<biblScope unit="page" from="5619" to="5629" />
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b41">
+	<analytic>
+		<title level="a" type="main">Deep learning with convolutional neural networks for eeg decoding and visualization</title>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">T</forename><surname>Schirrmeister</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">T</forename><surname>Springenberg</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">D J</forename><surname>Fiederer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Glasstetter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Eggensperger</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Tangermann</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Hutter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Burgard</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Ball</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Human brain mapping</title>
+		<imprint>
+			<biblScope unit="volume">38</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<biblScope unit="page" from="5391" to="5420" />
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b42">
+	<analytic>
+		<title level="a" type="main">Communication in the presence of noise</title>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">E</forename><surname>Shannon</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IRE</title>
+		<meeting>the IRE</meeting>
+		<imprint>
+			<date type="published" when="1949">1949</date>
+			<biblScope unit="volume">37</biblScope>
+			<biblScope unit="page" from="10" to="21" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b43">
+	<monogr>
+		<title level="m" type="main">Application of machine learning to epileptic seizure onset detection and treatment</title>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">H</forename><surname>Shoeb</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2009">2009</date>
+		</imprint>
+		<respStmt>
+			<orgName>Massachusetts Institute of Technology</orgName>
+		</respStmt>
+	</monogr>
+	<note type="report_type">PhD thesis</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b44">
+	<monogr>
+		<title level="m" type="main">Transformer-based spatial-temporal feature learning for eeg decoding</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Jia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Xie</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2106.11170</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b45">
+	<analytic>
+		<title level="a" type="main">Dropout: a simple way to prevent neural networks from overfitting</title>
+		<author>
+			<persName><forename type="first">N</forename><surname>Srivastava</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Hinton</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Krizhevsky</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Sutskever</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Salakhutdinov</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">The journal of machine learning research</title>
+		<imprint>
+			<biblScope unit="volume">15</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="1929" to="1958" />
+			<date type="published" when="2014">2014</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b46">
+	<monogr>
+		<title level="m" type="main">Eeg-based emotion recognition: A state-ofthe-art review of current trends and opportunities. Computational intelligence and neuroscience</title>
+		<author>
+			<persName><forename type="first">N</forename><forename type="middle">S</forename><surname>Suhaimi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Mountstephens</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Teo</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2020">2020. 2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b47">
+	<analytic>
+		<title level="a" type="main">Attention is all you need</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Vaswani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Shazeer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Parmar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Uszkoreit</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Jones</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">N</forename><surname>Gomez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ł</forename><surname>Kaiser</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Polosukhin</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in neural information processing systems</title>
+		<imprint>
+			<date type="published" when="2017">2017</date>
+			<biblScope unit="page">30</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b48">
+	<analytic>
+		<title level="a" type="main">A novel method of motor imagery classification using eeg signal</title>
+		<author>
+			<persName><forename type="first">K</forename><surname>Venkatachalam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Devipriya</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Maniraj</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Sivaram</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Ambikapathy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">A</forename><surname>Iraj</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Artificial intelligence in medicine</title>
+		<imprint>
+			<biblScope unit="volume">103</biblScope>
+			<biblScope unit="page">101787</biblScope>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b49">
+	<monogr>
+		<author>
+			<persName><forename type="first">P</forename><surname>Wagner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Strodthoff</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R.-D</forename><surname>Bousseljot</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Kreiseler</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><forename type="middle">I</forename><surname>Lunze</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Samek</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schaeffter</surname></persName>
+		</author>
+		<title level="m">Ptb-xl, a large publicly available electrocardiography dataset. Scientific data</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+			<biblScope unit="volume">7</biblScope>
+			<biblScope unit="page">154</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b50">
+	<monogr>
+		<title level="m" type="main">Linformer: Self-attention with linear complexity</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">Z</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Khabsa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Fang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Ma</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2006.04768</idno>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b51">
+	<analytic>
+		<title level="a" type="main">Atd: Augmenting cp tensor decomposition by self supervision</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Qian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Singh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">D</forename><surname>Xiao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Westover</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Solomonik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Sun</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<biblScope unit="volume">35</biblScope>
+			<biblScope unit="page" from="32039" to="32052" />
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b52">
+	<analytic>
+		<title level="a" type="main">Manydg: Many-domain generalization for healthcare applications</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">B</forename><surname>Westover</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Sun</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The Eleventh International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b53">
+	<monogr>
+		<title level="m" type="main">Self-supervised eeg representation learning for automatic sleep staging</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Xiao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">B</forename><surname>Westover</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Sun</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2110.15278</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b54">
+	<analytic>
+		<title level="a" type="main">The national sleep research resource: towards a sleep data commons</title>
+		<author>
+			<persName><forename type="first">G.-Q</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Cui</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Mueller</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Tao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Kim</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Rueschman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Mariani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Mobley</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Redline</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of the American Medical Informatics Association</title>
+		<imprint>
+			<biblScope unit="volume">25</biblScope>
+			<biblScope unit="issue">10</biblScope>
+			<biblScope unit="page" from="1351" to="1358" />
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b55">
+	<analytic>
+		<title level="a" type="main">A novel hybrid deep learning scheme for four-class motor imagery classification</title>
+		<author>
+			<persName><forename type="first">R</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Zong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Dou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Zhao</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of neural engineering</title>
+		<imprint>
+			<biblScope unit="volume">16</biblScope>
+			<biblScope unit="issue">6</biblScope>
+			<biblScope unit="page">66004</biblScope>
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b56">
+	<monogr>
+		<author>
+			<persName><forename type="first">X</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Tsiligkaridis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Zitnik</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2206.08496</idno>
+		<title level="m">Self-supervised contrastive pre-training for time series via time-frequency consistency</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b57">
+	<analytic>
+		<title level="a" type="main">An investigation of deep learning models for eeg-based emotion recognition</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">H</forename><surname>Tan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Su</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Che</forename></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Neuroscience</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="page">622759</biblScope>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

@@ -1,18 +1,18 @@
-# Contributing to stroke.fm
+# Contributing to open.brain.fm
 
-Thanks for your interest! stroke.fm builds a stroke-aware brain foundation
-model from public fMRI — keep changes focused, reproducible, and careful
-about data boundaries.
+Thanks for your interest! open.brain.fm builds a stroke-aware brain foundation
+model from public fMRI — keep changes focused, reproducible, and careful about
+data boundaries.
 
 ## Development setup
 
 ```bash
-git clone https://github.com/hieudoanm/stroke.fm
-cd stroke.fm
+git clone https://github.com/hieudoanm/open.brain.fm
+cd open.brain.fm
 
 # Pipeline (Python, uv)
-uv sync --locked --project packages/pipelines/stroke --extra dev --extra data
-uv run --no-sync --project packages/pipelines/stroke pytest packages/pipelines/stroke/tests -q
+uv sync --locked --project packages/data/pipelines --extra dev --extra data
+uv run --no-sync --project packages/data/pipelines pytest packages/data/pipelines/tests -q
 
 # Model (Python, uv)
 uv sync --locked --project packages/libs/model --extra dev --extra data
@@ -20,7 +20,7 @@ uv run --no-sync --project packages/libs/model pytest packages/libs/model/tests 
 
 # Landing site
 pnpm install
-pnpm --filter @stroke-fm/landing dev    # or run lint/typecheck/test/build
+pnpm --filter @open-brain-fm/landing dev    # or run lint/typecheck/test/build
 ```
 
 A one-step model smoke run:
@@ -33,12 +33,12 @@ uv run --no-sync --project packages/libs/model python -m stroke_model.train \
 
 ## Ground rules
 
-- **uv only** — two independent projects (`packages/pipelines/stroke`,
+- **uv only** — two independent projects (`packages/data/pipelines`,
   `packages/libs/model`); run commands with `--project <dir>` or from that
   directory.
 - **Data boundaries** — do not download imaging data or run fMRIPrep/training
-  locally. Metadata-only catalogue smoke tests and tiny synthetic CPU
-  training are acceptable; production runs belong on the self-hosted
+  locally. Metadata-only catalogue smoke tests and tiny synthetic CPU training
+  are acceptable; production runs belong on the self-hosted
   `large-storage`/`gpu` runners via `make run 1..6` (use `DRY_RUN=1` when
   validating).
 - **Ruff** must stay clean over both Python source/test trees;
@@ -47,8 +47,8 @@ uv run --no-sync --project packages/libs/model python -m stroke_model.train \
   pass; `output: "export"` stays.
 - **Honesty in copy** — no claims of validated stroke prediction until the
   validation pipeline has actually produced them; document gaps explicitly.
-- **Commits**: Conventional Commits (`feat:`, `fix:`, `docs:`, …) — enforced
-  by commitlint via Husky. The primary branch is `master`.
+- **Commits**: Conventional Commits (`feat:`, `fix:`, `docs:`, …) — enforced by
+  commitlint via Husky. The primary branch is `master`.
 
 ## Pull requests
 
@@ -59,6 +59,6 @@ uv run --no-sync --project packages/libs/model python -m stroke_model.train \
 
 ## Reporting issues
 
-Use the [issue tracker](https://github.com/hieudoanm/stroke.fm/issues). For
-pipeline bugs, include the workflow number and the exact command or dispatch
-you ran.
+Use the [issue tracker](https://github.com/hieudoanm/open.brain.fm/issues). For
+pipeline bugs, include the workflow number and the exact command or dispatch you
+ran.

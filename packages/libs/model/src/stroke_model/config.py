@@ -8,13 +8,17 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Any
 
+from .modalities import DEFAULT_MODALITIES, normalize_modalities
+
 
 @dataclass(frozen=True, slots=True)
-class StrokeModelConfig:
+class OpenBrainModelConfig:
     """Configuration of the masked spatiotemporal transformer.
 
-    The defaults target fsLR 91k grayordinates: ceil(91282 / 128) = 714 channels in each of
-    128 spatial patches, and two one-second volumes in each of eight temporal patches.
+    All supported modalities are enabled by default. The fMRI patch-grid fields target fsLR 91k
+    grayordinates: ceil(91282 / 128) = 714 channels in each of 128 spatial patches, and two
+    one-second volumes in each of eight temporal patches. Non-fMRI modalities use the canonical
+    sensor-channel patch contracts in ``stroke_model.modalities``.
     """
 
     spatial_patch_size: int = 714
@@ -32,6 +36,10 @@ class StrokeModelConfig:
     mask_ratio: float = 0.75
     mask_zero_targets: bool = True
     layer_norm_eps: float = 1e-6
+    modalities: tuple[str, ...] = DEFAULT_MODALITIES
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "modalities", normalize_modalities(list(self.modalities)))
 
     @property
     def patch_dim(self) -> int:
@@ -59,23 +67,27 @@ class StrokeModelConfig:
             raise ValueError("decoder_dim must be divisible by decoder_heads")
         if not 0 <= self.mask_ratio < 1:
             raise ValueError("mask_ratio must be in [0, 1)")
+        normalize_modalities(list(self.modalities))
 
     @classmethod
-    def from_dict(cls, values: Mapping[str, Any]) -> StrokeModelConfig:
+    def from_dict(cls, values: Mapping[str, Any]) -> OpenBrainModelConfig:
         names = {field.name for field in fields(cls)}
         unknown = sorted(set(values) - names)
         if unknown:
-            raise ValueError(f"unknown StrokeModelConfig fields: {unknown}")
+            raise ValueError(f"unknown OpenBrainModelConfig fields: {unknown}")
         config = cls(**dict(values))
         config.validate()
         return config
 
     @classmethod
-    def from_json(cls, path: str | Path) -> StrokeModelConfig:
+    def from_json(cls, path: str | Path) -> OpenBrainModelConfig:
         return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+StrokeModelConfig = OpenBrainModelConfig
 
 
 _PRESET_OVERRIDES: dict[str, dict[str, Any]] = {
@@ -129,8 +141,8 @@ _PRESET_OVERRIDES: dict[str, dict[str, Any]] = {
 }
 
 
-def get_preset(name: str) -> StrokeModelConfig:
+def get_preset(name: str) -> OpenBrainModelConfig:
     """Return a named size preset."""
     if name not in _PRESET_OVERRIDES:
         raise ValueError(f"unknown preset {name!r}; choose one of {sorted(_PRESET_OVERRIDES)}")
-    return StrokeModelConfig.from_dict(_PRESET_OVERRIDES[name])
+    return OpenBrainModelConfig.from_dict(_PRESET_OVERRIDES[name])

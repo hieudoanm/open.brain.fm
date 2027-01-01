@@ -50,7 +50,9 @@ class FMRIProcessor:
         try:
             import nibabel as nib
         except ImportError as exc:
-            raise RuntimeError("install stroke-fm-model[data] to load NIfTI/CIFTI files") from exc
+            raise RuntimeError(
+                "install open-brain-fm-model[data] to load NIfTI/CIFTI files"
+            ) from exc
         image = nib.load(path)
         data = np.asarray(image.dataobj, dtype=np.float32)
         name = Path(path).name.lower()

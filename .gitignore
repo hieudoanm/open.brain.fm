@@ -8,7 +8,7 @@ dist/
 .ruff_cache/
 .mypy_cache/
 artifacts/
-data/
+/data/
 runs/
 *.tar.gz
 .DS_Store

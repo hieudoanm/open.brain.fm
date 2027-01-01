@@ -4,7 +4,7 @@ import Hero from '../Hero';
 
 const base = {
   title: 'Download the model.',
-  description: 'A foundation model for stroke fMRI.',
+  description: 'A multimodal brain foundation model recipe.',
   primary: {
     label: 'Open releases',
     href: 'https://example.com',
@@ -23,7 +23,7 @@ describe('Hero', () => {
       screen.getByRole('heading', { level: 1, name: 'Download the model.' })
     ).toBeInTheDocument();
     expect(
-      screen.getByText('A foundation model for stroke fMRI.')
+      screen.getByText('A multimodal brain foundation model recipe.')
     ).toBeInTheDocument();
     expect(screen.getByText('91k')).toBeInTheDocument();
     expect(screen.getByText('frames')).toBeInTheDocument();

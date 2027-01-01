@@ -3,16 +3,16 @@ import { describe, expect, it } from 'vitest';
 import Footer from '../Footer';
 
 const props = {
-  name: 'stroke.fm',
-  tagline: 'stroke-aware fMRI representation learning',
-  githubUrl: 'https://github.com/hieudoanm/stroke.fm',
+  name: 'open.brain.fm',
+  tagline: 'open multimodal neural representation learning',
+  githubUrl: 'https://github.com/hieudoanm/open.brain.fm',
 };
 
 describe('Footer', () => {
   it('renders the copyright line with the current year and name', () => {
     render(<Footer {...props} />);
     expect(
-      screen.getByText(`© ${new Date().getFullYear()} stroke.fm`, {
+      screen.getByText(`© ${new Date().getFullYear()} open.brain.fm`, {
         exact: false,
       })
     ).toBeInTheDocument();

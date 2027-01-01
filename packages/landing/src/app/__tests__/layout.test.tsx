@@ -17,7 +17,9 @@ describe('RootLayout', () => {
       screen.getByRole('navigation', { name: 'Footer' })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/OpenNeuro fMRI foundation-model infrastructure/)
+      screen.getByText(
+        /Step-by-step multimodal brain foundation-model training/
+      )
     ).toBeInTheDocument();
   });
 });

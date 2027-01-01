@@ -8,7 +8,7 @@ on:
     inputs:
       catalog_run_id:
         description:
-          'Optional workflow run ID containing an openneuro-fmri-catalog
+          'Optional workflow run ID containing an openneuro-multimodal-catalog
           artifact override'
         required: false
         default: ''
@@ -34,7 +34,7 @@ on:
       storage_root:
         description: 'Self-hosted runner storage root'
         required: false
-        default: '/mnt/stroke-fm'
+        default: '/mnt/open-brain-fm'
       nprocs:
         description: 'fMRIPrep worker processes'
         required: false
@@ -76,12 +76,12 @@ jobs:
       - uses: actions/download-artifact@v8
         if: ${{ inputs.dataset_ids == '' && inputs.catalog_run_id != '' }}
         with:
-          name: openneuro-fmri-catalog
+          name: openneuro-multimodal-catalog
           run-id: ${{ inputs.catalog_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install metadata tools
         run: |
-          uv sync --locked --project packages/pipelines/stroke
+          uv sync --locked --project packages/data/pipelines
       - name: Select datasets
         env:
           DATASET_IDS: ${{ inputs.dataset_ids }}
@@ -89,25 +89,25 @@ jobs:
         run: |
           mkdir -p artifacts
           using_registry=false
-          if [ -z "$DATASET_IDS" ] && [ ! -f openneuro-fmri-catalog.tar.gz ]; then
-            DATASET_IDS="$(scripts/openneuro-dataset-ids.sh)"
+          if [ -z "$DATASET_IDS" ] && [ ! -f openneuro-multimodal-catalog.tar.gz ]; then
+            DATASET_IDS="$(scripts/openneuro-dataset-ids.sh packages/data/pipelines/configs/catalog/openneuro_multimodal.yaml)"
             using_registry=true
           fi
           if [ -n "$DATASET_IDS" ] && [ "$using_registry" = false ]; then
             uv run --no-project python -c 'import json, os; ids=[x.strip() for x in os.environ["DATASET_IDS"].split(",") if x.strip()]; ids=ids[:int(os.environ["MAX_DATASETS"])] if os.environ.get("MAX_DATASETS") else ids; open("artifacts/fmriprep_datasets.json", "w").write(json.dumps({"dataset_count": len(ids), "dataset_ids": ids}))'
           else
-            if [ -f openneuro-fmri-catalog.tar.gz ]; then
-              tar -xzf openneuro-fmri-catalog.tar.gz -C artifacts
+            if [ -f openneuro-multimodal-catalog.tar.gz ]; then
+              tar -xzf openneuro-multimodal-catalog.tar.gz -C artifacts
             elif [ -n "$DATASET_IDS" ]; then
-              uv run --no-sync --project packages/pipelines/stroke stroke-fm-pipeline catalog --dataset-ids "$DATASET_IDS" --include-files \
-                --output artifacts/openneuro_fmri_catalog.jsonl
+              uv run --no-sync --project packages/data/pipelines open-brain-fm-pipeline catalog --dataset-ids "$DATASET_IDS" --include-files \
+                --output artifacts/openneuro_multimodal_catalog.jsonl
             else
-              echo "Provide dataset_ids, a catalog_run_id containing openneuro-fmri-catalog, or a fixed dataset registry" >&2
+              echo "Provide dataset_ids, a catalog_run_id containing openneuro-multimodal-catalog, or a fixed dataset registry" >&2
               exit 2
             fi
-            args=(artifacts/openneuro_fmri_catalog.jsonl --output artifacts/fmriprep_datasets.json)
+            args=(artifacts/openneuro_multimodal_catalog.jsonl --output artifacts/fmriprep_datasets.json)
             if [ -n "$MAX_DATASETS" ]; then args+=(--max-datasets "$MAX_DATASETS"); fi
-            uv run --no-sync --project packages/pipelines/stroke stroke-fm-pipeline select-fmriprep-datasets "${args[@]}"
+            uv run --no-sync --project packages/data/pipelines open-brain-fm-pipeline select-fmriprep-datasets "${args[@]}"
           fi
       - name: Build matrix chunks
         id: chunks
@@ -145,7 +145,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install production tools
         run: |
-          uv sync --locked --project packages/pipelines/stroke --extra data
+          uv sync --locked --project packages/data/pipelines --extra data
       - name: Prepare FreeSurfer license
         env:
           FREESURFER_LICENSE_B64: ${{ secrets.FREESURFER_LICENSE_B64 }}
@@ -180,7 +180,7 @@ jobs:
           )
           if [ "$CLEANUP_WORK" = "true" ]; then args+=(--cleanup-work); fi
           if [ "$SKIP_EXISTING" != "true" ]; then args+=(--no-skip-existing); fi
-          uv run --no-sync --project packages/pipelines/stroke stroke-fm-pipeline production-preprocess "${args[@]}"
+          uv run --no-sync --project packages/data/pipelines open-brain-fm-pipeline production-preprocess "${args[@]}"
       - name: Optional object-store sync
         if: ${{ vars.DATA_BUCKET_URI != '' }}
         env:

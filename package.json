@@ -1,5 +1,5 @@
 {
-  "name": "@stroke.fm/workspace",
+  "name": "@open.brain.fm/workspace",
   "private": true,
   "packageManager": "pnpm@12.31.0",
   "scripts": {

@@ -1,7 +1,7 @@
 /* TEAM */
-Project: stroke.fm
-Site: https://hieudoanm.github.io/stroke.fm/
-Source: https://github.com/hieudoanm/stroke.fm
+Project: open.brain.fm
+Site: https://hieudoanm.github.io/open.brain.fm/
+Source: https://github.com/hieudoanm/open.brain.fm
 
 /* SITE */
 Last update: 2026/02/24

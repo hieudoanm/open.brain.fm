@@ -1,7 +1,7 @@
 # assets/
 
-Canonical branding for **stroke.fm** — the OpenNeuro fMRI cataloguing and
-fMRIPrep orchestration pipeline for stroke foundation models.
+Canonical branding for **open.brain.fm** — the multimodal OpenNeuro cataloguing,
+preprocessing, and training infrastructure for neural foundation models.
 
 ## Layout
 
@@ -24,9 +24,10 @@ assets/
 
 ## The brand mark
 
-A light (`#F5F5F5`) rounded square (`rx=16` on a 64 viewBox) carrying a black-ish
-(`#181818`) cardiac-pulse polyline with round endpoint dots — the fMRI time-series motif.
-`logo.svg` and `favicon.svg` currently share the same mark.
+A light (`#F5F5F5`) rounded square (`rx=16` on a 64 viewBox) carrying a
+black-ish (`#181818`) cardiac-pulse polyline with round endpoint dots — the
+neural time-series motif. `logo.svg` and `favicon.svg` currently share the same
+mark.
 
 The social card uses a white-ish `#FAFAFA` canvas, the light `#F5F5F5` mark
 tile, and black-ish `#181818` wordmark text.

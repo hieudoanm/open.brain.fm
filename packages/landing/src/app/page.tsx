@@ -5,7 +5,6 @@ import {
   PiArrowRight,
   PiBrain,
   PiCheckCircle,
-  PiCloudArrowDown,
   PiCube,
   PiDatabase,
   PiDownloadSimple,
@@ -26,73 +25,84 @@ import SectionHead from '@/components/molecules/SectionHead';
 import Terminal from '@/components/molecules/Terminal';
 
 export const metadata: Metadata = {
-  title: 'OpenNeuro fMRI pipeline and foundation model',
+  title: 'How to train a brain foundation model',
   description:
-    'Catalogue OpenNeuro fMRI data, train a masked spatiotemporal foundation model, validate stroke cohorts, and download verified model artifacts.',
+    'Follow an executable recipe for training a multimodal brain foundation model: govern OpenNeuro data, tensorize modality-aware windows, patchify neural signals, pretrain a shared masked transformer across fMRI, EEG, MEG, fNIRS, iEEG, and OPM-MEG, and validate participant-disjoint transfer.',
   alternates: { canonical: '/' },
 };
 
-const REPOSITORY = 'https://github.com/hieudoanm/stroke.fm';
-const ACTIONS = `${REPOSITORY}/actions`;
+const REPOSITORY = 'https://github.com/hieudoanm/open.brain.fm';
 const RELEASES = `${REPOSITORY}/releases`;
 const SOURCE_ZIP = `${REPOSITORY}/archive/refs/heads/master.zip`;
 
-const PIPELINE_STAGES = [
+const TRAINING_STEPS = [
   {
     step: '01',
-    title: 'Catalogue',
-    body: 'Inventory the fixed OpenNeuro dataset registry and classify raw BOLD, derivative BOLD, and fsLR CIFTI files.',
-    icon: PiGraph,
+    title: 'Define',
+    body: 'Choose the representation target, downstream claims, forbidden leakage, and evidence required before release.',
+    icon: PiBrain,
   },
   {
     step: '02',
-    title: 'Produce',
-    body: 'Download complete BIDS datasets and run corpus-scale fMRIPrep preprocessing on large-storage runners.',
-    icon: PiScan,
+    title: 'Register',
+    body: 'Inventory dataset versions, licenses, participants, acquisition modalities, derivatives, and preprocessing provenance before data moves.',
+    icon: PiGraph,
   },
   {
     step: '03',
-    title: 'Target',
-    body: 'Run targeted fMRIPrep for explicit datasets, participants, reruns, and debugging pilots.',
-    icon: PiCloudArrowDown,
+    title: 'Standardize',
+    body: 'Use explicit per-modality contracts: fMRIPrep/fsLR for production fMRI and canonical MNE-based rates for supported neurophysiology.',
+    icon: PiScan,
   },
   {
     step: '04',
     title: 'Tensorize',
-    body: 'Resample derivative inputs, normalize each grayordinate, and write fixed 16-frame NPZ windows.',
+    body: 'Write deterministic compressed shards containing channel-by-time windows, valid-channel coverage masks, and modality metadata.',
     icon: PiDatabase,
   },
   {
     step: '05',
-    title: 'Pretrain',
-    body: 'Train the masked spatiotemporal transformer over broad fMRI windows with torchrun.',
-    icon: PiBrain,
+    title: 'Patchify',
+    body: 'Turn modality-specific spatial and temporal blocks into tokens while preserving where, when, and how they were measured.',
+    icon: PiCube,
   },
   {
     step: '06',
+    title: 'Pretrain',
+    body: 'Hide most tokens, encode visible tokens through a shared trunk, and reconstruct them through modality-specific output heads.',
+    icon: PiRocketLaunch,
+  },
+  {
+    step: '07',
     title: 'Validate',
-    body: 'Fine-tune and evaluate participant-disjoint stroke cohorts, then inspect the ds004498 longitudinal case study.',
+    body: 'Probe and fine-tune frozen or trainable encoders with participant-disjoint splits, baselines, uncertainty, and failure review.',
     icon: PiShieldCheck,
+  },
+  {
+    step: '08',
+    title: 'Release',
+    body: 'Publish weights only after corpus licenses, provenance, validation, checksums, and scientific claims pass an explicit gate.',
+    icon: PiCheckCircle,
   },
 ];
 
-const HeroPipeline: FC = () => (
+const TrainingLoopCard: FC = () => (
   <div className="card border-base-300 bg-base-100 border p-5 shadow-sm">
     <div className="mb-4 flex items-center justify-between gap-4">
       <div>
         <p className="text-base-content/50 m-0 text-xs font-semibold tracking-wide uppercase">
-          Production path
+          Training loop
         </p>
         <h2 className="text-base-content m-0 mt-1 text-xl font-bold">
-          Public fMRI in. Validated model out.
+          Patch → mask → encode → decode → validate.
         </h2>
       </div>
       <div className="bg-primary/10 text-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
-        <PiRocketLaunch className="h-6 w-6" aria-hidden="true" />
+        <PiBrain className="h-6 w-6" aria-hidden="true" />
       </div>
     </div>
     <ol className="m-0 flex list-none flex-col gap-3 p-0">
-      {PIPELINE_STAGES.map((stage, index) => (
+      {TRAINING_STEPS.map((stage, index) => (
         <li key={stage.step} className="flex items-center gap-3">
           <span className="bg-primary text-primary-content flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums">
             {index + 1}
@@ -100,7 +110,7 @@ const HeroPipeline: FC = () => (
           <span className="text-base-content min-w-0 flex-1 truncate text-sm font-semibold">
             {stage.title}
           </span>
-          {index < PIPELINE_STAGES.length - 1 && (
+          {index < TRAINING_STEPS.length - 1 && (
             <PiArrowRight
               className="text-base-content/30 h-4 w-4 shrink-0"
               aria-hidden="true"
@@ -112,15 +122,15 @@ const HeroPipeline: FC = () => (
   </div>
 );
 
-const PipelineSection: FC = () => (
-  <section id="pipeline" className="bg-base-200 py-20">
+const RecipeSection: FC = () => (
+  <section id="recipe" className="bg-base-200 py-20">
     <div className="mx-auto w-full max-w-6xl px-5">
       <SectionHead
-        title="One controlled path from public fMRI to validated stroke adaptations"
-        description="GitHub Actions is the control plane. Heavy downloads, fMRIPrep, storage, GPU training, and cohort validation stay on explicit production runners."
+        title="The brain foundation-model training recipe"
+        description="Every step is implemented in the repository: start from multimodal data governance, train a masked spatiotemporal transformer with modality adapters, then validate transfer before releasing weights."
       />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {PIPELINE_STAGES.map((stage) => (
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {TRAINING_STEPS.map((stage) => (
           <article
             key={stage.step}
             className="card border-base-300 bg-base-100 border p-6">
@@ -145,7 +155,50 @@ const PipelineSection: FC = () => (
   </section>
 );
 
-const DownloadPanel: FC = () => (
+const TrainSection: FC = () => (
+  <section id="train" className="py-20">
+    <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[0.95fr_1.05fr]">
+      <div>
+        <h2 className="text-base-content m-0 text-3xl leading-tight font-bold tracking-normal text-balance">
+          Train the complete path locally before scaling it
+        </h2>
+        <p className="text-base-content/60 mt-4 text-lg">
+          The smoke recipe creates synthetic neural-like windows, groups them by
+          modality, performs real masked-reconstruction optimization through six
+          modality adapters, writes checkpoint provenance, and verifies
+          embedding interfaces. It is small enough for CPU and honest enough to
+          catch broken training plumbing.
+        </p>
+        <ul className="m-0 mt-6 flex list-none flex-col gap-3 p-0">
+          {[
+            'real gradients through shared transformer and six modality adapters',
+            'AdamW, gradient clipping, per-modality metrics, and checkpoint serialization',
+            'embedding interfaces for fMRI, EEG, MEG, fNIRS, iEEG, and OPM-MEG',
+            'a correctness gate before any large imaging download or GPU run',
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-3">
+              <PiCheckCircle
+                className="text-primary mt-0.5 h-5 w-5 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-base-content/70 text-sm">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Terminal
+        lines={[
+          '$ uv sync --locked --project packages/libs/model --extra dev --extra data',
+          '$ uv run --no-sync --project packages/libs/model python examples/build_neural_foundation_model.py --steps 6 --batch-size 6',
+          'checkpoint runs/open-brain-example/last.pt',
+          '6 modalities · mean loss 1.33 · checkpoint saved',
+        ]}
+      />
+    </div>
+  </section>
+);
+
+const CheckpointPanel: FC = () => (
   <div className="card border-base-300 bg-base-100 border p-6 shadow-sm">
     <div className="flex items-start justify-between gap-5">
       <div>
@@ -161,15 +214,16 @@ const DownloadPanel: FC = () => (
       </div>
     </div>
     <p className="text-base-content/60 mt-4 mb-0 text-sm leading-6">
-      The architecture, configs, training code, and validation workflow are
-      public. Pretrained weights will be attached to GitHub Releases only after
-      corpus training and participant-disjoint stroke validation complete.
+      The multimodal training architecture, smoke example, distributed trainer,
+      and validation workflow are public. Pretrained weights will be attached to
+      GitHub Releases only after corpus training and participant-disjoint
+      validation complete.
     </p>
     <div className="border-base-300 mt-5 grid gap-3 border-t pt-5 sm:grid-cols-2">
       <div>
-        <p className="text-base-content/50 m-0 text-xs">Input shape</p>
+        <p className="text-base-content/50 m-0 text-xs">Modality adapters</p>
         <p className="text-base-content m-0 mt-1 font-bold tabular-nums">
-          91,282 × 16
+          6 signal families
         </p>
       </div>
       <div>
@@ -232,14 +286,14 @@ const DownloadSection: FC = () => (
   <section id="download" className="py-20">
     <div className="mx-auto w-full max-w-6xl px-5">
       <SectionHead
-        title="Download the model artifacts honestly"
-        description="Model weights, source, and development environment are separated so downstream users do not need training infrastructure just to inspect the model."
+        title="Know exactly what is—and is not—released"
+        description="The training recipe and source are open today; validated pretrained weights remain gated until the scientific evidence exists."
       />
       <div className="grid gap-5 lg:grid-cols-3">
         <DownloadCard
           title="Pretrained checkpoint"
           status="pending"
-          body="The first foundation checkpoint will be published after corpus training, holdout checks, stroke-cohort validation, and artifact review. No validated public weights exist yet."
+          body="The first foundation checkpoint will be published after corpus training, holdout checks, downstream-cohort validation, and artifact review. No validated public weights exist yet."
           action="Open releases"
           href={RELEASES}
           icon={PiCube}
@@ -248,7 +302,7 @@ const DownloadSection: FC = () => (
         <DownloadCard
           title="Source archive"
           status="available"
-          body="Download the current master branch as a ZIP, including pipeline, model implementation, training and fine-tuning entry points, configs, tests, and documentation."
+          body="Download the current master branch as a ZIP, including data pipelines, the model implementation, training entry points, tests, and the step-by-step guide."
           action="Download ZIP"
           href={SOURCE_ZIP}
           icon={PiFileZip}
@@ -273,19 +327,22 @@ const ModelSection: FC = () => (
     <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1fr_1fr]">
       <div>
         <h2 className="text-base-content m-0 text-3xl leading-tight font-bold tracking-normal text-balance">
-          A masked autoencoder over space-time fMRI patches
+          A shared masked autoencoder over modality-specific neural patches
         </h2>
         <p className="text-base-content/60 mt-4 text-lg">
-          Windows are tokenized across contiguous grayordinate groups and
-          two-frame temporal patches. The encoder is then adapted with explicit
-          participant-disjoint validation rather than implicit corpus leakage.
+          Every recording becomes channel-by-time windows, but each modality
+          keeps its own sampling and patch contract. Modality-specific
+          projections feed a shared transformer; learned modality embeddings
+          identify the sensor system, and modality-specific heads reconstruct
+          hidden patches. After pretraining, the shared encoder is the reusable
+          foundation component.
         </p>
         <ul className="m-0 mt-6 flex list-none flex-col gap-3 p-0">
           {[
-            'fsLR-oriented channel ordering with padded spatial patches',
-            'validity-aware reconstruction for incomplete windows',
-            'covariate-aware stroke outcome heads with lesion summaries',
-            'regression, classification, and longitudinal case-study evaluation paths',
+            'fMRI targets fsLR grayordinates; EEG/MEG/iEEG/OPM-MEG use sensor channels',
+            'fNIRS uses optical or haemoglobin channels with its own canonical 20 Hz input contract',
+            'learned spatial and temporal positions plus modality embeddings preserve token identity',
+            'mixed corpora are sampled as synchronized homogeneous modality batches',
           ].map((item) => (
             <li key={item} className="flex items-start gap-3">
               <PiCheckCircle
@@ -297,7 +354,7 @@ const ModelSection: FC = () => (
           ))}
         </ul>
       </div>
-      <DownloadPanel />
+      <CheckpointPanel />
     </div>
   </section>
 );
@@ -307,36 +364,37 @@ const WorkflowsSection: FC = () => (
     <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[0.95fr_1.05fr]">
       <div>
         <h2 className="text-base-content m-0 text-3xl leading-tight font-bold tracking-normal text-balance">
-          Trigger the exact workflow you need
+          Scale training deliberately on explicit runners
         </h2>
         <p className="text-base-content/60 mt-4 text-lg">
-          The repository includes GitHub CLI wrappers for every dispatchable
-          workflow. Dry-run a production command first, then watch the run
-          without opening the Actions interface.
+          Hosted jobs cover metadata and smoke checks. Large imaging downloads,
+          fMRIPrep, production neurophysiology tensorization, GPU pretraining,
+          and downstream validation stay behind self-hosted runner labels and
+          operator-triggered workflows.
         </p>
         <div className="mt-8 overflow-x-auto">
           <table className="table-sm table">
             <thead>
               <tr>
-                <th>Workflow</th>
-                <th>Runner</th>
+                <th>Training stage</th>
+                <th>Runner boundary</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="font-semibold">Catalogue</td>
-                <td>ubuntu-latest</td>
+                <td className="font-semibold">Dataset registry</td>
+                <td>ubuntu-latest metadata job</td>
               </tr>
               <tr>
                 <td className="font-semibold">fMRIPrep production</td>
-                <td>self-hosted, linux, x64, large-storage</td>
+                <td>self-hosted large-storage runner</td>
               </tr>
               <tr>
-                <td className="font-semibold">Foundation training</td>
+                <td className="font-semibold">Foundation pretraining</td>
                 <td>self-hosted GPU runner</td>
               </tr>
               <tr>
-                <td className="font-semibold">Stroke validation</td>
+                <td className="font-semibold">Downstream validation</td>
                 <td>self-hosted GPU runner</td>
               </tr>
             </tbody>
@@ -346,8 +404,8 @@ const WorkflowsSection: FC = () => (
       <Terminal
         lines={[
           '$ make run 1 DRY_RUN=1',
-          '$ make run 4 PREPROCESS_MODE=smoke DATASET_IDS=ds000001 WATCH=1',
-          '$ make run 5 TRAIN_MODE=smoke EPOCHS=1 WATCH=1',
+          '$ make run 4 PREPROCESS_MODE=smoke DRY_RUN=1',
+          '$ make run 5 TRAIN_MODE=smoke EPOCHS=1 DRY_RUN=1',
           '$ make run 6 FINETUNE_MODE=smoke DRY_RUN=1',
         ]}
       />
@@ -358,47 +416,48 @@ const WorkflowsSection: FC = () => (
 const Home: FC = () => (
   <main>
     <Hero
-      title="OpenNeuro fMRI infrastructure for a validated stroke foundation model."
-      description="stroke.fm inventories 960 fixed OpenNeuro fMRI datasets, orchestrates reproducible fsLR CIFTI preprocessing, trains a masked spatiotemporal transformer, and validates stroke cohorts before release."
-      primary={{ label: 'Open GitHub Actions', href: ACTIONS, external: true }}
-      secondary={{ label: 'Download artifacts', href: '#download' }}
+      title="How to train a brain foundation model across open neural modalities."
+      description="open.brain.fm is an executable training recipe: inventory public OpenNeuro data, standardize modality-aware preprocessing, patchify space-time windows, train a shared masked transformer across six acquisition families, and validate participant-disjoint transfer before release."
+      primary={{ label: 'Start with the recipe', href: '#recipe' }}
+      secondary={{ label: 'Run smoke training', href: '#train' }}
       stats={[
-        { value: '960', label: 'fMRI datasets' },
-        { value: '44k', label: 'participants' },
-        { value: '0', label: 'public checkpoints yet' },
+        { value: '6', label: 'acquisition families' },
+        { value: '968', label: 'seed neural datasets' },
+        { value: '75%', label: 'default mask ratio' },
       ]}>
-      <HeroPipeline />
+      <TrainingLoopCard />
     </Hero>
     <OperationsSection />
-    <PipelineSection />
+    <RecipeSection />
+    <TrainSection />
     <ModelSection />
     <DownloadSection />
     <Features
-      title="Built for corpus-scale discipline and clinical caution"
-      description="The automation favors auditability, explicit operational boundaries, and honest validation over hiding heavy work or overclaiming a stroke model."
+      title="Training discipline is part of the model"
+      description="The repository treats corpus governance, visible-token efficiency, leakage control, and release evidence as core model infrastructure rather than optional paperwork."
       features={[
         {
           title: 'Metadata before data',
-          body: 'Recursive file trees are catalogued first so file counts, modalities, derivatives, sizes, and shard plans are visible before imaging data moves.',
+          body: 'Dataset versions, file inventories, sizes, acquisition modalities, licenses, and preprocessing states are inspected before imaging data moves at scale.',
           icon: PiDatabase,
         },
         {
-          title: 'Runner boundaries are explicit',
-          body: 'Hosted jobs handle metadata and smoke checks. Complete-BIDS downloads, fMRIPrep, training, and validation require self-hosted storage or GPU labels.',
-          icon: PiShieldCheck,
+          title: 'Visible-token pretraining',
+          body: 'The shared encoder processes only unmasked tokens, while modality-specific heads reconstruct hidden signal patches in original spatial-temporal order.',
+          icon: PiBrain,
         },
         {
           title: 'Validation before release',
-          body: 'Participant-disjoint regression, classification, lesion covariates, and a single-participant longitudinal case study gate checkpoint publication.',
+          body: 'Participant-disjoint probes, fine-tuning baselines, uncertainty, and artifact provenance gate any future foundation checkpoint publication.',
           icon: PiTimer,
         },
       ]}
     />
     <WorkflowsSection />
     <CTA
-      title="Move from a smoke dataset to a controlled production pilot"
-      description="Start with ds000001 or a small allowlist, inspect the artifacts, then scale preprocessing, training, and participant-disjoint validation only after runner capacity is understood."
-      primary={{ label: 'Open Actions', href: ACTIONS, external: true }}
+      title="Train the smoke model, then scale only when the evidence says so"
+      description="Run the deterministic multimodal local recipe, inspect the checkpoint artifacts, validate the representation path, and use dry-run workflow commands before committing storage or GPU capacity."
+      primary={{ label: 'Run smoke training', href: '#train' }}
       secondary={{
         label: 'Open source repository',
         href: REPOSITORY,

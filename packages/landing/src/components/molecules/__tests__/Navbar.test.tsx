@@ -8,7 +8,7 @@ const base = {
     { label: 'Download', href: '#download' },
     { label: 'Architecture', href: '#architecture' },
   ],
-  githubUrl: 'https://github.com/hieudoanm/stroke.fm',
+  githubUrl: 'https://github.com/hieudoanm/open.brain.fm',
 };
 
 describe('Navbar', () => {

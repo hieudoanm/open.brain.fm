@@ -1,10 +1,10 @@
 import torch
 
-from stroke_model import StrokeBrainFoundationModel, get_preset
+from stroke_model import OpenBrainFoundationModel, get_preset
 
 
-def tiny_model() -> StrokeBrainFoundationModel:
-    return StrokeBrainFoundationModel(get_preset("smoke"))
+def tiny_model() -> OpenBrainFoundationModel:
+    return OpenBrainFoundationModel(get_preset("smoke"))
 
 
 def test_forward_backward() -> None:
@@ -57,3 +57,47 @@ def test_channel_validity_excludes_empty_spatial_patch() -> None:
     assert not mask[0, 8:].any()
     output = model(torch.randn(1, 32, 16), valid_channels=valid)
     assert torch.isfinite(output["loss"])
+
+
+def test_multimodal_forward_backward_and_embeddings() -> None:
+    from stroke_model.config import OpenBrainModelConfig
+
+    torch.manual_seed(0)
+    base = get_preset("smoke").to_dict()
+    config = OpenBrainModelConfig.from_dict(
+        {**base, "modalities": ["fmri", "eeg", "meg", "fnirs", "ieeg", "opm-meg"]}
+    )
+    model = OpenBrainFoundationModel(config)
+    assert model.modalities == ("fmri", "eeg", "meg", "fnirs", "ieeg", "opm_meg")
+    outputs = {}
+    for modality in model.modalities:
+        spec = model.modality_specs[modality]
+        x = torch.randn(1, 4, min(32, spec.window_timepoints))
+        output = model(x, modality=modality, mask_ratio=0.0)
+        assert output["modality"] == modality
+        assert output["prediction"].shape[-1] == spec.patch_dim
+        assert torch.isfinite(output["loss"])
+        outputs[modality] = output["loss"]
+    sum(outputs.values()).backward()
+    assert any(
+        parameter.grad is not None and torch.count_nonzero(parameter.grad)
+        for parameter in model.parameters()
+    )
+
+
+def test_default_config_enables_all_modalities() -> None:
+    assert tiny_model().modalities == ("fmri", "eeg", "meg", "fnirs", "ieeg", "opm_meg")
+
+
+def test_disabled_modality_rejected() -> None:
+    from stroke_model.config import OpenBrainModelConfig
+
+    values = get_preset("smoke").to_dict()
+    values["modalities"] = ["fmri"]
+    model = OpenBrainFoundationModel(OpenBrainModelConfig.from_dict(values))
+    try:
+        model(torch.randn(1, 32, 16), modality="eeg")
+    except ValueError as exc:
+        assert "not enabled" in str(exc)
+    else:
+        raise AssertionError("disabled modality should fail")

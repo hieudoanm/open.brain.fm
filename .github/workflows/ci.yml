@@ -8,15 +8,17 @@ on:
     paths:
       - '.github/workflows/ci.yml'
       - '.ovm.toml'
-      - packages/pipelines/**
+      - packages/data/pipelines/**
       - packages/libs/**
+      - examples/**
     branches: [main, master]
   pull_request:
     paths:
       - '.github/workflows/ci.yml'
       - '.ovm.toml'
-      - packages/pipelines/**
+      - packages/data/pipelines/**
       - packages/libs/**
+      - examples/**
   workflow_dispatch:
 
 concurrency:
@@ -35,13 +37,13 @@ jobs:
         with:
           install: 'uv'
       - run:
-          uvx ruff@0.17.7 check packages/pipelines/stroke/src
-          packages/pipelines/stroke/tests packages/libs/model/src
-          packages/libs/model/tests
+          uvx ruff@0.17.8 check packages/data/pipelines/src
+          packages/data/pipelines/tests packages/libs/model/src
+          packages/libs/model/tests examples/build_neural_foundation_model.py
       - run:
-          uvx ruff@0.17.7 format --check packages/pipelines/stroke/src
-          packages/pipelines/stroke/tests packages/libs/model/src
-          packages/libs/model/tests
+          uvx ruff@0.17.8 format --check packages/data/pipelines/src
+          packages/data/pipelines/tests packages/libs/model/src
+          packages/libs/model/tests examples/build_neural_foundation_model.py
 
   test-pipeline:
     runs-on: ubuntu-latest
@@ -52,11 +54,11 @@ jobs:
         with:
           install: 'uv'
       - run:
-          uv sync --locked --project packages/pipelines/stroke --extra dev
-          --extra data
+          uv sync --locked --project packages/data/pipelines --extra dev --extra
+          data --extra neurophysiology
       - run:
-          uv run --no-sync --project packages/pipelines/stroke pytest
-          packages/pipelines/stroke/tests
+          uv run --no-sync --project packages/data/pipelines pytest
+          packages/data/pipelines/tests
 
   test-model:
     runs-on: ubuntu-latest
@@ -79,11 +81,14 @@ jobs:
           uv run --no-sync --project packages/libs/model python -m stroke_model.train \
             --synthetic \
             --epochs 1 \
-            --limit-steps 2 \
-            --batch-size 4 \
-            --synthetic-length 16 \
+            --limit-steps 6 \
+            --batch-size 6 \
+            --num-workers 0 \
+            --no-shuffle \
+            --synthetic-length 36 \
             --output-root runs/ci-smoke \
-            --model-config smoke
+            --model-config smoke \
+            --modalities fmri,eeg,meg,fnirs,ieeg,opm-meg
       - name: Synthetic fine-tuning smoke test
         run: |
           uv run --no-sync --project packages/libs/model python -m stroke_model.finetune \

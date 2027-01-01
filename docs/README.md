@@ -1,10 +1,13 @@
-# stroke.fm — Product Specification
+# open.brain.fm — Product Specification
 
-Product strategy · functional requirements · architecture · data model · validation · delivery roadmap
+Product strategy · functional requirements · architecture · data model ·
+validation · delivery roadmap
 
-> This document is the product-strategy source. The normative implementation set is
-> [`00`–`12`](#normative-documents). Where this document and the numbered documents disagree on
-> implementation detail, the numbered documents govern.
+> This document is the product-strategy source. Start with
+> [`build-neural-foundation-model.md`](build-neural-foundation-model.md) for the
+> step-by-step model-building guide. The normative implementation set is
+> [`00`–`12`](#normative-documents). Where this document and the numbered
+> documents disagree on implementation detail, the numbered documents govern.
 
 ## Normative documents
 
@@ -26,23 +29,27 @@ Product strategy · functional requirements · architecture · data model · val
 
 ## Product vision
 
-`stroke.fm` is one monorepo for building, validating, and distributing a stroke-aware brain
-foundation model from public fMRI. It inventories the fixed 960-dataset OpenNeuro registry,
-selects datasets needing fMRIPrep fsLR CIFTI preprocessing, executes preprocessing on self-hosted
-GitHub Actions runners, tensorizes results into windowed `.npz` shards, trains a masked
-spatiotemporal transformer, and performs explicit participant-disjoint validation/fine-tuning on
-stroke-relevant cohorts. Classification splits are class-stratified at participant level where
-cohort size permits.
+`open.brain.fm` is one monorepo for building, validating, and distributing an
+open multimodal neural foundation model from public brain recordings. It
+inventories a 968-accession multimodal OpenNeuro seed registry covering fMRI,
+EEG, MEG, fNIRS, iEEG, and OPM-MEG support; selects fMRI datasets needing
+fMRIPrep fsLR CIFTI preprocessing; tensorizes supported modalities into windowed
+`.npz` shards; trains a shared masked spatiotemporal transformer with
+modality-specific adapters; and performs explicit participant-disjoint
+validation/fine-tuning on stroke-relevant downstream cohorts. Classification
+splits are class-stratified at participant level where cohort size permits.
 
-The repository merges the scope of the former `stroke.ai` pipeline repository and `stroke.model`
-model repository. The user-facing repository, workflows, landing page, and release brand are
-`stroke.fm`; Python import modules remain `stroke_ai` and `stroke_model` for stability, while distributions and CLIs use `stroke-fm` branding.
+The repository merges the scope of the former `stroke.ai` pipeline repository
+and `stroke.model` model repository. The user-facing repository, workflows,
+landing page, and release brand are `open.brain.fm`; Python import modules
+remain `stroke_ai` and `stroke_model` for stability, while distributions and
+CLIs use `open-brain-fm` branding.
 
 ## Target users
 
 | Persona        | Primary need                                      | Desired outcome                                 |
 | -------------- | ------------------------------------------------- | ----------------------------------------------- |
-| ML engineer    | Preprocessed fsLR CIFTI tensor corpus             | reproducible shard and training workflows       |
+| ML engineer    | Modality-aware tensor corpus                      | reproducible shard and training workflows       |
 | Researcher     | Honest stroke-cohort validation                   | participant-disjoint metrics and provenance     |
 | Model consumer | Know whether a checkpoint is safe to download/use | explicit release status and artifact provenance |
 | Operator       | Run corpus-scale preprocessing reliably           | bounded self-hosted runner matrices + S3 sync   |
@@ -50,13 +57,17 @@ model repository. The user-facing repository, workflows, landing page, and relea
 
 ## Scope and priorities
 
-- **P0** — fixed OpenNeuro registry, cataloguing, deterministic shard plans, tensorization,
-  fMRIPrep orchestration, masked autoencoder implementation, CI.
-- **P1** — corpus-scale preprocessing, object-storage synchronization, foundation training,
-  participant-disjoint fine-tuning and validation workflows.
-- **P2** — validated checkpoint release, richer uncertainty reporting, external stroke cohorts.
-- **Out of scope** — clinical deployment, diagnostic claims, derivative redistribution without
-  license review, and treating the one-participant `ds004498` cohort as cohort-level validation.
+- **P0** — multimodal seed registry, cataloguing, deterministic modality-aware
+  shard plans, tensorization, fMRIPrep orchestration, modality-aware masked
+  autoencoder implementation, CI.
+- **P1** — corpus-scale preprocessing, object-storage synchronization,
+  foundation training, participant-disjoint fine-tuning and validation
+  workflows.
+- **P2** — validated checkpoint release, richer uncertainty reporting, external
+  stroke cohorts.
+- **Out of scope** — clinical deployment, diagnostic claims, derivative
+  redistribution without license review, and treating the one-participant
+  `ds004498` cohort as cohort-level validation.
 
 ## User journeys
 
@@ -64,7 +75,7 @@ model repository. The user-facing repository, workflows, landing page, and relea
 
 ```bash
 make run 1 DRY_RUN=1
-make run 4 PREPROCESS_MODE=smoke DATASET_IDS=ds000001
+make run 4 PREPROCESS_MODE=smoke DRY_RUN=1
 make run 5 TRAIN_MODE=smoke EPOCHS=1
 make run 6 FINETUNE_MODE=smoke
 ```
@@ -72,32 +83,35 @@ make run 6 FINETUNE_MODE=smoke
 ### Journey B — corpus-scale production run
 
 1. `01-openneuro-catalog` refreshes the catalog artifacts.
-2. `02-openneuro-production` or targeted `03-fmriprep-cifti` preprocesses raw BIDS datasets.
-3. `04-preprocess-fmri` tensorizes datasets with suitable existing derivatives.
+2. `02-openneuro-production` or targeted `03-fmriprep-cifti` preprocesses raw
+   BIDS datasets.
+3. `04-preprocess-multimodal` tensorizes supported datasets with suitable raw or
+   derivative inputs.
 4. Tensor shards synchronize to `DATA_BUCKET_URI` object storage.
-5. `05-train-foundation` trains the broad fMRI foundation model.
-6. `06-stroke-finetune` validates/fine-tunes the stroke-relevant cohorts and runs the `ds004498`
-   longitudinal case study.
+5. `05-train-foundation` trains the broad multimodal foundation model.
+6. `06-stroke-finetune` validates/fine-tunes the stroke-relevant cohorts and
+   runs the `ds004498` longitudinal case study.
 7. Only then should a release checkpoint be considered.
 
 ## Application surface
 
-| Surface                     | Purpose                                                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `packages/pipelines/stroke` | `stroke-fm-pipeline` distribution (`stroke_ai` import): OpenNeuro client, registry, downloads, fMRIPrep, tensors |
-| `packages/libs/model`       | `stroke-fm-model` distribution (`stroke_model` import): transformer, pretraining, fine-tuning, validation        |
-| `packages/landing`          | unified pipeline/model/download Next.js static-export site                                                       |
-| `scripts/`                  | workflow dispatch helpers                                                                                        |
-| `assets/`                   | canonical monochrome branding SVG→PNG pipeline                                                                   |
-| `.github/workflows/`        | CI, landing CI/deploy, numbered pipeline workflows `01`–`06`                                                     |
+| Surface                   | Purpose                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/data/pipelines` | `open-brain-fm-pipeline` distribution (`stroke_ai` import): OpenNeuro client, multimodal registry, downloads, fMRIPrep/MNE preprocessing, tensors |
+| `packages/libs/model`     | `open-brain-fm-model` distribution (`stroke_model` import): transformer, pretraining, fine-tuning, validation                                     |
+| `packages/landing`        | training-recipe, model-status, and workflow Next.js static-export site                                                                            |
+| `scripts/`                | workflow dispatch helpers                                                                                                                         |
+| `assets/`                 | canonical monochrome branding SVG→PNG pipeline                                                                                                    |
+| `.github/workflows/`      | CI, landing CI/deploy, numbered pipeline workflows `01`–`06`                                                                                      |
 
 ## Current implementation status
 
-Pipeline catalog/file classification, shard planning, resumable downloads, tensorization,
-fMRIPrep orchestration, transformer pretraining, cohort manifest construction, supervised
-fine-tuning, regression/classification metrics, longitudinal case-study scoring, workflow
+Pipeline catalog/file classification, modality-aware shard planning, resumable
+downloads, multimodal tensorization, fMRIPrep orchestration, transformer
+pretraining, cohort manifest construction, supervised fine-tuning,
+regression/classification metrics, longitudinal case-study scoring, workflow
 dispatch wrappers, and unified landing site are implemented.
 
-Not yet complete: real corpus training, real cohort validation, uncertainty analysis, external
-validation, license review, and a validated public checkpoint release. Production runs are
-operator-triggered.
+Not yet complete: real corpus training, real cohort validation, uncertainty
+analysis, external validation, license review, and a validated public checkpoint
+release. Production runs are operator-triggered.

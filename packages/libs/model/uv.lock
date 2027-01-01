@@ -575,7 +575,7 @@ wheels = [
 ]
 
 [[package]]
-name = "stroke-fm-model"
+name = "open-brain-fm-model"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [

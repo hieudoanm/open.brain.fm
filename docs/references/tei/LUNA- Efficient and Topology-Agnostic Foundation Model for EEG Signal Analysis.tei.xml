@@ -1,0 +1,1475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">LUNA: Efficient and Topology-Agnostic Foundation Model for EEG Signal Analysis</title>
+				<funder ref="#_9egJnGY">
+					<orgName type="full">Swiss National Science Foundation</orgName>
+				</funder>
+				<funder>
+					<orgName type="full">Huawei Technologies</orgName>
+				</funder>
+				<funder>
+					<orgName type="full">ETH Future Computing Laboratory</orgName>
+				</funder>
+				<funder ref="#_BkqT6cT">
+					<orgName type="full">Swiss National Supercomputing Centre (CSCS)</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability  status="unknown">
+					<licence/>
+				</availability>
+				<date type="published" when="2025-10-25">25 Oct 2025</date>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author>
+							<persName><forename type="first">Berkay</forename><surname>Döner</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="laboratory">Integrated Systems Laboratory</orgName>
+								<orgName type="institution">ETH Zürich</orgName>
+								<address>
+									<country key="CH">Switzerland</country>
+								</address>
+							</affiliation>
+						</author>
+						<author role="corresp">
+							<persName><forename type="first">Thorir</forename><forename type="middle">Mar</forename><surname>Ingolfsson</surname></persName>
+							<email>thoriri@iis.ee</email>
+							<affiliation key="aff0">
+								<orgName type="laboratory">Integrated Systems Laboratory</orgName>
+								<orgName type="institution">ETH Zürich</orgName>
+								<address>
+									<country key="CH">Switzerland</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Luca</forename><surname>Benini</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="laboratory">Integrated Systems Laboratory</orgName>
+								<orgName type="institution">ETH Zürich</orgName>
+								<address>
+									<country key="CH">Switzerland</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Yawei</forename><surname>Li</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="laboratory">Integrated Systems Laboratory</orgName>
+								<orgName type="institution">ETH Zürich</orgName>
+								<address>
+									<country key="CH">Switzerland</country>
+								</address>
+							</affiliation>
+						</author>
+						<title level="a" type="main">LUNA: Efficient and Topology-Agnostic Foundation Model for EEG Signal Analysis</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date type="published" when="2025-10-25">25 Oct 2025</date>
+						</imprint>
+					</monogr>
+					<idno type="MD5">DB794933FF55A71F9C0D2879C79BF807</idno>
+					<idno type="arXiv">arXiv:2510.22257v1[cs.LG]</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2027-01-01T11:56+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">0.9.1</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>Electroencephalography (EEG) offers a non-invasive lens into human brain activity, but building large-scale models is hampered by topological heterogeneity: each public EEG data defines its own electrode layout, limiting generalization. We introduce LUNA (Latent Unified Network Architecture), a self-supervised foundation model that reconciles disparate electrode geometries while scaling linearly-not quadratically-with channel count. LUNA compresses multi-channel EEG into a fixed-size, topology-agnostic latent space via learned queries and cross-attention. Downstream transformer blocks then operate exclusively on this latent representation using patch-wise temporal self-attention, decoupling computation from electrode count. Pre-trained on TUEG and Siena (&gt; 21,000 hours of raw EEG across diverse montages) using a masked-patch reconstruction objective, LUNA transfers effectively to four downstream tasks: abnormality detection, artifact rejection, slowing classification, and emotion recognition. It demonstrates highly competitive performance across several benchmarks, achieving state-of-the-art results on TUAR and TUSL, e.g., 0.921 AUROC on TUAR, while reducing FLOPs by 300× and trimming GPU memory use by up to 10×. Critically, these gains are consistent across all evaluated electrode configurations. Code is available at <ref type="url" target="https://github.com/pulp-bio/biofoundation">https://github.com/pulp-bio/biofoundation</ref> </p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1">Introduction</head><p>Electroencephalography (EEG) provides deep insight into brain activity without requiring invasive procedures, and plays a crucial role in clinical diagnostics, cognitive neuroscience, and humancomputer interaction. In recent years, deep neural networks have significantly advanced EEG analysis, shifting from handcrafted pipelines to end-to-end learning systems <ref type="bibr" target="#b0">[1]</ref>. Transformer-based models now rival traditional signal processing techniques by jointly modelling long-range temporal dynamics and cross-channel correlations <ref type="bibr" target="#b1">[2,</ref><ref type="bibr" target="#b2">3]</ref>.</p><p>Despite this progress, a fundamental bottleneck remains: EEG corpora exhibit significant topological heterogeneity. Electrode count and placement vary widely across public and private datasets, making it difficult to transfer models across montages. This limitation manifests in pronounced performance degradation during cross-dataset evaluation. For example, motor-imagery decoders lose up to 14 percentage points (pp) in accuracy when transferring from PhysioNet to KU datasets <ref type="bibr" target="#b3">[4]</ref>, while stateof-the-art emotion-recognition models such as BIOT and MMM exhibit 13-15 pp drops between SEED and DEAP montages <ref type="bibr" target="#b4">[5,</ref><ref type="bibr" target="#b5">6]</ref>. Similarly, patient-to-patient transfer in stereotactic EEG (sEEG) remains an unsolved challenge, with naive models performing near chance without explicit spatial encoding <ref type="bibr" target="#b6">[7]</ref>.</p><p>Existing approaches offer limited solutions to this problem. Some train bespoke models for each montage, while others retain only shared electrodes-discarding up to 80% of available data <ref type="bibr" target="#b7">[8]</ref>.</p><p>More general approaches that flatten channels and time into long sequences incur quadratic selfattention complexity, O (S • C) 2 where S is the number of time segments and C is the number of electrodes (channels), rapidly exhausting memory on dense caps <ref type="bibr" target="#b4">[5]</ref>. These challenges underscore the need for a single, montage-agnostic architecture that scales efficiently with electrode count. LUNA (Latent Unified Network Architecture) directly addresses this gap. Our key innovation is a topology-invariant encoder that maps arbitrary electrode layouts into a fixed latent space via learned queries and cross-attention. Temporal self-attention layers then operate exclusively on this latent space, decoupling computational cost from the number of electrodes. We pre-train LUNA using a masked-patch reconstruction objective on TUEG <ref type="bibr" target="#b8">[9]</ref> and SIENA <ref type="bibr" target="#b9">[10]</ref> (over 21,000 hours of raw EEG data), and fine-tune on four downstream benchmarks spanning abnormality and artifact detection, slowing classification, and emotion recognition.</p><p>The key contributions of this work are the following:</p><p>• Topology-invariant encoder. A learnt query / cross-attention module that projects arbitrary-sized channel sets into a fixed latent space.</p><p>• Linear-in-channels complexity. Patch-wise temporal attention that decouples FLOPs and memory from electrode count.</p><p>• State-of-the-art accuracy-efficiency trade-off. LUNA achieves strong results across a range of EEG benchmarks, demonstrating significant capabilities with balanced accuracies of 81.57% on TUAB and 39.18% on SEED-V <ref type="bibr" target="#b10">[11]</ref>, and AUROC scores of 0.921 on TUAR and 0.802 on TUSL, while reducing FLOPs by 300× and GPU memory footprint by up to 10× on high-density EEG recordings. Crucially, these gains hold across diverse electrode configurations, confirming LUNA's generalization capability.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2">Related Work</head><p>To contextualize our contributions, this section discusses relevant state-of-the-art methodologies that we will compare against. We focus on advancements in self-supervised learning for time series, the emergence of foundation models for physiological signals, and existing approaches to managing variable input structures, especially concerning topological heterogeneity in the EEG domain and computational efficiency.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.1">Self-Supervised Learning Strategies in EEG</head><p>Foundation models for EEG primarily rely on self-supervised learning (SSL) to leverage large unlabeled datasets. Masked signal modeling is a dominant paradigm. BENDR <ref type="bibr" target="#b11">[12]</ref> pioneered this for EEG by adapting masked prediction concepts from speech, applying a contrastive objective to predict masked convolutional features. Subsequent models refined this: BrainBERT <ref type="bibr" target="#b12">[13]</ref> performs masked prediction on channel-independent spectrograms for intracranial electroencephalography (iEEG); EEGFormer <ref type="bibr" target="#b13">[14]</ref> and LaBraM <ref type="bibr" target="#b14">[15]</ref> predict vector-quantized (VQ) representations of masked patches, learning discrete codebooks; CBraMod <ref type="bibr" target="#b15">[16]</ref> directly reconstructs masked raw signal patches. LUNA employs a similar masked reconstruction objective but applies it after projecting channel information into a unified latent space, requiring the decoder to reconstruct channel-specific details from this compressed representation.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.2">Modeling Spatial Structure and Topology Variation in EEG</head><p>Capturing the spatial relationships between EEG channels is vital but complicated by varying electrode counts and layouts across datasets. Several strategies have been explored in the literature: Channel Independence: Early approaches and models like BrainBERT <ref type="bibr" target="#b12">[13]</ref> and EEGFormer <ref type="bibr" target="#b13">[14]</ref> process each channel's data independently before potentially combining them later. While inherently handling varying channel numbers, this neglects early modeling of cross-channel interactions.</p><p>Fixed-Topology Spatial Modeling: Models like Brant <ref type="bibr" target="#b16">[17]</ref> use dedicated spatial encoders alongside temporal ones but assume a consistent channel configuration, limiting cross-dataset generalization. Graph Neural Networks (GNNs) <ref type="bibr" target="#b17">[18]</ref> explicitly model spatial relationships using a predefined adjacency graph, but require mechanisms to handle dynamically changing graph structures when topologies vary. LUNA avoids pre-defined graphs or fixed structures.</p><p>Joint Spatio-Temporal Attention: LaBraM <ref type="bibr" target="#b14">[15]</ref> flattens channel and patch dimensions into one long sequence, allowing a standard Transformer to learn spatio-temporal dependencies simultaneously. However, this incurs O((S • C) 2 ) complexity, scaling quadratically with both sequence length/patches (S) and channels (C). CBraMod <ref type="bibr" target="#b15">[16]</ref> and CEReBrO <ref type="bibr" target="#b18">[19]</ref> use alternating or parallel spatial and temporal attention mechanisms, reducing complexity to O(max(S 2 , C 2 )) but still scaling quadratically with the dominant dimension. BIOT <ref type="bibr" target="#b4">[5]</ref> uses linear attention after flattening, improving efficiency but potentially limiting modeling capacity. LUNA differs significantly by performing channel unification first before applying temporal attention with quadratic complexity only on the patch dimension and the much smaller latent dimension Q. Explicit Topology Mapping: Some methods explicitly map varying topologies to a canonical representation. MMM <ref type="bibr" target="#b5">[6]</ref> maps channels to predefined anatomical regions but relies on hand-engineered features (Differential Entropy) rather than raw signals. PopT <ref type="bibr" target="#b19">[20]</ref> aggregates pre-computed channelindependent temporal features using 3D electrode coordinates. While achieving topology invariance, these methods are not fully end-to-end or rely on external information (regions). LUNA learns an end-to-end mapping from raw signals using learned queries without requiring pre-defined structures. Differentiable Channel Reordering. Saeed et al. <ref type="bibr" target="#b20">[21]</ref> also use learned attention to reorder/project heterogeneous channels into a fixed space, but under supervised training and without explicit 3D channel encodings. In contrast, LUNA is a self-supervised foundation model trained at scale, integrates explicit spatial (3D) information, and targets topology-agnostic and compute-efficient transfer across datasets and tasks.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.3">Learned Queries and Efficient Attention for Set Abstraction</head><p>LUNA's core mechanism for topology unification draws inspiration from architectures designed for permutation-invariant processing of set-structured data. Set Transformer <ref type="bibr" target="#b21">[22]</ref> introduced the concept of using a small set of learnable inducing points (queries) and an Induced Set Attention Block to summarize information from a larger input set via cross-attention, reducing the complexity from O(N 2 ) to O(M • N ). PerceiverIO <ref type="bibr" target="#b22">[23]</ref> further developed this mechanism, demonstrating its power in creating a fixed-size latent bottleneck capable of handling diverse, variable-sized inputs across different modalities (images, text) and enabling flexible decoding via task-specific output queries.</p><p>LUNA adapts this principle specifically for EEG topology invariance. We treat the set of EEG channel features at a given time interval (patch) as the input set. By applying cross-attention between the channel features (as keys/values) and a small number (Q) of learned queries, LUNA projects the variable-channel input onto a fixed-size latent space (R Q×E ). This projection is permutation-invariant with respect to the input channels, thus achieving topology agnosticism. Furthermore, it improves computational efficiency, as the complexity of this step scales linearly with the number of channels.</p><p>Where MMM relies on predefined regions (and hand-crafted features) and LaBraM/CBraMod rely on quadratic spatial attention after flattening space-time, LUNA first unifies variable channel sets with learned queries (with explicit 3D encodings) and then applies temporal attention on a fixed-size latent, yielding linear-in-C unification and reduced temporal sequence length. This design specifically targets topology-agnostic scaling and inference efficiency within a self-supervised foundation-model framework, rather than combining prior components unchanged.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3">Methodology</head><p>Developing generalizable foundation models for EEG is hindered by two primary obstacles: the topological heterogeneity of EEG montages (varying channel counts and layouts) and the computational complexity of attention mechanisms. Standard models struggle with diverse input channel configurations, limiting data aggregation and generalizability. Furthermore, transformer-based approaches often face prohibitive O((C • S) 2 ) or O(max(C 2 , S 2 )), as discussed in the section 2.2, complexity when processing C channels and S temporal patches. This limits their applicability to high-density EEG or long recordings.</p><p>LUNA addresses these challenges using a smaller latent space. Firstly, Channel-Unification Module (Sec . 3.1) employs learned queries and cross-attention to project variable-channel features into a fixeddimension latent space, achieving topology invariance. Secondly, by unifying channel information into a compact set of Q queries (Q ≪ C) before temporal processing, LUNA significantly reduces computational demands. This design enables efficient and scalable processing of heterogeneous EEG data, paving the way for more robust foundation models. LUNA adopts an encoder-decoder architecture that transforms EEG signals from heterogeneous montages into a unified latent representation, enabling topology-agnostic modeling and efficient downstream decoding (Figure <ref type="figure" target="#fig_0">1</ref>).</p><p>1-D Conv. Network Multilayer Perceptron Time Features Frequency Features K V Q Cross Attention Self Attention Channel Unification Module </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1">Encoder</head><p>The encoder comprises three key modules that transform the input EEG into a topology-agnostic latent representation: patch feature extraction, channel unification, and patch-wise temporal modeling.</p><p>Patch Feature Extraction Given raw EEG x ∈ R B×C×T (Batch B, Channels C, Time T ), we segment each channel into S = T /P non-overlapping temporal patches of size P . These patches are embedded via two parallel pathways: Temporal Embedding: A 1D convolutional network (with GroupNorm <ref type="bibr" target="#b23">[24]</ref>, GELU <ref type="bibr" target="#b24">[25]</ref>) encodes local temporal features similar to state-of-the-art methods such as LaBraM <ref type="bibr" target="#b14">[15]</ref> and CBraMod <ref type="bibr" target="#b15">[16]</ref>, Frequency Embedding: The magnitude and phase from each patch's Fourier transform are projected through an MLP. These representations are summed to obtain patch features x features . Channel Positional Encoding To encode electrode locations, we apply NeRF-inspired sinusoidal encoding <ref type="bibr" target="#b25">[26]</ref> to normalized 3D electrode coordinates, followed by an MLP projection. This yields E pos ∈ R B×C×E , which is added to x features .</p><p>During pre-training, a random subset of tokens is masked using a learnable embedding.</p><p>Channel-Unification Module To handle varying channel counts (C) across recordings, we introduce a cross-attention module that maps patch-wise features into a fixed latent space. Specifically, Q learned queries Q learn ∈ R Q×E , (learnable parameters without a batch dimension, initialized orthogonally) cross-attend to patch features. For attention, these queries are repeated across the B • S patch instances as Q ∈ R (B•S)×Q×E .</p><p>Let the input to this module be the tensor X token ∈ R B×(C•S)×E , representing the spatially-aware features for B samples, S patches per channel, and feature dimension E. We first reshape this tensor to X ′ ∈ R (B•S)×C×E to treat each patch instance across the batch independently while isolating the channel dimension for attention.</p><p>The cross-attention mechanism then computes the output representation A out ∈ R (B•S)×Q×E :</p><formula xml:id="formula_0">A out = MultiHeadAttention( Q, X ′ , X ′ )<label>(1)</label></formula><p>A feed-forward network (FFN) with residual connection refines the outputs, followed by L Transformer encoder layers operating on the query dimension Q.</p><formula xml:id="formula_1">X unified = TransformerEncoder(A out + FFN(A out ))<label>(2)</label></formula><p>The result X unified ∈ R (B•S)×Q×E decouples further processing from the original electrode layout.</p><p>For clarity: learnable tensors (e.g., Q learn ) omit the batch dimension; repetition occurs only at attention time (e.g., Q).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Patch-wise Temporal Encoder</head><p>The unified representations are reshaped into temporal sequences X ′ unified ∈ R B×S×(Q•E) . These are processed by a stack of Transformer encoder blocks with Rotary Positional Embeddings (RoPE) <ref type="bibr" target="#b26">[27]</ref> to capture temporal dependencies efficiently. A key advantage of this encoding approach is that each of the S temporal tokens in X ′ unified now encapsulates richer, aggregated information from multiple input channels, rather than representing a single channel's segment. Furthermore, by not tokenizing each channel independently for temporal processing, the effective sequence length for the temporal Transformers is reduced from S • C to just S, leading to significant reductions in computational complexity and memory requirements.</p><formula xml:id="formula_2">E out = TemporalEncoder(X ′ unified )</formula></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2">Decoder</head><p>LUNA supports two decoding strategies depending on the task: reconstruction (pre-training) and classification (fine-tuning).</p><p>Reconstruction Head (Pre-training) For masked patch reconstruction, C learned decoder queries E learn dec ∈ R C×E (learnable parameters without a batch dimension) are repeated across the batch and patches as Ẽdec ∈ R (B•S)×C×E and attend to reshaped E out via cross-attention, producing channel-specific representations</p><formula xml:id="formula_3">Z dec ∈ R (B•S)×C×E . E out ∈ R B×S×(Q•E)</formula><p>is reshaped to be used as keys/values K, V ∈ R (B•S)×Q×E for attention. A linear projection ϕ : R E → R P applied on Z dec recovers the patch values. Decoder queries are indexed by channel labels and can be reused across datasets when electrodes overlap; this reconstruction head is used only during pre-training.</p><p>Classification Head (Fine-tuning) For downstream tasks, a single aggregation query E learn agg ∈ R 1×(Q•E) (no batch) is repeated across the batch as Ẽagg ∈ R B×1×(Q•E) and attends to E out to produce a pooled representation, which is passed to an MLP for classification.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.3">Training Objectives</head><p>LUNA is pre-trained with a masked reconstruction loss and an auxiliary query specialization loss.</p><p>Reconstruction Loss A Smooth L1 loss is applied to both masked and visible patches:</p><formula xml:id="formula_4">L rec = 1 N masked i∈M SmoothL1(x orig i , x reconsi ) + α • 1 N visible i / ∈M SmoothL1(x orig i , x reconsi )</formula><p>and SmoothL1(x, x) = 0.5(xx) 2 if |x -x| &lt; β, else β|x -x| -0.5β 2 , with β = 1.</p><p>Affinity matrix. Let A attn ∈ R B ′ ×H×Q×C denote the cross-attention weights (queries → channels) from the channel-unification module, for B ′ instances and H heads. We define</p><formula xml:id="formula_5">A affinity = 1 H H h=1</formula><p>A attn [:, h, :, :] ∈ R B ′ ×Q×C , i.e., attention weights averaged over heads, so that (A affinity ) b ′ ,q,c measures the affinity between query q and channel c for instance b ′ .</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Query Specialization Loss</head><p>To promote diversity among queries, we penalize similarity in querychannel affinity matrices by minimizing the mean value of off-diagonal elements:</p><formula xml:id="formula_6">L spec = λ spec B ′ • Q • (Q -1) B ′ b ′ =1 Q i=1 Q j=1,j̸ =i (A affinity A T affinity ) b ′ ,i,j<label>2 4 Results</label></formula></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.1">Experimental Setup</head><p>Datasets We pre-train LUNA on a combined corpus of Temple University Hospital EEG Corpus (TUEG) <ref type="bibr" target="#b8">[9]</ref> and the Siena Scalp EEG Database <ref type="bibr" target="#b9">[10]</ref>, spanning recordings with 20, 22, and 29 channels amounting to over 21,900 hours of EEG data (see Table <ref type="table" target="#tab_2">11</ref>). Downstream evaluations cover four diverse benchmarks: TUAB <ref type="bibr" target="#b8">[9]</ref>: Abnormal EEG detection (binary classification), TUAR <ref type="bibr" target="#b8">[9]</ref>: We follow prior work <ref type="bibr" target="#b27">[28]</ref> and treat artifact detection as a multiclass (single-label) problem with five classes (one label per segment). Artifact detection (multi-class classification) TUSL <ref type="bibr" target="#b8">[9]</ref>: Slowing event classification (4-class classification). SEED-V <ref type="bibr" target="#b10">[11]</ref>: Emotion recognition (5-class classification), with unseen 62-channel topology. All subjects and recordings from the downstream evaluation datasets (TUAB, TUAR, TUSL, SEED-V) were strictly excluded from this pre-training set to ensure fair evaluation of generalization. For LUNA, the input EEG is segmented into patches, consisting of 40 timestamps. For most datasets, EEG recordings are sliced into non-overlapping 5-second segments to form individual training/evaluation samples. SEED-V dataset uses its default 1-second sample duration.</p><p>Fine-tuning and Data Splits For the TUAB dataset, we use the official train-test split. As TUSL and TUAR lack official subject-wise test splits, we follow recent leading work (e.g., EEGFormer <ref type="bibr" target="#b13">[14]</ref>) and adopt an 80%/10%/10% randomized sample-level split for train/val/test to allow direct, like-forlike comparison. We acknowledge that subject-independent splits are the gold standard for assessing clinical generalization and recommend them for future benchmark comparisons. For SEED-V, fifteen trials are divided equally into train, validation, and test sets for each session. For the TUAR dataset, we adopt a multiclass classification approach, restricting to 5 distinct artifact types in a single-label setting, similar to EEGFormer <ref type="bibr" target="#b13">[14]</ref>. We optimize binary cross-entropy loss for TUAB and crossentropy loss for other datasets. We report the mean and standard deviation of results obtained across three different random seeds.</p><p>Preprocessing We apply a minimal, standardized preprocessing pipeline to all EEG data. Signals are first bandpass filtered between 0.1 Hz and 75 Hz. A notch filter (50Hz or 60Hz) is applied to remove power-line interference. All signals are then resampled to 256 Hz. For TUEG, TUAB, TUAR, and TUSL datasets we construct a bipolar ("double-banana") montage by differencing predefined longitudinal electrode pairs provided in the dataset documentation; the full list of channel pairs used is given in Appendix A.7. Siena and SEED-V are processed in unipolar format. Finally, each channel within each sample is normalized using z-score normalization.</p><p>Computational Environment All experiments were conducted on a cluster of eight NVIDIA A100 GPUs, using Python 3.11.6 and PyTorch 2.4.1 with CUDA 12.1. Training utilizes 'bf16' mixedprecision. Detailed hyperparameters for pre-training and fine-tuning are provided in Appendix A.3.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Baselines and Variants</head><p>We compare against state-of-the-art supervised and self-supervised methods, including transformer-based architectures such as LaBraM <ref type="bibr" target="#b14">[15]</ref>, CBraMod <ref type="bibr" target="#b15">[16]</ref>, EEGFormer <ref type="bibr" target="#b13">[14]</ref>, and BIOT <ref type="bibr" target="#b4">[5]</ref>. LUNA is evaluated in three configurations: Base (7M), Large (43M), and Huge (311M parameters). Model size is increased by expanding the depth of the Patch-wise Temporal Encoder, the hidden embedding dimension E, and the number/size of queries Q in the Channel-Unification Module. Key architectural settings are detailed in Appendix A.1.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.2">Downstream Task Performance</head><p>Abnormal EEG Detection (TUAB) LUNA delivers competitive performance on TUAB (Table <ref type="table">1</ref>). LUNA-Huge achieves AUROC of 0.8957 and AUPR of 0.9029, surpassing most self-supervised baselines and approaching large-scale models like LaBraM and CBraMod. Notably, LUNA maintains strong performance while offering substantial efficiency and topology-agnostic benefits relative to strong self-supervised and large-scale baselines.</p><p>Table <ref type="table">1</ref>: Performance comparison on TUAB abnormal EEG detection.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Model Size</head><p>Bal. Acc. (%) ↑ AUC-PR ↑ AUROC ↑ Supervised Models SPaRCNet <ref type="bibr" target="#b28">[29]</ref> 0.8M 78.96 ± 0.18 0.8414 ± 0.0018 0.8676 ± 0.0012 ContraWR <ref type="bibr" target="#b29">[30]</ref> 1.6M 77.46 ± 0.41 0.8421 ± 0.0140 0.8456 ± 0.0074 CNN-Transformer <ref type="bibr" target="#b30">[31]</ref> 3.2M 77.77 ± 0.22 0.8433 ± 0.0039 0.8461 ± 0.0013 FFCL <ref type="bibr" target="#b31">[32]</ref> 2.4M 78.48 ± 0.38 0.8448 ± 0.0065 0.8569 ± 0.0051 ST-Transformer <ref type="bibr" target="#b32">[33]</ref> 3.2M 79.66 ± 0.23 0.8521 ± 0.0026 0.8707 ± 0.0019</p><p>Self-supervised Models BENDR <ref type="bibr" target="#b11">[12]</ref> 0.39M 76.96 ± 3.98 -0.8397 ± 0.0344 BrainBERT <ref type="bibr" target="#b12">[13]</ref> 43.2M -0.8460 ± 0.0030 0.8530 ± 0.0020 EEGFormer-Base <ref type="bibr" target="#b13">[14]</ref> 2.3M -0.8670 ± 0.0020 0.8670 ± 0.0030 BIOT <ref type="bibr" target="#b4">[5]</ref> 3.2M 79.59 ± 0.57 0.8692 ± 0.0023 0.8815 ± 0.0043 EEG2Rep <ref type="bibr" target="#b33">[34]</ref> -80.52 ± 2.22 -0.8843 ± 0.0309 FEMBA-Huge <ref type="bibr" target="#b34">[35]</ref> 386M 81.82 ± 0.16 0.9005 ± 0.0017 0.8921 ± 0.0042 CEReBrO <ref type="bibr" target="#b18">[19]</ref> 85.15M 81.67 ± 0.23 0.9049 ± 0.0026 0.8916 ± 0.0038 LaBraM-Base <ref type="bibr" target="#b14">[15]</ref> 5.9M 81.40 ± 0.19 0.8965 ± 0.0016 0.9022 ± 0.0009 LaBraM-Huge <ref type="bibr" target="#b14">[15]</ref> 369.8M 82.58 ± 0.11 0.9204 ± 0.0011 0.9162 ± 0.0016 CBraMod <ref type="bibr" target="#b15">[16]</ref> 69.3M 82.49 ± 0.25 0.9221 ± 0.0015 0.9156 ± 0.0017 LUNA-Base 7M 80.63 ± 0.08 0.8953 ± 0.0016 0.8868 ± 0.0015 LUNA-Large 43M 80.96 ± 0.10 0.8986 ± 0.0005 0.8924 ± 0.0010 LUNA-Huge 311.4M 81.57 ± 0.11 0.9029 ± 0.0014 0.8957 ± 0.0011 Artifact and Slowing Detection (TUAR and TUSL) LUNA delivers state-of-the-art results on TUAR and TUSL (Table 2). LUNA-Huge achieves AUROC 0.921 on TUAR, outperforming FEMBA-Large and other methods. On TUSL, LUNA-Huge reaches AUROC 0.802, the highest among all compared models. -0.837 ± 0.022 0.488 ± 0.015 0.721 ± 0.009 0.381 ± 0.004 GraphS4mer <ref type="bibr" target="#b36">[37]</ref> -0.833 ± 0.006 0.461 ± 0.024 0.632 ± 0.017 0.359 ± 0.001</p><p>Self-supervised Models BrainBERT <ref type="bibr" target="#b12">[13]</ref> 43.2M 0.753 ± 0.012 0.350 ± 0.014 0.588 ± 0.013 0.352 ± 0.003 EEGFormer-Base <ref type="bibr" target="#b13">[14]</ref> 2.3M 0.847 ± 0.014 0.483 ± 0.026 0.713 ± 0.010 0.393 ± 0.003 EEGFormer-Large <ref type="bibr" target="#b13">[14]</ref> 3.2M 0.852 ± 0.004 0.483 ± 0.014 0.679 ± 0.013 0.389 ± 0.003 FEMBA-Base <ref type="bibr" target="#b34">[35]</ref> 47.7M 0.900 ± 0.010 0.559 ± 0.002 0.731 ± 0.012 0.289 ± 0.009 FEMBA-Large <ref type="bibr" target="#b34">[35]</ref> 77.8M 0.915 ± 0.003 0.521 ± 0.001 0.714 ± 0.007 0.282 ± 0.010 LUNA-Base 7M 0.902 ± 0.011 0.495 ± 0.010 0.767 ± 0.023 0.301 ± 0.003 LUNA-Large 43M 0.918 ± 0.003 0.505 ± 0.010 0.771 ± 0.006 0.293 ±0.021 LUNA-Huge 311.4M 0.921 ± 0.011 0.528 ± 0.012 0.802 ± 0.005 0.289 ±0.008</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Emotion Recognition on Unseen Montage (SEED-V)</head><p>The SEED-V benchmark tests generalization to a novel 62-channel montage, distinct from pre-training data. Results in Table <ref type="table">3</ref> show that while LUNA effectively operates on this unseen topology, its performance (e.g., Bal. Acc.) lags behind leading methods like CBraMod by 2-3 pp. This suggests a trade-off inherent in LUNA's design: while its query-based unification enables efficient, topology-agnostic processing across common montage variations (as demonstrated on TUAB/TUAR/TUSL), generalizing zero-shot to vastly different, high-density layouts remains challenging, possibly due to positional encoding constraints. Despite this gap, LUNA shows positive scaling from Base to Large models, underscoring its potential.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Table 3: Performance comparison on SEED-V emotion recognition (5-classes).</head><p>Model Size Bal. Acc. (%) ↑ Cohen's Kappa ↑ Weighted F1 ↑ Supervised Models SPaRCNet <ref type="bibr" target="#b28">[29]</ref> 0.79M 0.2949 ± 0.0078 0.1121 ± 0.0139 0.2979 ± 0.0083 ContraWR <ref type="bibr" target="#b29">[30]</ref> 1.6M 0.3546 ± 0.0105 0.1905 ± 0.0188 0.3544 ± 0.0121 CNN-Transformer <ref type="bibr" target="#b30">[31]</ref> 3.2M 0.3678 ± 0.0078 0.2072 ± 0.0183 0.3642 ± 0.0088 FFCL <ref type="bibr" target="#b31">[32]</ref> 2.4M 0.3641 ± 0.0092 0.2078 ± 0.0201 0.3645 ± 0.0132 ST-Transformer <ref type="bibr" target="#b32">[33]</ref> 3.5M 0.3052 ± 0.0072 0.1083 ± 0.0121 0.2833 ± 0.0105</p><p>Self-supervised Models BIOT <ref type="bibr" target="#b4">[5]</ref> 3.2M 0.3837 ± 0.0187 0.2261 ± 0.0262 0.3856 ± 0.0203 LaBraM-Base <ref type="bibr" target="#b14">[15]</ref> 5.8M 0.3976 ± 0.0138 0.2386 ± 0.0209 0.3974 ± 0.0111 CBraMod <ref type="bibr" target="#b15">[16]</ref> 14M 0.4091 ± 0.0097 0.2569 ± 0.0151 0.4101 ± 0.0108 LUNA-Base 7M 0.3730 ± 0.0098 0.1831 ± 0.0103 0.3389 ± 0.0091 LUNA-Large 43M 0.3918 ± 0.0066 0.2073 ± 0.0045 0.3586 ± 0.0013 LUNA-Huge 311.4M 0.3900 ± 0.0096 0.2037 ± 0.0103 0.3506 ± 0.0047</p><p>Unless noted, we report mean ± s.d. over matched seeds and focus on effect sizes and confidence intervals. Formal significance tests are summarized in Appendix A.9</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.3">Computational Efficiency</head><p>LUNA achieves substantially better calling efficiency compared to full and alternating attention models. As shown in Figure <ref type="figure" target="#fig_3">2a</ref>, LUNA's patch-wise attention enables thousands of temporal patches without the quadratic cost faced by LaBraM. Likewise, Figure <ref type="figure" target="#fig_3">2b</ref> shows that LUNA maintains nearconstant compute cost when channel count increases, outperforming CBraMod's O(C 2 ) scaling for dense EEG recordings. These results confirm that LUNA decouples inference cost from input montage, making it well-suited for long recordings or high-density EEG scenarios. We also consider BIOT (linear attention) as an efficiency-oriented baseline; detailed FLOPs/memory scaling versus LUNA is provided in Appendix A.1.3. Although many public datasets use ∼20-30 channels, research/clinical systems often employ 64-256 channels and longer windows; LUNA's O(C) unification and reduced temporal sequence length enable such regimes where quadratic spatial attention becomes impractical.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.4">Ablation Studies</head><p>Choice of Q. We explore the trade-off between the number of queries Q and embedding size E under a fixed Q•E budget; see Appendix A.6. We validate the impact of LUNA's key design choices on TUAB and TUAR (Table <ref type="table" target="#tab_1">4</ref>). Learned Queries vs. Fixed Regions Replacing learned queries with predefined spatial regions (similar to MMM <ref type="bibr" target="#b5">[6]</ref>) yields small AUROC changes (-0.004 to -0.006), within seed variation. We therefore emphasize the practical advantages of learned queries-data-driven flexibility without anatomy-specific priors-rather than a statistically significant metric gain (Appendix A.9).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Query Specialization Loss</head><p>Removing the specialization loss results in modest AUROC changes (-0.003 to -0.006), again on the order of the reported variation, with small mixed effects on AUC-PR. We retain this loss for its regularizing role: it encourages a diverse, non-redundant set of spatial filters (see Fig. <ref type="figure">4</ref>), which is desirable for robustness in challenging artifact conditions.</p><p>Frequency Features Ablating frequency embeddings leads to the largest drop (up to -0.012 AUROC), indicating a more consistent contribution complementary to temporal features.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.5">Latent Space Analysis</head><p>Pre-trained Representations t-SNE visualizations (Figure <ref type="figure" target="#fig_5">3</ref>) reveal that even before fine-tuning, LUNA's encoder captures task-relevant structure. Normal and abnormal EEGs form separate clusters in TUAB, while artifact classes are partially separated in TUAR, demonstrating effective pre-training.   -30 -20 -10 0 10 20 30 t-SNE Component 1 -20 -10 0 10 20 t-SNE Component 2 Normal Signal Abnormal Signal (a) TUAB dataset (Normal vs. Abnormal Signal).  </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.6">Learned Query Specialization Visualization</head><p>Query Specialization Visual analysis of the learned queries (Figure <ref type="figure">4</ref>) highlights their role in topology-agnostic representation. Queries exhibit distinct spatial profiles: some are localized (e.g., frontal regions), while others aggregate broader signals. This emergent specialization confirms that cross-attention learns flexible, data-driven basis functions for spatial unification.  </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5">Conclusion</head><p>We introduced LUNA, a self-supervised foundation model designed to address the challenge of topological heterogeneity in EEG analysis. By leveraging learned queries and cross-attention, LUNA unifies recordings with diverse electrode layouts into a fixed latent space, enabling montage-agnostic modeling. Through extensive experiments across abnormality detection, artifact recognition, slowing classification, and emotion recognition, we demonstrate that LUNA matches or surpasses state-of-theart performance while offering substantial efficiency gains in FLOPs and memory usage. Critically, these benefits hold across all evaluated electrode configurations.</p><p>While LUNA achieves strong results, especially on heterogeneous montages, our analysis also reveals limitations. Performance on SEED-V suggests sensitivity to unseen channel topologies, likely stemming from reliance on positional encodings learned during pre-training. Addressing this limitation, through enhanced spatial generalization strategies or hybrid learned/geometric embeddings, is an important direction for future work.</p><p>More broadly, this work highlights the promise of topology-agnostic latent representations for scalable EEG modeling. Future extensions include exploring unified models across EEG and invasive modalities (e.g., sEEG, ECoG), integrating domain-specific priors (e.g., neurophysiological constraints), and adapting LUNA for real-time inference scenarios. Beyond technical advancements, the development of efficient, topology-invariant EEG models like LUNA could enhance neurological diagnostics and research accessibility. However, careful attention must be paid to mitigating risks such as algorithmic bias and ensuring patient data privacy for deployment. Future work should integrate ethical concerns alongside technical improvements. Pre-training montage diversity is limited (three dominant layouts); future work will incorporate multi-dataset pre-training and randomized channel dropout to improve generalization to unseen, dense and sparse montages.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>NeurIPS Paper Checklist</head><p>1. Claims Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope? Answer: [Yes] Justification: We propose a topology-agnostic foundation model with a focus on computational efficiency. We tediously compare our model based on downstream task performance, including datasets with different electrode topologies, and computational efficiency with respect to prior art in Section 4.</p><p>Guidelines:</p><p>• The answer NA means that the abstract and introduction do not include the claims made in the paper.</p><p>• The abstract and/or introduction should clearly state the claims made, including the contributions made in the paper and important assumptions and limitations. A No or NA answer to this question will not be perceived well by the reviewers.</p><p>• The claims made should match theoretical and experimental results, and reflect how much the results can be expected to generalize to other settings.</p><p>• It is fine to include aspirational goals as motivation as long as it is clear that these goals are not attained by the paper.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.">Limitations</head><p>Question: Does the paper discuss the limitations of the work performed by the authors? Answer: [Yes] Justification: We discuss the limitations in Section 4.2 and 5. These limitations include a lower performance on the SEED-V dataset, which is an unseen and denser topology compared to pre-training datasets, and the reliance on positional encodings learned during pre-training.</p><p>Guidelines:</p><p>• The answer NA means that the paper has no limitation while the answer No means that the paper has limitations, but those are not discussed in the paper.</p><p>• The authors are encouraged to create a separate "Limitations" section in their paper.</p><p>• The paper should point out any strong assumptions and how robust the results are to violations of these assumptions (e.g., independence assumptions, noiseless settings, model well-specification, asymptotic approximations only holding locally). The authors should reflect on how these assumptions might be violated in practice and what the implications would be.</p><p>• The authors should reflect on the scope of the claims made, e.g., if the approach was only tested on a few datasets or with a few runs. In general, empirical results often depend on implicit assumptions, which should be articulated.</p><p>• The authors should reflect on the factors that influence the performance of the approach.</p><p>For example, a facial recognition algorithm may perform poorly when image resolution is low or images are taken in low lighting. Or a speech-to-text system might not be used reliably to provide closed captions for online lectures because it fails to handle technical jargon.</p><p>• The authors should discuss the computational efficiency of the proposed algorithms and how they scale with dataset size.</p><p>• If applicable, the authors should discuss possible limitations of their approach to address problems of privacy and fairness.</p><p>• While the authors might fear that complete honesty about limitations might be used by reviewers as grounds for rejection, a worse outcome might be that reviewers discover limitations that aren't acknowledged in the paper. The authors should use their best judgment and recognize that individual actions in favor of transparency play an important role in developing norms that preserve the integrity of the community. Reviewers will be specifically instructed to not penalize honesty concerning limitations.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.">Theory assumptions and proofs</head><p>Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?</p><p>Answer: [NA] Justification: The paper doesn't include theoretical results. We discuss the computational complexity of different methods theoretically, but report the empirical computational cost in Figure <ref type="figure" target="#fig_3">2</ref>.</p><p>Guidelines:</p><p>• The answer NA means that the paper does not include theoretical results.</p><p>• All the theorems, formulas, and proofs in the paper should be numbered and crossreferenced.</p><p>• All assumptions should be clearly stated or referenced in the statement of any theorems.</p><p>• The proofs can either appear in the main paper or the supplemental material, but if they appear in the supplemental material, the authors are encouraged to provide a short proof sketch to provide intuition.</p><p>• Inversely, any informal proof provided in the core of the paper should be complemented by formal proofs provided in appendix or supplemental material. • Theorems and Lemmas that the proof relies upon should be properly referenced.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.">Experimental result reproducibility</head><p>Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)?</p><p>Answer: [Yes] Justification: We thoroughly explain our model architecture and experimental details in Section 3 and 4.1. We also use public datasets and describe the preprocessing details. We will also release the code and the pre-trained model weights upon publication.</p><p>Guidelines:</p><p>• The answer NA means that the paper does not include experiments.</p><p>• If the paper includes experiments, a No answer to this question will not be perceived well by the reviewers: Making the paper reproducible is important, regardless of whether the code and data are provided or not.</p><p>• If the contribution is a dataset and/or model, the authors should describe the steps taken to make their results reproducible or verifiable.</p><p>• Depending on the contribution, reproducibility can be accomplished in various ways.</p><p>For example, if the contribution is a novel architecture, describing the architecture fully might suffice, or if the contribution is a specific model and empirical evaluation, it may be necessary to either make it possible for others to replicate the model with the same dataset, or provide access to the model. In general. releasing code and data is often one good way to accomplish this, but reproducibility can also be provided via detailed instructions for how to replicate the results, access to a hosted model (e.g., in the case of a large language model), releasing of a model checkpoint, or other means that are appropriate to the research performed.</p><p>• While NeurIPS does not require releasing code, the conference does require all submissions to provide some reasonable avenue for reproducibility, which may depend on the nature of the contribution. For example (a) If the contribution is primarily a new algorithm, the paper should make it clear how to reproduce that algorithm. (b) If the contribution is primarily a new model architecture, the paper should describe the architecture clearly and fully. (c) If the contribution is a new model (e.g., a large language model), then there should either be a way to access this model for reproducing the results or a way to reproduce the model (e.g., with an open-source dataset or instructions for how to construct the dataset).</p><p>• The answer NA means that the paper does not include experiments.</p><p>• The authors should answer "Yes" if the results are accompanied by error bars, confidence intervals, or statistical significance tests, at least for the experiments that support the main claims of the paper.</p><p>• The factors of variability that the error bars are capturing should be clearly stated (for example, train/test split, initialization, random drawing of some parameter, or overall run with given experimental conditions).</p><p>• The method for calculating the error bars should be explained (closed form formula, call to a library function, bootstrap, etc.) • The assumptions made should be given (e.g., Normally distributed errors).</p><p>• It should be clear whether the error bar is the standard deviation or the standard error of the mean.</p><p>• It is OK to report 1-sigma error bars, but one should state it. The authors should preferably report a 2-sigma error bar than state that they have a 96% CI, if the hypothesis of Normality of errors is not verified.</p><p>• For asymmetric distributions, the authors should be careful not to show in tables or figures symmetric error bars that would yield results that are out of range (e.g. negative error rates).</p><p>• If error bars are reported in tables or plots, The authors should explain in the text how they were calculated and reference the corresponding figures or tables in the text.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="8.">Experiments compute resources</head><p>Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?</p><p>Answer: [Yes] Justification: We report the GPU types and the training duration in Section 4.1 and A.3.</p><p>Guidelines:</p><p>• The answer NA means that the paper does not include experiments.</p><p>• The paper should indicate the type of compute workers CPU or GPU, internal cluster, or cloud provider, including relevant memory and storage.</p><p>• The paper should provide the amount of compute required for each of the individual experimental runs as well as estimate the total compute.</p><p>• The paper should disclose whether the full research project required more compute than the experiments reported in the paper (e.g., preliminary or failed experiments that didn't make it into the paper).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="9.">Code of ethics</head><p>Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of Ethics <ref type="url" target="https://neurips.cc/public/EthicsGuidelines">https://neurips.cc/public/EthicsGuidelines</ref>?</p><p>Answer: [Yes] Justification: We use public EEG datasets that conform to ethical guidelines and are commonly used in literature.</p><p>Guidelines:</p><p>• The answer NA means that the authors have not reviewed the NeurIPS Code of Ethics.</p><p>• If the authors answer No, they should explain the special circumstances that require a deviation from the Code of Ethics.</p><p>• The authors should make sure to preserve anonymity (e.g., if there is a special consideration due to laws or regulations in their jurisdiction).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="10.">Broader impacts</head><p>Question: Does the paper discuss both potential positive societal impacts and negative societal impacts of the work performed?</p><p>Answer: [Yes]</p><p>• The answer NA means that the paper does not involve crowdsourcing nor research with human subjects.</p><p>• Depending on the country in which research is conducted, IRB approval (or equivalent) may be required for any human subjects research. If you obtained IRB approval, you should clearly state this in the paper.</p><p>• We recognize that the procedures for this may vary significantly between institutions and locations, and we expect authors to adhere to the NeurIPS Code of Ethics and the guidelines for their institution.</p><p>• For initial submissions, do not include any information that would break anonymity (if applicable), such as the institution conducting the review. <ref type="bibr" target="#b15">16</ref>. Declaration of LLM usage Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does not impact the core methodology, scientific rigorousness, or originality of the research, declaration is not required. Answer: [NA] Justification: LLMs were only used for writing, editing, amd formatting the content. Guidelines: • The answer NA means that the core method development in this research does not involve LLMs as any important, original, or non-standard components. • Please refer to our LLM policy (<ref type="url" target="https://neurips.cc/Conferences/2025/LLM">https://neurips.cc/Conferences/2025/LLM</ref>)</p><p>for what should or should not be described. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.4 Additional Quantitative Results</head><p>Training Curves The pre-training loss curves for LUNA-Base are shown in 5. The reconstruction loss drops shows and initial plateau then drops slowly over the epochs, while the query specialization shows a jump and then a slow decrease, indicating more orthogonal query usage over time. The initial drop of the query specialization might be due to a trivial case where a query attends to only one channel. The queries learn to attend to their own specialized areas afterwards while covering all the channels in the input.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.5 Additional Visualizations</head><p>Reconstruction Examples Figures <ref type="figure" target="#fig_8">6</ref>, <ref type="figure" target="#fig_9">7</ref>, <ref type="figure" target="#fig_10">8</ref> show examples of the model reconstructing masked patches (gray regions) for inputs with 20, 22, and 29 channels, respectively. The reconstructions capture the underlying signal trend and demonstrate robustness across different topologies seen during pre-training.</p><p>0 5 <ref type="formula">10 15 20 25 30 35 40</ref>45 50 55 60 65 Epochs 0.30 0.35 0.40 0.45 Reconstruction Loss Reconstruction Loss over Epochs Train Reconstruction Loss Validation Reconstruction Loss 0 5 10 15 20 25 30 35 40 45 50 55 60 65 Epochs 0.0005 0.0010 0.0015 Entropy Loss Query Specialization Loss over Epochs Train Query Specialization Loss Validation Query Specialization Loss    A.6 Trade-off between Q and E Observation. Increasing Q at the expense of E degrades performance; too few queries can also bottleneck capacity. A balanced Q×E (e.g., 4×64) works well under the same latent budget. A.7 Bipolar montage electrode pairs We use the following longitudinal pairs to construct the bipolar montage for TUEG, TUAR, TUSL, and TUAB (left/right symmetric sets): • Fp1-F7, F7-T3, T3-T5, T5-O1, Fp2-F8, F8-T4, T4-T6, T6-O2 T3-C3, C3-CZ • Fp1-F3, F3-C3, C3-P3, P3-O1, Fp2-F4, F4-C4, C4-P4, P4-O2 CZ-C4, C4-T4 A.8 Edge deployment reference Typical low-power edge SoCs used in wearables/IoT offer single-digit to few dozen MB of RAM and on-chip/SiP compute in the 10-100 GOPS range. Under these constraints, LUNA-Base (∼7M params; ∼14 MB at 16-bit) and its measured GFLOPs per window (Fig 2b) fit comfortably within real-time budgets, whereas quadratic-in-C spatial attention and larger activation footprints in some baselines make deployment more challenging at higher channel counts. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.9 Significance Testing</head><p>Unless noted, we report mean ± s.d. over matched seeds. For ablations we ran two-sided paired t-tests across seeds for specific comparisons requested by reviewers. For the TUAR AUROC comparison of the model with vs. without the query specialization loss, the paired t-test yielded p=0.2136, i.e., not statistically significant at α=0.05. Observed AUROC deltas across ablations were small (absolute ≤ 0.01). Practical tolerance. We adopt a pragmatic tolerance of ±0.01 AUROC for considering two variants practically equivalent on these datasets; all reported ablations fall within this band.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.10 Effect of Specialization Loss on Query Maps</head><p>Figure <ref type="figure">9</ref> depicts spatial attention maps of the Q queries when the specialization loss is removed. In this setting, two queries converge to coarse lateralized patterns (left and right longitudinal chains), while the remaining queries display broad, overlapping support over fronto-central and midline sites with weaker focal peaks, indicating partial redundancy and gaps in complementary coverage. Overall, the maps exhibit higher overlap and reduced distinctiveness across queries compared to the model trained with the loss, where query maps are more complementary and less overlapping Fig. <ref type="figure">4</ref>). A.11 t-SNE of Raw Frequency Features vs. LUNA Features   </p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head>Figure 1 :</head><label>1</label><figDesc>Figure 1: Overview of LUNA. EEG signals (B × C × T ) are segmented into patches and embedded. Channel-Unification Module maps channel-wise features into a fixed-size latent space using learned queries (Q). Patch-wise Temporal Attention processes this latent sequence. The decoder generates task-specific outputs.</figDesc><graphic coords="4,288.47,234.71,66.00,64.41" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1"><figDesc>Scaling with number of patches (Channels fixed at 22).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2"><figDesc>Scaling with number of channels (Patches fixed at 20).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_3"><head>Figure 2 :</head><label>2</label><figDesc>Figure 2: Computational cost scaling of LUNA and baseline models. (a) FLOPs and Memory usage vs. number of patches. (b) FLOPs and Memory usage vs. number of channels. LUNA demonstrates significantly better efficiency and scalability, especially compared to full attention (LaBraM), and favorable scaling compared to alternating attention (CBraMod) due to the fixed latent query space.CBraMod has a variable sized decoder based on the number of patches and channels; therefore, its model size as well as its resource usage grows rapidly. FLOPs are measured with fvcore's FlopCountAnalysis over 50 random inputs, including encoder+decoder, with window length T , patch size P , and reported as GFLOPs per forward pass.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_4"><figDesc>TUAR dataset (Artifact Types).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_5"><head>Figure 3 :</head><label>3</label><figDesc>Figure3: t-SNE of LUNA-Base embeddings on downstream datasets before fine-tuning.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_6"><head>4 Figure 4 :</head><label>44</label><figDesc>Figure 4: Visualization of the attention patterns of queries in LUNA-Base on Siena [10] topology.</figDesc><graphic coords="10,118.58,161.45,77.70,77.70" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_7"><head>Figure 5 :</head><label>5</label><figDesc>Figure 5: Loss curves during pre-training for LUNA-Base (Reconstruction and Query Specialization Loss).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_8"><head>Figure 6 :</head><label>6</label><figDesc>Figure 6: Example reconstruction on input with 20 channels (masked regions in gray).</figDesc><graphic coords="24,198.00,495.08,216.00,162.00" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_9"><head>Figure 7 :</head><label>7</label><figDesc>Figure 7: Example reconstruction on input with 22 channels (masked regions in gray).</figDesc><graphic coords="25,198.00,72.00,216.00,162.00" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_10"><head>Figure 8 :</head><label>8</label><figDesc>Figure 8: Example reconstruction on input with 29 channels (masked regions in gray).</figDesc><graphic coords="25,198.13,269.42,215.73,162.00" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_11"><head>4 Figure 9 :</head><label>49</label><figDesc>Figure 9: Query attention visualization without specialization loss.</figDesc><graphic coords="26,189.59,562.66,76.24,76.24" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_12"><figDesc>TUAR dataset (Artifact Types).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_13"><head>Figure 10 :</head><label>10</label><figDesc>Figure10: t-SNE of raw features on downstream datasets before fine-tuning.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 2 :</head><label>2</label><figDesc>Performance comparison on TUAR (artifact detection) and TUSL (slowing event classification).</figDesc><table><row><cell>Model</cell><cell>Size</cell><cell cols="2">TUAR</cell><cell>TUSL</cell></row><row><cell></cell><cell></cell><cell>AUROC ↑</cell><cell>AUC-PR ↑</cell><cell>AUROC ↑</cell><cell>AUC-PR ↑</cell></row><row><cell>Supervised Models</cell><cell></cell><cell></cell><cell></cell></row><row><cell>EEGNet [36]</cell><cell>-</cell><cell cols="3">0.752 ± 0.006 0.433 ± 0.025 0.635 ± 0.015 0.351 ± 0.006</cell></row><row><cell>EEG-GNN [18]</cell><cell></cell><cell></cell><cell></cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_1"><head>Table 4 :</head><label>4</label><figDesc>Ablation study results (LUNA-Base) on TUAB and TUAR datasets.</figDesc><table><row><cell>Model Configuration</cell><cell>TUAB AUROC</cell><cell>TUAB AUC-PR</cell><cell>TUAR AUROC</cell><cell>TUAR AUC-PR</cell></row></table><note><p>LUNA-Base (Full Model) 0.887 ± 0.002 0.895 ± 0.002 0.902 ± 0.011 0.495 ± 0.010 Unification Module: -Region-based Attention 0.883 ± 0.001 (↓ 0.004) 0.892 ± 0.002 (↓ 0.003) 0.896 ± 0.001 (↓ 0.006) 0.509 ± 0.006 (↑ 0.014) Other Components: -w/o Query Specialization Loss 0.884 ± 0.003 (↓ 0.003) 0.892 ± 0.002 (↓ 0.003) 0.895 ± 0.005 (↓ 0.007) 0.498 ± 0.010 (↑ 0.003) -w/o Frequency Features 0.876 ± 0.012 (↓ 0.011) 0.883 ± 0.005 (↓ 0.012) 0.893 ± 0.011 (↓ 0.009) 0.490 ± 0.011 (↓ 0.005)</p></note></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_2"><head>Table 11 :</head><label>11</label><figDesc>Summary of Datasets Used.</figDesc><table><row><cell>Dataset</cell><cell cols="5"># Subjects # Samples (Train/Val/Test or Total) Hours of Recordings # Channels Montage Used</cell></row><row><cell>TUEG (Pre-train)</cell><cell>14,987</cell><cell>15,686,874 (Total)</cell><cell>21,787.32</cell><cell>20 or 22</cell><cell>Bipolar</cell></row><row><cell>Siena (Pre-train)</cell><cell>14</cell><cell>101,520 (Total)</cell><cell>141.0</cell><cell>29</cell><cell>Unipolar</cell></row><row><cell>TUAB</cell><cell>2,329</cell><cell>591,357 / 154,938 / 74,010</cell><cell>1,139.31</cell><cell>22</cell><cell>Bipolar</cell></row><row><cell>TUAR</cell><cell>213</cell><cell>49,241 / 5,870 / 5,179</cell><cell>83.74</cell><cell>22</cell><cell>Bipolar</cell></row><row><cell>TUSL</cell><cell>38</cell><cell>16,088 / 1,203 / 2,540</cell><cell>27.54</cell><cell>22</cell><cell>Bipolar</cell></row><row><cell>SEED-V</cell><cell>15</cell><cell>43,328 / 43,360 / 31,056</cell><cell>32.70</cell><cell>62</cell><cell>Unipolar</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_3"><head>Table 12 :</head><label>12</label><figDesc>LUNA-Base variants with fixed Q • E=256.</figDesc><table><row><cell cols="2">Variant (Q × E) Q</cell><cell cols="6">E TUAB AUROC TUAB AUPRC TUAR AUROC TUAR AUPRC TUSL AUROC</cell></row><row><cell>4 × 64</cell><cell>4</cell><cell>64</cell><cell>0.887</cell><cell>0.895</cell><cell>0.902</cell><cell>0.495</cell><cell>0.767</cell></row><row><cell>2 × 128</cell><cell cols="2">2 128</cell><cell>0.885</cell><cell>0.890</cell><cell>0.885</cell><cell>0.501</cell><cell>0.759</cell></row><row><cell>8 × 32</cell><cell>8</cell><cell>32</cell><cell>0.884</cell><cell>0.892</cell><cell>0.899</cell><cell>0.505</cell><cell>0.766</cell></row><row><cell>16 × 16</cell><cell>16</cell><cell>16</cell><cell>0.874</cell><cell>0.881</cell><cell>0.866</cell><cell>0.487</cell><cell>0.757</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_4"><head>Table 13 :</head><label>13</label><figDesc>Paired t-test on TUAR AUROC for the specialization-loss ablation.</figDesc><table><row><cell>Comparison</cell><cell>Mean ∆ (w/o -full)</cell><cell>p</cell></row><row><cell>w/o specialization vs. full</cell><cell>-0.007</cell><cell>0.2136</cell></row></table></figure>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head>Acknowledgments and Disclosure of Funding</head><p>This project is supported by the <rs type="funder">Swiss National Science Foundation</rs> under the grant number <rs type="grantNumber">193813</rs> (<rs type="projectName">PEDESITE</rs> project). This work was supported by the <rs type="funder">ETH Future Computing Laboratory</rs> (EFCL), financed by a donation from <rs type="funder">Huawei Technologies</rs>. This work was supported by a grant from the <rs type="funder">Swiss National Supercomputing Centre (CSCS)</rs> under project <rs type="projectName">ID lp12 on Alps</rs>.</p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funded-project" xml:id="_9egJnGY">
+					<idno type="grant-number">193813</idno>
+					<orgName type="project" subtype="full">PEDESITE</orgName>
+				</org>
+				<org type="funded-project" xml:id="_BkqT6cT">
+					<orgName type="project" subtype="full">ID lp12 on Alps</orgName>
+				</org>
+			</listOrg>
+			<div type="annex">
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>(d) We recognize that reproducibility may be tricky in some cases, in which case authors are welcome to describe the particular way they provide for reproducibility.</p><p>In the case of closed-source models, it may be that access to the model is limited in some way (e.g., to registered users), but it should be possible for other researchers to have some path to reproducing or verifying the results.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.">Open access to data and code</head><p>Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?</p><p>Answer: <ref type="bibr">[Yes]</ref> Justification: We will publish the code and the pre-trained model weights upon publication.</p><p>Guidelines:</p><p>• The answer NA means that paper does not include experiments requiring code.</p><p>• Please see the NeurIPS code and data submission guidelines (<ref type="url" target="https://nips.cc/public/guides/CodeSubmissionPolicy">https://nips.cc/  public/guides/CodeSubmissionPolicy</ref>) for more details.</p><p>• While we encourage the release of code and data, we understand that this might not be possible, so "No" is an acceptable answer. Papers cannot be rejected simply for not including code, unless this is central to the contribution (e.g., for a new open-source benchmark).</p><p>• The instructions should contain the exact command and environment needed to run to reproduce the results. See the NeurIPS code and data submission guidelines (<ref type="url" target="https://nips.cc/public/guides/CodeSubmissionPolicy">https:  //nips.cc/public/guides/CodeSubmissionPolicy</ref>) for more details.</p><p>• The authors should provide instructions on data access and preparation, including how to access the raw data, preprocessed data, intermediate data, and generated data, etc.</p><p>• The authors should provide scripts to reproduce all experimental results for the new proposed method and baselines. If only a subset of experiments are reproducible, they should state which ones are omitted from the script and why.</p><p>• At submission time, to preserve anonymity, the authors should release anonymized versions (if applicable).</p><p>• Providing as much information as possible in supplemental material (appended to the paper) is recommended, but including URLs to data and code is permitted.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="6.">Experimental setting/details</head><p>Question: Does the paper specify all the training and test details (e.g., data splits, hyperparameters, how they were chosen, type of optimizer, etc.) necessary to understand the results?</p><p>Answer: <ref type="bibr">[Yes]</ref> Justification: The details are discussed in detail in Section 4.1 as well as in A.1 in the Appendix.</p><p>Guidelines:</p><p>• The answer NA means that the paper does not include experiments.</p><p>• The experimental setting should be presented in the core of the paper to a level of detail that is necessary to appreciate the results and make sense of them.</p><p>• The full details can be provided either with the code, in appendix, or as supplemental material.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="7.">Experiment statistical significance</head><p>Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?</p><p>Answer: [Yes] Justification: We report the mean and the standard deviation of results obtained from initializing the models with different seeds, as described in Section 4.1.</p><p>Guidelines: Justification: The societal impacts are discussed in Section 5.</p><p>Guidelines:</p><p>• The answer NA means that there is no societal impact of the work performed.</p><p>• If the authors answer NA or No, they should explain why their work has no societal impact or why the paper does not address societal impact.</p><p>• Examples of negative societal impacts include potential malicious or unintended uses (e.g., disinformation, generating fake profiles, surveillance), fairness considerations (e.g., deployment of technologies that could make decisions that unfairly impact specific groups), privacy considerations, and security considerations.</p><p>• The conference expects that many papers will be foundational research and not tied to particular applications, let alone deployments. However, if there is a direct path to any negative applications, the authors should point it out. For example, it is legitimate to point out that an improvement in the quality of generative models could be used to generate deepfakes for disinformation. On the other hand, it is not needed to point out that a generic algorithm for optimizing neural networks could enable people to train models that generate Deepfakes faster.</p><p>• The authors should consider possible harms that could arise when the technology is being used as intended and functioning correctly, harms that could arise when the technology is being used as intended but gives incorrect results, and harms following from (intentional or unintentional) misuse of the technology.</p><p>• If there are negative societal impacts, the authors could also discuss possible mitigation strategies (e.g., gated release of models, providing defenses in addition to attacks, mechanisms for monitoring misuse, mechanisms to monitor how a system learns from feedback over time, improving the efficiency and accessibility of ML). 11.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Safeguards</head><p>Question: Does the paper describe safeguards that have been put in place for responsible release of data or models that have a high risk for misuse (e.g., pretrained language models, image generators, or scraped datasets)? Answer: [NA] Justification: The paper does not introduce any such risk.</p><p>Guidelines:</p><p>• The answer NA means that the paper poses no such risks.</p><p>• Released models that have a high risk for misuse or dual-use should be released with necessary safeguards to allow for controlled use of the model, for example by requiring that users adhere to usage guidelines or restrictions to access the model or implementing safety filters.</p><p>• Datasets that have been scraped from the Internet could pose safety risks. The authors should describe how they avoided releasing unsafe images.</p><p>• We recognize that providing effective safeguards is challenging, and many papers do not require this, but we encourage authors to take this into account and make a best faith effort. 12. Licenses for existing assets Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected? Answer: [Yes] Justification: We correctly cite and conform to the licenses of the papers that produced the public datasets we used.</p><p>Guidelines:</p><p>• The answer NA means that the paper does not use existing assets.</p><p>• The authors should cite the original paper that produced the code package or dataset.</p><p>• The authors should state which version of the asset is used and, if possible, include a URL.</p><p>• The name of the license (e.g., CC-BY 4.0) should be included for each asset.</p><p>• For scraped data from a particular source (e.g., website), the copyright and terms of service of that source should be provided.</p><p>• If assets are released, the license, copyright information, and terms of use in the package should be provided. For popular datasets, <ref type="url" target="file://localhost/opt/grobid/grobid-home/tmp/paperswithcode.com/datasets">paperswithcode.com/datasets</ref> has curated licenses for some datasets. Their licensing guide can help determine the license of a dataset.</p><p>• For existing datasets that are re-packaged, both the original license and the license of the derived asset (if it has changed) should be provided.</p><p>• If this information is not available online, the authors are encouraged to reach out to the asset's creators. 13. New assets Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets? Answer: [NA] Justification: We do not release any new assets yet. The code and the released model will be released open source with the appropriate license and documentation.</p><p>Guidelines:</p><p>• The answer NA means that the paper does not release new assets.</p><p>• Researchers should communicate the details of the dataset/code/model as part of their submissions via structured templates. This includes details about training, license, limitations, etc.</p><p>• The paper should discuss whether and how consent was obtained from people whose asset is used.</p><p>• At submission time, remember to anonymize your assets (if applicable). You can either create an anonymized URL or include an anonymized zip file. 14. Crowdsourcing and research with human subjects Question: For crowdsourcing experiments and research with human subjects, does the paper include the full text of instructions given to participants and screenshots, if applicable, as well as details about compensation (if any)? Answer: [NA] Justification: The paper does not include research with human subjects. We use existing public datasets in the area. Guidelines:</p><p>• The answer NA means that the paper does not involve crowdsourcing nor research with human subjects.</p><p>• Including this information in the supplemental material is fine, but if the main contribution of the paper involves human subjects, then as much detail as possible should be included in the main paper.</p><p>• According to the NeurIPS Code of Ethics, workers involved in data collection, curation, or other labor should be paid at least the minimum wage in the country of the data collector. 15. Institutional review board (IRB) approvals or equivalent for research with human subjects Question: Does the paper describe potential risks incurred by study participants, whether such risks were disclosed to the subjects, and whether Institutional Review Board (IRB) approvals (or an equivalent approval/review based on the requirements of your country or institution) were obtained? Answer: [NA] Justification: The paper does not include research with human subjects. We use existing public datasets in the area. Guidelines:</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A Appendix</head><p>This appendix provides supplementary details that complement the main paper: additional efficiency analyses, reporting notes for statistical testing, small implementation clarifications, and extra qualitative comparisons.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.1 Model Architecture Details</head><p>The following tables show the hyperparameter setup for the pre-training and the downstream finetuning for LUNA.</p><p>A.1.1 Hyperparameters for pre-training </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.1.3 Complexity Analysis</head><p>The computational complexity of key attention stages and a comparison with alternatives are shown in 7 and 8.  </p><formula xml:id="formula_7">Channel-Unification Module (Cross-Attn) (B • S) × C × E O(B • S • Q • C • E) Query Self-Attention (B • S) × Q × E O(B • S • Q 2 • E) Patch-wise Attention Encoder (Self-Attn) B × S × (Q • E) O(B • S 2 • Q • E)</formula></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.2 Dataset and Preprocessing Details</head><p>Datasets Used We use publicly available EEG datasets, provided in 11.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.3 Experimental Settings</head><p>Pre-training LUNA is pre-trained using a masked patch reconstruction task. Key hyperparameters are listed in 5.</p><p>Computational Resources Experiments were conducted using NVIDIA A100 GPUs. Pre-training took approximately 1 day on 8 GPUs for the base and large models and 16 GPUs for the huge model.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_5"><head>Table 5 :</head><label>5</label><figDesc>Hyperparameters for EEG pre-training.</figDesc><table><row><cell cols="2">Hyperparameters</cell><cell cols="3">LUNA-Base LUNA-Large LUNA-Huge</cell></row><row><cell cols="2">Input channels</cell><cell>{1,8,8}</cell><cell>{1,16,16}</cell><cell>{1,32,32}</cell></row><row><cell cols="2">Output channels</cell><cell>{16,16,16}</cell><cell>{24,24,24}</cell><cell>{32,32,32}</cell></row><row><cell>Temporal Encoder</cell><cell>Kernel size</cell><cell></cell><cell>{20,3,3}</cell></row><row><cell></cell><cell>Stride</cell><cell></cell><cell>{10,1,1}</cell></row><row><cell></cell><cell>Padding</cell><cell></cell><cell>{9,1,1}</cell></row><row><cell cols="2">Patch size</cell><cell></cell><cell>40</cell></row><row><cell cols="2">Transformer encoder layers</cell><cell>8</cell><cell>10</cell><cell>24</cell></row><row><cell cols="2">Number of queries</cell><cell>4</cell><cell>6</cell><cell>8</cell></row><row><cell cols="2">Query size</cell><cell>64</cell><cell>96</cell><cell>128</cell></row><row><cell cols="2">Hidden size</cell><cell>256</cell><cell>576</cell><cell>1024</cell></row><row><cell cols="2">MLP size</cell><cell>1024</cell><cell>2304</cell><cell>4096</cell></row><row><cell cols="2">Attention head number</cell><cell>8</cell><cell>12</cell><cell>16</cell></row><row><cell cols="2">Batch size per GPU</cell><cell>2040</cell><cell>2040</cell><cell>720</cell></row><row><cell cols="2">Total batch size</cell><cell>8160</cell><cell>8160</cell><cell>11520</cell></row><row><cell cols="2">Peak learning rate</cell><cell></cell><cell>1.25e-4</cell></row><row><cell cols="2">Minimal learning rate</cell><cell></cell><cell>2.5e-7</cell></row><row><cell cols="2">Learning rate scheduler</cell><cell></cell><cell>Cosine</cell></row><row><cell cols="2">Optimizer</cell><cell></cell><cell>AdamW</cell></row><row><cell>Adam β</cell><cell></cell><cell></cell><cell>(0.9,0.98)</cell></row><row><cell cols="2">Weight decay</cell><cell></cell><cell>0.05</cell></row><row><cell cols="2">Total epochs</cell><cell></cell><cell>60</cell></row><row><cell cols="2">Warmup epochs</cell><cell></cell><cell>10</cell></row><row><cell cols="2">Loss type</cell><cell></cell><cell>Smooth-L1</cell></row><row><cell cols="2">Non-masked region loss coefficient</cell><cell></cell><cell>0.05</cell></row><row><cell cols="2">Query specialization loss coefficient</cell><cell></cell><cell>0.8</cell></row><row><cell cols="2">Gradient clipping</cell><cell></cell><cell>1</cell></row><row><cell cols="2">Mask ratio</cell><cell></cell><cell>0.5</cell></row><row><cell cols="2">Precision</cell><cell></cell><cell>bf16-mixed</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_6"><head>Table 6 :</head><label>6</label><figDesc>Hyperparameters for downstream fine-tuning.</figDesc><table><row><cell>Hyperparameters</cell><cell>Values</cell></row><row><cell>Batch size per GPU</cell><cell>512</cell></row><row><cell>Peak learning rate</cell><cell>1e-4</cell></row><row><cell>Minimal learning rate</cell><cell>5e-6</cell></row><row><cell>Learning rate scheduler</cell><cell>Cosine</cell></row><row><cell>Optimizer</cell><cell>AdamW</cell></row><row><cell>Adam β</cell><cell>(0.9,0.999)</cell></row><row><cell>Weight decay</cell><cell>0.05</cell></row><row><cell>Total epochs</cell><cell>50</cell></row><row><cell>Early stopping patience</cell><cell>10</cell></row><row><cell>Warmup epochs</cell><cell>5</cell></row><row><cell>Drop path</cell><cell>0.1 (B/L) 0.2 (H)</cell></row><row><cell>Layer-wise learning rate decay</cell><cell>0.5 (B) 0.8 (L/H)</cell></row><row><cell>Label smoothing (multi-class classification)</cell><cell>0.1</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_7"><head>Table 7 :</head><label>7</label><figDesc>Complexity Breakdown of LUNA Encoder Stages.</figDesc><table><row><cell>Stage</cell><cell>Input Shape</cell><cell>Complexity</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_8"><head>Table 8 :</head><label>8</label><figDesc>Attention Complexity Comparison.Full-Attention (e.g., LaBraM)O(B • S 2 • C 2 • E) Alternating Attention (Patches, e.g., CBraMod) O(B • S 2 • C • E) Alternating Attention (Channels, e.g., CBraMod) O(B • S • C 2 • E)BIOT vs. LUNA scaling. Tables 9-10 report GFLOPs and peak activation memory across varying patch and channel counts.</figDesc><table><row><cell>Method</cell></row></table><note><p>O(B • S 2 • Q • E) or O(B • S • Q • C • E)</p></note></figure>
+			</div>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Deep learning for electroencephalogram (EEG) classification tasks: a review</title>
+		<author>
+			<persName><forename type="first">Alexander</forename><surname>Craik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yongtian</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jose L Contreras-</forename><surname>Vidal</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of Neural Engineering</title>
+		<imprint>
+			<biblScope unit="volume">16</biblScope>
+			<biblScope unit="issue">3</biblScope>
+			<biblScope unit="page">31001</biblScope>
+			<date type="published" when="2019-04">April 2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">EEG conformer: Convolutional transformer for EEG decoding and visualization</title>
+		<author>
+			<persName><forename type="first">Yonghao</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Qingqing</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bingchuan</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xiaorong</forename><surname>Gao</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Transactions on Neural Systems and Rehabilitation Engineering</title>
+		<imprint>
+			<biblScope unit="volume">31</biblScope>
+			<biblScope unit="page" from="710" to="719" />
+			<date type="published" when="2023-12">December 2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Transformers in time series: A survey</title>
+		<author>
+			<persName><forename type="first">Qingsong</forename><surname>Wen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tian</forename><surname>Zhou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Chaoli</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Weiqi</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ziqing</forename><surname>Ma</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Junchi</forename><surname>Yan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Liang</forename><surname>Sun</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence, IJCAI-2023</title>
+		<meeting>the Thirty-Second International Joint Conference on Artificial Intelligence, IJCAI-2023</meeting>
+		<imprint>
+			<date type="published" when="2023-08">August 2023</date>
+			<biblScope unit="page" from="6778" to="6786" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">Cross-dataset variability problem in EEG decoding with deep learning</title>
+		<author>
+			<persName><forename type="first">Lichao</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Minpeng</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yufeng</forename><surname>Ke</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xingwei</forename><surname>An</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shuang</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dong</forename><surname>Ming</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Human Neuroscience</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="page">103</biblScope>
+			<date type="published" when="2020-04">April 2020</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">BIOT: Biosignal transformer for cross-data learning in the wild</title>
+		<author>
+			<persName><forename type="first">Chaoqi</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Westover</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jimeng</forename><surname>Sun</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in Neural Information Processing Systems</title>
+		<editor>
+			<persName><forename type="first">A</forename><surname>Oh</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">T</forename><surname>Naumann</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">A</forename><surname>Globerson</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">K</forename><surname>Saenko</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">M</forename><surname>Hardt</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">S</forename><surname>Levine</surname></persName>
+		</editor>
+		<imprint>
+			<publisher>Curran Associates, Inc</publisher>
+			<date type="published" when="2023-09">September 2023</date>
+			<biblScope unit="volume">36</biblScope>
+			<biblScope unit="page" from="78240" to="78260" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Learning topology-agnostic EEG representations with geometry-aware modeling</title>
+		<author>
+			<persName><forename type="first">Ke</forename><surname>Yi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yansen</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kan</forename><surname>Ren</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dongsheng</forename><surname>Li</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Thirty-seventh Conference on Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2023-09">September 2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">Neural decoding from stereotactic EEG: accounting for electrode variability across subjects</title>
+		<author>
+			<persName><forename type="first">Georgios</forename><surname>Mentzelopoulos</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Evangelos</forename><surname>Chatzipantazis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Ashwin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Michelle</forename><surname>Ramayya</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Vivek</forename><surname>Hedlund</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kostas</forename><surname>Buch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Konrad</forename><surname>Daniilidis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Flavia</forename><surname>Kording</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Vitale</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The Thirty-eighth Annual Conference on Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2024-09">September 2024</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">EEG emotion recognition using improved graph neural network with channel selection</title>
+		<author>
+			<persName><forename type="first">Xuefen</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jielin</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Weifeng</forename><surname>Ma</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wei</forename><surname>Tang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yuchen</forename><surname>Wang</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Computer Methods and Programs in Biomedicine</title>
+		<imprint>
+			<biblScope unit="volume">231</biblScope>
+			<biblScope unit="page">107380</biblScope>
+			<date type="published" when="2023-04">April 2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">The temple university hospital EEG data corpus</title>
+		<author>
+			<persName><forename type="first">Iyad</forename><surname>Obeid</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Joseph</forename><surname>Picone</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Neuroscience</title>
+		<imprint>
+			<biblScope unit="volume">10</biblScope>
+			<biblScope unit="page">196</biblScope>
+			<date type="published" when="2016-05">May 2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b9">
+	<monogr>
+		<title level="m" type="main">This work is licensed under the Creative Commons Attribution 4.0 International License</title>
+		<author>
+			<persName><forename type="first">Paolo</forename><surname>Detti</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Giampaolo</forename><surname>Vatti</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Garazi</forename><surname>Zabalo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Manrique</forename><surname>De</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lara</forename></persName>
+		</author>
+		<ptr target="http://creativecommons.org/licenses/by/4.0/" />
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note>Siena scalp EEG database</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b10">
+	<analytic>
+		<title level="a" type="main">Comparing recognition performance and robustness of multimodal deep learning models for multimodal emotion recognition</title>
+		<author>
+			<persName><forename type="first">Wei</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jie-Lin</forename><surname>Qiu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wei-Long</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bao-Liang</forename><surname>Lu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Transactions on Cognitive and Developmental Systems</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="issue">2</biblScope>
+			<biblScope unit="page" from="715" to="729" />
+			<date type="published" when="2022-06">June 2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b11">
+	<analytic>
+		<title level="a" type="main">BENDR: Using transformers and a contrastive self-supervised learning task to learn from massive amounts of EEG data</title>
+		<author>
+			<persName><forename type="first">Demetres</forename><surname>Kostas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Stephane</forename><surname>Aroca-Ouellette</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Frank</forename><surname>Rudzicz</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers in Human Neuroscience</title>
+		<imprint>
+			<biblScope unit="volume">15</biblScope>
+			<biblScope unit="page">653659</biblScope>
+			<date type="published" when="2021-06">June 2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b12">
+	<analytic>
+		<title level="a" type="main">BrainBERT: Self-supervised representation learning for intracranial recordings</title>
+		<author>
+			<persName><forename type="first">Christopher</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Vighnesh</forename><surname>Subramaniam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Uri</forename><surname>Adam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gabriel</forename><surname>Yaari</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Boris</forename><surname>Kreiman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ignacio</forename><surname>Katz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrei</forename><surname>Cases</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Barbu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The Eleventh International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2023-02">February 2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b13">
+	<analytic>
+		<title level="a" type="main">EEGFormer: Towards transferable and interpretable large-scale EEG foundation model</title>
+		<author>
+			<persName><forename type="first">Yuqi</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kan</forename><surname>Ren</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kaitao</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yansen</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yifan</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dongsheng</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lili</forename><surname>Qiu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">AAAI 2024 Spring Symposium on Clinical Foundation Models</title>
+		<imprint>
+			<date type="published" when="2024-02">February 2024</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Large brain model for learning generic representations with tremendous EEG data in BCI</title>
+		<author>
+			<persName><forename type="first">Weibang</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Liming</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Bao</forename><surname>Liang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lu</forename></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The Twelfth International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2024-01">January 2024</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">CBraMod: A criss-cross brain foundation model for EEG decoding</title>
+		<author>
+			<persName><forename type="first">Jiquan</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sha</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Zhiling</forename><surname>Luo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yangxuan</forename><surname>Zhou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Haiteng</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shijian</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tao</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gang</forename><surname>Pan</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The Thirteenth International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2025-01">January 2025</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b16">
+	<analytic>
+		<title level="a" type="main">Foundation model for intracranial neural signal</title>
+		<author>
+			<persName><forename type="first">Daoze</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Zhizhang</forename><surname>Yuan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yang</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Junru</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jingjing</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yafeng</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Brant</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Thirty-seventh Conference on Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2023-09">September 2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b17">
+	<analytic>
+		<title level="a" type="main">Self-supervised graph neural networks for improved electroencephalographic seizure analysis</title>
+		<author>
+			<persName><forename type="first">Siyi</forename><surname>Tang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jared</forename><surname>Dunnmon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Khaled</forename><surname>Kamal Saab</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xuan</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Qianying</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Florian</forename><surname>Dubost</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Daniel</forename><surname>Rubin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christopher</forename><surname>Lee-Messer</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2022-01">January 2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b18">
+	<monogr>
+		<title level="m" type="main">CEReBrO: Compact encoder for representations of brain oscillations using efficient alternating attention</title>
+		<author>
+			<persName><forename type="first">Alexandru</forename><surname>Dimofte</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Glenn</forename><forename type="middle">Anta</forename><surname>Bucagu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Thorir</forename><surname>Mar Ingolfsson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xiaying</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrea</forename><surname>Cossettini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Luca</forename><surname>Benini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yawei</forename><surname>Li</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2025-01">January 2025</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b19">
+	<analytic>
+		<title level="a" type="main">Population transformer: Learning populationlevel representations of neural activity</title>
+		<author>
+			<persName><forename type="first">Geeling</forename><surname>Chau</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christopher</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Sabera</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Vighnesh</forename><surname>Talukder</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Saraswati</forename><surname>Subramaniam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yisong</forename><surname>Soedarmadji</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Boris</forename><surname>Yue</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrei</forename><surname>Katz</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Barbu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">The Thirteenth International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2025-01">January 2025</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b20">
+	<analytic>
+		<title level="a" type="main">Learning from heterogeneous eeg signals with differentiable channel reordering</title>
+		<author>
+			<persName><forename type="first">Aaqib</forename><surname>Saeed</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><surname>Grangier</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Olivier</forename><surname>Pietquin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Neil</forename><surname>Zeghidour</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">ICASSP 2021-2021 IEEE international conference on acoustics, speech and signal processing (ICASSP)</title>
+		<imprint>
+			<publisher>IEEE</publisher>
+			<date type="published" when="2021">2021</date>
+			<biblScope unit="page" from="1255" to="1259" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b21">
+	<analytic>
+		<title level="a" type="main">Set transformer: A framework for attention-based permutation-invariant neural networks</title>
+		<author>
+			<persName><forename type="first">Juho</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yoonho</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jungtaek</forename><surname>Kim</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Adam</forename><surname>Kosiorek</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Seungjin</forename><surname>Choi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yee</forename><forename type="middle">Whye</forename><surname>Teh</surname></persName>
+		</author>
+		<idno>PMLR</idno>
+	</analytic>
+	<monogr>
+		<title level="m">International conference on machine learning</title>
+		<imprint>
+			<date type="published" when="2019-06">June 2019</date>
+			<biblScope unit="page" from="3744" to="3753" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">Perceiver IO: A general architecture for structured inputs &amp; outputs</title>
+		<author>
+			<persName><forename type="first">Andrew</forename><surname>Jaegle</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sebastian</forename><surname>Borgeaud</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jean-Baptiste</forename><surname>Alayrac</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Carl</forename><surname>Doersch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Catalin</forename><surname>Ionescu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">David</forename><surname>Ding</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Skanda</forename><surname>Koppula</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Daniel</forename><surname>Zoran</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrew</forename><surname>Brock</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Evan</forename><surname>Shelhamer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Olivier</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Matthew</forename><surname>Henaff</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrew</forename><surname>Botvinick</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Oriol</forename><surname>Zisserman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Joao</forename><surname>Vinyals</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Carreira</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2022-01">January 2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b23">
+	<analytic>
+		<title level="a" type="main">Group normalization</title>
+		<author>
+			<persName><forename type="first">Yuxin</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kaiming</forename><surname>He</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">International Journal of Computer Vision</title>
+		<imprint>
+			<biblScope unit="volume">128</biblScope>
+			<biblScope unit="issue">3</biblScope>
+			<biblScope unit="page" from="742" to="755" />
+			<date type="published" when="2019-07">July 2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b24">
+	<monogr>
+		<title level="m" type="main">Gaussian error linear units (gelus)</title>
+		<author>
+			<persName><forename type="first">Dan</forename><surname>Hendrycks</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kevin</forename><surname>Gimpel</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2016-06">June 2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b25">
+	<analytic>
+		<title level="a" type="main">NeRF: representing scenes as neural radiance fields for view synthesis</title>
+		<author>
+			<persName><forename type="first">Ben</forename><surname>Mildenhall</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Pratul</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Matthew</forename><surname>Srinivasan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jonathan</forename><forename type="middle">T</forename><surname>Tancik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ravi</forename><surname>Barron</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ren</forename><surname>Ramamoorthi</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Ng</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Commun. ACM</title>
+		<imprint>
+			<biblScope unit="volume">65</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="99" to="106" />
+			<date type="published" when="2021-12">December 2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">RoFormer: Enhanced transformer with rotary position embedding</title>
+		<author>
+			<persName><forename type="first">Jianlin</forename><surname>Su</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Murtadha</forename><surname>Ahmed</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yu</forename><surname>Lu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shengfeng</forename><surname>Pan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wen</forename><surname>Bo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yunfeng</forename><surname>Liu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neurocomputing</title>
+		<imprint>
+			<biblScope unit="volume">568</biblScope>
+			<biblScope unit="page">127063</biblScope>
+			<date type="published" when="2024-02">February 2024</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b27">
+	<analytic>
+		<title level="a" type="main">Energy-efficient tree-based eeg artifact detection</title>
+		<author>
+			<persName><forename type="first">Thorir</forename><surname>Mar Ingolfsson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrea</forename><surname>Cossettini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Simone</forename><surname>Benatti</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Luca</forename><surname>Benini</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">2022 44th Annual International Conference of the IEEE Engineering in Medicine &amp; Biology Society (EMBC)</title>
+		<imprint>
+			<publisher>IEEE</publisher>
+			<date type="published" when="2022">2022</date>
+			<biblScope unit="page" from="3723" to="3728" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b28">
+	<analytic>
+		<title level="a" type="main">Development of expert-level classification of seizures and rhythmic and periodic patterns during EEG interpretation</title>
+		<author>
+			<persName><forename type="first">Jin</forename><surname>Jing</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wendong</forename><surname>Ge</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Shenda</forename><surname>Hong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Marta</forename><forename type="middle">Bento</forename><surname>Fernandes</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Zhen</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Chaoqi</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sungtae</forename><surname>An</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Aaron</forename><forename type="middle">F</forename><surname>Struck</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Aline</forename><surname>Herlopian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ioannis</forename><surname>Karakis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jonathan</forename><forename type="middle">J</forename><surname>Halford</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Marcus</forename><forename type="middle">C</forename><surname>Ng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Emily</forename><forename type="middle">L</forename><surname>Johnson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Brian</forename><forename type="middle">L</forename><surname>Appavu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Rani</forename><forename type="middle">A</forename><surname>Sarkis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gamaleldin</forename><surname>Osman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Peter</forename><forename type="middle">W</forename><surname>Kaplan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Monica</forename><forename type="middle">B</forename><surname>Dhakar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Arcot</forename><surname>Lakshman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Zubeda</forename><surname>Jayagopal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Olga</forename><surname>Sheikh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sarah</forename><surname>Taraschenko</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Hiba</forename><forename type="middle">A</forename><surname>Schmitt</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jennifer</forename><forename type="middle">A</forename><surname>Haider</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christa</forename><forename type="middle">B</forename><surname>Kim</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Nicolas</forename><surname>Swisher</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Mackenzie</forename><forename type="middle">C</forename><surname>Gaspard</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andres</forename><forename type="middle">A Rodriguez</forename><surname>Cervenka</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jong</forename><forename type="middle">Woo</forename><surname>Ruiz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Mohammad</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Emily</forename><forename type="middle">J</forename><surname>Tabaeizadeh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Kristy</forename><surname>Gilmore</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ji</forename><forename type="middle">Yeoun</forename><surname>Nordstrom</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Manisha</forename><forename type="middle">G</forename><surname>Yoo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Susan</forename><forename type="middle">T</forename><surname>Holmes</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jennifer</forename><forename type="middle">A</forename><surname>Herman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jay</forename><surname>Williams</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Fábio</forename><forename type="middle">A</forename><surname>Pathmanathan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ziwei</forename><surname>Nascimento</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Samaneh</forename><surname>Fan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Mouhsin</forename><forename type="middle">M</forename><surname>Nasiri</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sydney</forename><forename type="middle">S</forename><surname>Shafi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Daniel</forename><forename type="middle">B</forename><surname>Cash</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Andrew</forename><forename type="middle">J</forename><surname>Hoch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Eric</forename><forename type="middle">S</forename><surname>Cole</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Sahar</forename><forename type="middle">F</forename><surname>Rosenthal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jimeng</forename><surname>Zafar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Brandon Westover</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Neurology</title>
+		<imprint>
+			<biblScope unit="volume">100</biblScope>
+			<biblScope unit="issue">17</biblScope>
+			<biblScope unit="page" from="1750" to="e1762" />
+			<date type="published" when="2023-04">April 2023</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b29">
+	<analytic>
+		<title level="a" type="main">Self-supervised electroencephalogram representation learning for automatic sleep staging: Model development and evaluation study</title>
+		<author>
+			<persName><forename type="first">Chaoqi</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Cao</forename><surname>Xiao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">Brandon</forename><surname>Westover</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jimeng</forename><surname>Sun</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">JMIR AI</title>
+		<imprint>
+			<biblScope unit="volume">2</biblScope>
+			<biblScope unit="page">46769</biblScope>
+			<date type="published" when="2021-07">July 2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b30">
+	<monogr>
+		<title level="m" type="main">Transformer convolutional neural networks for automated artifact detection in scalp EEG</title>
+		<author>
+			<persName><forename type="first">Wei</forename><surname>Yan Peh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yuanyuan</forename><surname>Yao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Justin</forename><surname>Dauwels</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2022-07">July 2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b31">
+	<analytic>
+		<title level="a" type="main">Motor imagery EEG classification algorithm based on cnn-lstm feature fusion network</title>
+		<author>
+			<persName><forename type="first">Hongli</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Man</forename><surname>Ding</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ronghua</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Chunbo</forename><surname>Xiu</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Biomedical Signal Processing and Control</title>
+		<imprint>
+			<biblScope unit="volume">72</biblScope>
+			<biblScope unit="page">103342</biblScope>
+			<date type="published" when="2022-02">February 2022</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b32">
+	<monogr>
+		<title level="m" type="main">Transformer-based spatial-temporal feature learning for EEG decoding</title>
+		<author>
+			<persName><forename type="first">Yonghao</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xueyu</forename><surname>Jia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Lie</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Longhan</forename><surname>Xie</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2021-06">June 2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b33">
+	<analytic>
+		<title level="a" type="main">Eeg2rep: Enhancing self-supervised EEG representation through informative masked inputs</title>
+		<author>
+			<persName><forename type="first">Navid</forename><surname>Mohammadi Foumani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Geoffrey</forename><surname>Mackellar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Soheila</forename><surname>Ghane</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Saad</forename><surname>Irtza</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Nam</forename><surname>Nguyen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Mahsa</forename><surname>Salehi</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining, KDD &apos;24</title>
+		<meeting>the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining, KDD &apos;24</meeting>
+		<imprint>
+			<publisher>ACM</publisher>
+			<date type="published" when="2024-08">August 2024</date>
+			<biblScope unit="page" from="5544" to="5555" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b34">
+	<monogr>
+		<title level="m" type="main">FEMBA: Efficient and scalable EEG analysis with a bidirectional mamba foundation model</title>
+		<author>
+			<persName><forename type="first">Anna</forename><surname>Tegon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Thorir</forename><surname>Mar Ingolfsson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Xiaying</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Luca</forename><surname>Benini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Yawei</forename><surname>Li</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2025-02">February 2025</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b35">
+	<analytic>
+		<title level="a" type="main">Eegnet: a compact convolutional neural network for eeg-based brain-computer interfaces</title>
+		<author>
+			<persName><forename type="first">Amelia</forename><forename type="middle">J</forename><surname>Vernon J Lawhern</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Nicholas</forename><forename type="middle">R</forename><surname>Solon</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Waytowich</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Stephen M Gordon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Chou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Brent</forename><forename type="middle">J</forename><surname>Hung</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Lance</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Journal of Neural Engineering</title>
+		<imprint>
+			<biblScope unit="volume">15</biblScope>
+			<biblScope unit="issue">5</biblScope>
+			<biblScope unit="page">56013</biblScope>
+			<date type="published" when="2018-07">July 2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b36">
+	<analytic>
+		<title level="a" type="main">Modeling multivariate biosignals with graph neural networks and structured state space models</title>
+		<author>
+			<persName><forename type="first">Siyi</forename><surname>Tang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jared</forename><forename type="middle">A</forename><surname>Dunnmon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Qu</forename><surname>Liangqiong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Khaled</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tina</forename><surname>Saab</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Christopher</forename><surname>Baykaner</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Lee-Messer</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Daniel L Rubin</surname></persName>
+		</author>
+		<idno>PMLR</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the Conference on Health, Inference, and Learning</title>
+		<editor>
+			<persName><forename type="first">J</forename><surname>Bobak</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">Tasmie</forename><surname>Mortazavi</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">Andrew</forename><surname>Sarker</surname></persName>
+		</editor>
+		<editor>
+			<persName><forename type="first">Joyce</forename><forename type="middle">C</forename><surname>Beam</surname></persName>
+		</editor>
+		<editor>
+			<persName><surname>Ho</surname></persName>
+		</editor>
+		<meeting>the Conference on Health, Inference, and Learning</meeting>
+		<imprint>
+			<date type="published" when="2023-06">June 2023</date>
+			<biblScope unit="volume">209</biblScope>
+			<biblScope unit="page" from="50" to="71" />
+		</imprint>
+	</monogr>
+	<note>Table 9: Scaling with patch count (GFLOPs and MiB per forward</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b37">
+	<monogr>
+		<title level="m">Model #Patches FLOPs (G) Memory (MiB)</title>
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b38">
+	<monogr>
+		<idno>BIOT 2000 1143 3534 LUNA-Base 2000 253 1835 LUNA-Large 2000 1073 2969 LUNA-Huge 2000 6570 5549 BIOT 3000 1714 5231 LUNA-Base 3000 478 3873 LUNA-Large 3000 1886 6041 LUNA-Huge 3000 11035 9685 BIOT 4000 2286 6931 LUNA-Base 4000 768 6678 LUNA-Large 4000 2884 10265 LUNA-Huge 4000 16286 15344</idno>
+		<title level="m">Scaling with channel count (GFLOPs and MiB per forward). Model #Channels FLOPs (G) Memory (MiB)</title>
+		<imprint>
+			<biblScope unit="volume">10</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

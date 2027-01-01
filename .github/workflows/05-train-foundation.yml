@@ -1,4 +1,4 @@
-name: 05 / Train stroke foundation model
+name: 05 / Train multimodal brain foundation model
 
 permissions:
   contents: read
@@ -16,11 +16,11 @@ on:
       data_root:
         description: 'Production tensor root on the runner'
         required: false
-        default: '/mnt/stroke-fm/tensors'
+        default: '/mnt/open-brain-fm/tensors'
       output_root:
         description: 'Production output root on the runner'
         required: false
-        default: '/mnt/stroke-fm/runs/foundation'
+        default: '/mnt/open-brain-fm/runs/foundation'
       epochs:
         description: 'Training epochs'
         required: false
@@ -36,6 +36,14 @@ on:
         type: choice
         options: [xtiny, tiny, small, base, large]
         default: base
+      modalities:
+        description: 'Comma-separated enabled foundation-model modalities'
+        required: false
+        default: 'fmri,eeg,meg,fnirs,ieeg,opm-meg'
+      limit_steps:
+        description: 'Smoke-mode optimizer-step cap per epoch'
+        required: false
+        default: '6'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -57,15 +65,22 @@ jobs:
       - name: Train one synthetic smoke epoch
         env:
           EPOCHS: ${{ inputs.epochs }}
+          MODALITIES: ${{ inputs.modalities }}
+          LIMIT_STEPS: ${{ inputs.limit_steps }}
         run: |
           uv run --no-sync --project packages/libs/model python -m stroke_model.train \
             --synthetic \
             --epochs "$EPOCHS" \
+            --limit-steps "$LIMIT_STEPS" \
+            --batch-size 6 \
+            --num-workers 0 \
+            --no-shuffle \
             --output-root runs/smoke \
-            --model-config smoke
+            --model-config smoke \
+            --modalities "$MODALITIES"
       - uses: actions/upload-artifact@v7
         with:
-          name: stroke-fm-smoke-run
+          name: open-brain-fm-smoke-run
           path: runs/smoke
           retention-days: 7
 
@@ -84,13 +99,15 @@ jobs:
           EPOCHS: ${{ inputs.epochs }}
           NPROC: ${{ inputs.nproc_per_node }}
           MODEL_CONFIG: ${{ inputs.model_config }}
+          MODALITIES: ${{ inputs.modalities }}
         run: |
           uv run --no-sync --project packages/libs/model torchrun --standalone --nproc_per_node="$NPROC" \
             -m stroke_model.train \
             --data-root "$DATA_ROOT" \
             --output-root "$OUTPUT_ROOT" \
             --epochs "$EPOCHS" \
-            --model-config "$MODEL_CONFIG"
+            --model-config "$MODEL_CONFIG" \
+            --modalities "$MODALITIES"
       - name: Optional object-store sync
         if: ${{ vars.DATA_BUCKET_URI != '' }}
         env:

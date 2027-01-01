@@ -21,7 +21,7 @@ endif
 DATASET_IDS ?=
 CATALOG_RUN_ID ?=
 IMAGE ?= nipreps/fmriprep:25.2.8
-STORAGE_ROOT ?= /mnt/stroke-fm
+STORAGE_ROOT ?= /mnt/open-brain-fm
 
 # Step 1: OpenNeuro catalogue
 CATALOG_DATASET_IDS ?= $(DATASET_IDS)
@@ -41,18 +41,20 @@ SKIP_EXISTING ?= true
 # Step 3: targeted fMRIPrep
 PARTICIPANT_LABEL ?=
 
-# Step 4: derivative preprocessing
+# Step 4: multimodal tensor preprocessing
 PREPROCESS_MODE ?= smoke
 MAX_FILES_PER_DATASET ?=
 PREPROCESS_SHARD_GB ?= 5
 
-# Step 5: foundation-model pretraining
+# Step 5: multimodal foundation-model pretraining
 TRAIN_MODE ?= smoke
 DATA_ROOT ?= $(STORAGE_ROOT)/tensors
 OUTPUT_ROOT ?= $(STORAGE_ROOT)/runs/foundation
 EPOCHS ?= 1
 NPROC_PER_NODE ?= 1
 MODEL_CONFIG ?= base
+MODALITIES ?= fmri,eeg,meg,fnirs,ieeg,opm-meg
+LIMIT_STEPS ?= 6
 
 # Step 6: stroke-cohort validation and fine-tuning
 FINETUNE_MODE ?= smoke
@@ -75,7 +77,7 @@ help:
 	@echo '  make run 1    trigger 01-openneuro-catalog.yml'
 	@echo '  make run 2    trigger 02-openneuro-production.yml'
 	@echo '  make run 3    trigger 03-fmriprep-cifti.yml'
-	@echo '  make run 4    trigger 04-preprocess-fmri.yml'
+	@echo '  make run 4    trigger 04-preprocess-multimodal.yml'
 	@echo '  make run 5    trigger 05-train-foundation.yml'
 	@echo '  make run 6    trigger 06-stroke-finetune.yml'
 	@echo ''
@@ -124,7 +126,7 @@ run:
 			"omp_nthreads=$(OMP_NTHREADS)" \
 			"download_workers=$(DOWNLOAD_WORKERS)" \
 			$(EXTRA_INPUTS) $(RUN_FLAGS) ;; \
-		4) scripts/pipeline/04-preprocess-fmri.sh \
+		4) scripts/pipeline/04-preprocess-multimodal.sh \
 			"mode=$(PREPROCESS_MODE)" \
 			"dataset_ids=$(DATASET_IDS)" \
 			"catalog_run_id=$(CATALOG_RUN_ID)" \
@@ -139,6 +141,8 @@ run:
 			"epochs=$(EPOCHS)" \
 			"nproc_per_node=$(NPROC_PER_NODE)" \
 			"model_config=$(MODEL_CONFIG)" \
+			"modalities=$(MODALITIES)" \
+			"limit_steps=$(LIMIT_STEPS)" \
 			$(EXTRA_INPUTS) $(RUN_FLAGS) ;; \
 		6) scripts/pipeline/06-stroke-finetune.sh \
 			"mode=$(FINETUNE_MODE)" \

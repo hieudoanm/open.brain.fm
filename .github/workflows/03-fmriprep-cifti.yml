@@ -19,7 +19,7 @@ on:
       storage_root:
         description: 'Self-hosted runner storage root'
         required: false
-        default: '/mnt/stroke-fm'
+        default: '/mnt/open-brain-fm'
       participant_label:
         description: 'Optional single participant label for targeted reruns'
         required: false
@@ -57,7 +57,7 @@ jobs:
         env:
           DATASET_IDS: ${{ inputs.dataset_ids }}
         run: |
-          if [ -z "$DATASET_IDS" ]; then DATASET_IDS="$(scripts/openneuro-dataset-ids.sh)"; fi
+          if [ -z "$DATASET_IDS" ]; then DATASET_IDS="$(scripts/openneuro-dataset-ids.sh packages/data/pipelines/configs/catalog/openneuro_multimodal.yaml)"; fi
           export DATASET_IDS
           uv run --no-project python - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install metadata/tensor tools
         run: |
-          uv sync --locked --project packages/pipelines/stroke --extra data
+          uv sync --locked --project packages/data/pipelines --extra data
       - name: Prepare FreeSurfer license
         env:
           FREESURFER_LICENSE_B64: ${{ secrets.FREESURFER_LICENSE_B64 }}
@@ -105,7 +105,7 @@ jobs:
           mkdir -p "${STORAGE_ROOT}/bids"
           IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
           for dataset_id in "${dataset_ids[@]}"; do
-            uv run --no-sync --project packages/pipelines/stroke stroke-fm-pipeline download-dataset "$dataset_id" \
+            uv run --no-sync --project packages/data/pipelines open-brain-fm-pipeline download-dataset "$dataset_id" \
               --destination "${STORAGE_ROOT}/bids/${dataset_id}" \
               --workers "$WORKERS"
           done
@@ -135,7 +135,7 @@ jobs:
             if [ -n "$PARTICIPANT_LABEL" ]; then
               args+=(--participant-label "$PARTICIPANT_LABEL")
             fi
-            command="$(uv run --no-sync --project packages/pipelines/stroke stroke-fm-pipeline fmriprep-command "${args[@]}")"
+            command="$(uv run --no-sync --project packages/data/pipelines open-brain-fm-pipeline fmriprep-command "${args[@]}")"
             eval "$command"
           done
       - name: Tensorize fsLR dense timeseries
@@ -145,7 +145,7 @@ jobs:
         run: |
           IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
           for dataset_id in "${dataset_ids[@]}"; do
-            uv run --no-sync --project packages/pipelines/stroke stroke-fm-pipeline tensorize-directory \
+            uv run --no-sync --project packages/data/pipelines open-brain-fm-pipeline tensorize-directory \
               "${STORAGE_ROOT}/fmriprep-output/${dataset_id}" \
               --output-dir "${STORAGE_ROOT}/tensors/fmriprep/${dataset_id}" \
               --window-timepoints 16 \

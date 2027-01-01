@@ -1,4 +1,4 @@
-"""Space-time patch extraction for dense fMRI arrays."""
+"""Space-time patch extraction for dense neural time-series arrays."""
 
 from __future__ import annotations
 

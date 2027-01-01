@@ -16,7 +16,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from .checkpointing import load_checkpoint
-from .config import get_preset
+from .config import OpenBrainModelConfig, get_preset
 from .evaluation import (
     aggregate_classification,
     aggregate_regression,
@@ -38,7 +38,8 @@ from .finetune_data import (
     train_validation_split,
 )
 from .heads import StrokeOutcomeHead
-from .model import StrokeBrainFoundationModel
+from .modalities import normalize_modality_name
+from .model import OpenBrainFoundationModel
 
 LOGGER = logging.getLogger(__name__)
 
@@ -48,7 +49,7 @@ class FineTuningModel(nn.Module):
 
     def __init__(
         self,
-        backbone: StrokeBrainFoundationModel,
+        backbone: OpenBrainFoundationModel,
         *,
         covariate_dim: int,
         output_dim: int,
@@ -63,8 +64,10 @@ class FineTuningModel(nn.Module):
             dropout=dropout,
         )
 
-    def forward(self, window: torch.Tensor, covariates: torch.Tensor) -> torch.Tensor:
-        tokens = self.backbone.encode(window)
+    def forward(
+        self, window: torch.Tensor, covariates: torch.Tensor, *, modality: str = "fmri"
+    ) -> torch.Tensor:
+        tokens = self.backbone.encode(window, modality=modality)
         return self.head(tokens, covariates)
 
 
@@ -112,7 +115,7 @@ def synthetic_manifest(output_root: Path, *, task_type: str) -> dict[str, Any]:
             }
         )
     return {
-        "format": "stroke-fm-cohort-manifest-v1",
+        "format": "open-brain-fm-cohort-manifest-v1",
         "dataset_id": "synthetic",
         "experiment": f"synthetic-{task_type}",
         "task_type": task_type,
@@ -156,11 +159,12 @@ def forward_target_loss(
     *,
     task_type: str,
     device: torch.device,
+    modality: str,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     window = batch["window"].to(device)
     covariates = batch["covariates"].to(device)
     target = batch["target"].to(device)
-    prediction = model(window, covariates)
+    prediction = model(window, covariates, modality=modality)
     if task_type == "classification":
         loss = torch.nn.functional.cross_entropy(prediction, target)
     else:
@@ -175,6 +179,7 @@ def evaluate(
     task_type: str,
     label_names: list[str],
     device: torch.device,
+    modality: str,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], float]:
     model.eval()
     records: list[dict[str, Any]] = []
@@ -182,7 +187,7 @@ def evaluate(
     with torch.no_grad():
         for batch in loader:
             prediction, target, loss = forward_target_loss(
-                model, batch, task_type=task_type, device=device
+                model, batch, task_type=task_type, device=device, modality=modality
             )
             losses.append(float(loss.detach().cpu()))
             if task_type == "classification":
@@ -243,6 +248,7 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
             raise ValueError("--manifest is required unless --synthetic is used")
         manifest = load_manifest(args.manifest)
     task_type = args.task_type or manifest.get("task_type") or "regression"
+    modality = normalize_modality_name(args.modality)
     rows = list(manifest.get("rows") or [])
     if len(rows) < 3:
         raise ValueError("at least three scans/participants are required")
@@ -286,7 +292,11 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
         backbone, checkpoint_metadata = load_checkpoint(args.checkpoint, map_location=device)
         backbone = backbone.to(device)
     else:
-        backbone = StrokeBrainFoundationModel(get_preset(args.model_config)).to(device)
+        config_values = get_preset(args.model_config).to_dict()
+        config_values["modalities"] = [modality]
+        backbone = OpenBrainFoundationModel(OpenBrainModelConfig.from_dict(config_values)).to(
+            device
+        )
         checkpoint_metadata = {}
     output_dim = len(labels) if task_type == "classification" else 1
     model = FineTuningModel(
@@ -348,7 +358,9 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
         for batch_index, batch in enumerate(train_loader):
             if args.limit_steps and batch_index >= args.limit_steps:
                 break
-            _, _, loss = forward_target_loss(model, batch, task_type=task_type, device=device)
+            _, _, loss = forward_target_loss(
+                model, batch, task_type=task_type, device=device, modality=modality
+            )
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(
@@ -358,7 +370,12 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
             optimizer.step()
             train_losses.append(float(loss.detach().cpu()))
         val_metrics, _, val_loss = evaluate(
-            model, val_loader, task_type=task_type, label_names=label_names, device=device
+            model,
+            val_loader,
+            task_type=task_type,
+            label_names=label_names,
+            device=device,
+            modality=modality,
         )
         primary = val_metrics.get("macro_f1") if higher_is_better else val_metrics.get("mae")
         primary = float(primary if primary is not None else val_loss)
@@ -387,12 +404,18 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
     if best_state is not None:
         model.load_state_dict(best_state)
     test_metrics, test_prediction_rows, test_loss = evaluate(
-        model, test_loader, task_type=task_type, label_names=label_names, device=device
+        model,
+        test_loader,
+        task_type=task_type,
+        label_names=label_names,
+        device=device,
+        modality=modality,
     )
     result = {
         "experiment": manifest.get("experiment"),
         "dataset_id": manifest.get("dataset_id"),
         "task_type": task_type,
+        "modality": modality,
         "best_epoch": best_epoch,
         "best_validation_metric": best_metric,
         "validation_scheme": "kfold" if args.fold is not None else "holdout",
@@ -431,12 +454,13 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
     write_predictions(output_root / "test-predictions.csv", test_prediction_rows)
     torch.save(
         {
-            "format": "stroke-fm-finetuned-checkpoint-v1",
+            "format": "open-brain-fm-finetuned-checkpoint-v1",
             "model_state": model.state_dict(),
             "backbone_config": backbone.config.to_dict(),
             "covariate_dim": len(covariate_names),
             "output_dim": output_dim,
             "task_type": task_type,
+            "modality": modality,
             "label_names": label_names,
             "pretrained_checkpoint": checkpoint_metadata.get("format"),
         },
@@ -447,7 +471,7 @@ def train_supervised(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="stroke-fm-finetune")
+    parser = argparse.ArgumentParser(prog="open-brain-fm-finetune")
     parser.add_argument("--manifest", type=Path, help="cohort manifest from stroke_model.cohorts")
     parser.add_argument("--output-root", type=Path, default=Path("runs/finetune"))
     parser.add_argument("--checkpoint", type=Path, help="pretrained foundation checkpoint")
@@ -458,6 +482,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--task-type", choices=["regression", "classification"], help="override manifest task type"
+    )
+    parser.add_argument(
+        "--modality",
+        default="fmri",
+        help="canonical homogeneous input modality for the encoder (for example fmri or eeg)",
     )
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=4)

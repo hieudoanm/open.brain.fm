@@ -13,8 +13,8 @@ const nextConfig: NextConfig = {
 
   output: 'export',
   trailingSlash: true,
-  basePath: NODE_ENV === 'production' ? '/stroke.fm' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/stroke.fm' : '',
+  basePath: NODE_ENV === 'production' ? '/open.brain.fm' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/open.brain.fm' : '',
   images: { unoptimized: true },
 };
 

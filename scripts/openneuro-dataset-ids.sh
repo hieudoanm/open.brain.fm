@@ -3,7 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
-config="$repo_root/packages/pipelines/stroke/configs/catalog/openneuro_fmri.yaml"
+config="${1:-$repo_root/packages/data/pipelines/configs/catalog/openneuro_multimodal.yaml}"
 
 python3 - "$config" <<'PY'
 import pathlib
@@ -17,7 +17,7 @@ match = re.search(
     re.MULTILINE,
 )
 if not match:
-    raise SystemExit('dataset_allowlist must be a block list in openneuro_fmri.yaml')
+    raise SystemExit('dataset_allowlist must be a block list in openneuro_multimodal.yaml')
 
 ids = []
 for line in match.group(1).splitlines():

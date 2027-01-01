@@ -28,14 +28,20 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   keywords: [
-    'stroke',
     'fMRI',
+    'EEG',
+    'MEG',
+    'fNIRS',
+    'iEEG',
+    'OPM-MEG',
     'OpenNeuro',
     'fMRIPrep',
     'CIFTI',
-    'foundation model',
+    'multimodal brain foundation model',
+    'masked autoencoder',
+    'self-supervised learning',
+    'neural time series',
     'GitHub Actions',
-    'neuroimaging pipeline',
   ],
   authors: [{ name: 'hieudoanm', url: GITHUB_URL }],
   creator: 'hieudoanm',
@@ -79,9 +85,9 @@ export const metadata: Metadata = {
 
 const NAV_LINKS = [
   { label: 'Status', href: '#status' },
-  { label: 'Pipeline', href: '#pipeline' },
+  { label: 'Recipe', href: '#recipe' },
+  { label: 'Train', href: '#train' },
   { label: 'Model', href: '#model' },
-  { label: 'Download', href: '#download' },
   { label: 'Workflows', href: '#workflows' },
 ];
 
@@ -92,7 +98,7 @@ interface RootLayoutProps {
 const RootLayout: FC<RootLayoutProps> = ({ children }) => (
   <html
     lang="en"
-    data-theme="stroke-light"
+    data-theme="open-brain-light"
     suppressHydrationWarning
     className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
@@ -103,8 +109,8 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
       <Navbar logoSrc={LOGO} links={NAV_LINKS} githubUrl={GITHUB_URL} />
       {children}
       <Footer
-        name="stroke.fm"
-        tagline="OpenNeuro fMRI foundation-model infrastructure"
+        name="open.brain.fm"
+        tagline="Step-by-step multimodal brain foundation-model training"
         githubUrl={GITHUB_URL}
       />
     </body>
