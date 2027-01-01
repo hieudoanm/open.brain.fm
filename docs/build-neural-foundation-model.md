@@ -47,6 +47,33 @@ ideas:
 - **sequence model**: shared transformer encoder/decoder that learns temporal
   and spatial dependencies across tokens.
 
+### Design influences from the literature
+
+The implementation incorporates convergent decisions from the foundation-model
+literature in [`docs/references/`](references/README.md) — read those papers
+before changing the architecture:
+
+| Decision                                                             | Source                                   |
+| -------------------------------------------------------------------- | ---------------------------------------- |
+| 4D Fourier positional encoding of sensor coordinates and time        | REVE; Universal Brain Model; LUNA        |
+| Gaussian coordinate jitter + random channel subsampling augmentation | REVE; Universal Brain Model              |
+| Spatially ordered multi-channel patching                             | BrainLM                                  |
+| Smooth-L1 reconstruction for noisy electrophysiology                 | REVE (L1)                                |
+| Frequency-domain reconstruction objective                            | Brain-OF (MTFM); LaBraM spectral targets |
+| Log-amplitude regression alongside normalized reconstruction         | Universal Brain Model                    |
+| Secondary cross-layer pooled reconstruction loss                     | REVE                                     |
+| Symmetric complementary masking                                      | LaBraM                                   |
+| AdamW β2=0.999, weight decay 0.02, no dropout, warmup-stable-decay   | Universal Brain Model                    |
+| Robust median/IQR scaling, clipping, band-pass/notch standardization | BrainLM; Universal Brain Model           |
+| Masked-patch R² as the pretraining-quality metric                    | BrainLM                                  |
+| Channel-unification learned-query modules (experimental)             | LUNA; BrainOmni                          |
+
+Deliberately deferred: vector-quantized discrete token targets (the largest
+planned upgrade), study-balanced corpus sampling, sparse mixture-of-experts for
+modality seesaw, and stimulus-stream decoding. See
+[`packages/libs/model/docs/architecture.md`](../packages/libs/model/docs/architecture.md)
+for the full accounting.
+
 ## Step 1 — create a data registry, not a folder of files
 
 Foundation-model training requires knowing exactly what entered training. Create

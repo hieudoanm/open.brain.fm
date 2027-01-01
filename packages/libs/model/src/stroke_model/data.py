@@ -29,15 +29,18 @@ class NPZWindowDataset(Dataset[torch.Tensor]):
         *,
         return_valid_channels: bool = False,
         return_modality: bool = False,
+        return_positions: bool = False,
     ) -> None:
         self.root = Path(root)
         self.return_valid_channels = return_valid_channels
         self.return_modality = return_modality
+        self.return_positions = return_positions
         self.files = sorted(self.root.rglob("*.npz"))
         if not self.files:
             raise FileNotFoundError(f"no .npz tensor shards below {self.root}")
         counts: list[int] = []
         modalities: list[str] = []
+        positions: list[np.ndarray | None] = []
         for path in self.files:
             with np.load(path) as archive:
                 if "windows" not in archive:
@@ -46,9 +49,15 @@ class NPZWindowDataset(Dataset[torch.Tensor]):
                 archive_modality = None
                 if "modality" in archive:
                     archive_modality = str(np.asarray(archive["modality"]).item())
+                positions.append(
+                    np.asarray(archive["channel_positions"], dtype=np.float32)
+                    if "channel_positions" in archive
+                    else None
+                )
             modalities.append(read_shard_modality(path, archive_modality=archive_modality))
         self.counts = counts
         self.file_modalities = modalities
+        self.file_positions = positions
         self.cumulative = np.cumsum(counts).tolist()
         self._cache_index: int | None = None
         self._cache: np.ndarray | None = None
@@ -95,6 +104,14 @@ class NPZWindowDataset(Dataset[torch.Tensor]):
             valid = torch.from_numpy(np.array(valid_channels, dtype=np.bool_))
         if self.return_modality:
             modality = self.file_modalities[file_index]
+            if self.return_positions:
+                positions = self.file_positions[file_index]
+                position_tensor = (
+                    torch.from_numpy(np.array(positions, dtype=np.float32))
+                    if positions is not None
+                    else torch.zeros(window.shape[0], 3, dtype=torch.float32)
+                )
+                return window, valid, modality, position_tensor
             if self.return_valid_channels:
                 return window, valid, modality
             return window, modality
@@ -148,21 +165,69 @@ def collate_window_samples(
 
 def collate_multimodal_window_samples(
     batch: list,
-) -> dict[str, tuple[torch.Tensor, torch.Tensor | None]]:
-    """Group ``(window, valid_channels, modality)`` samples into homogeneous modality batches."""
+) -> dict[str, tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]]:
+    """Group ``(window, valid_channels, modality[, positions])`` samples by modality.
+
+    Returns per-modality ``(windows, valid_channels, channel_positions)`` triples. Positions
+    are None unless every sample carries them.
+    """
     if not batch:
         raise ValueError("empty batch")
     grouped: dict[str, list] = {}
     for item in batch:
-        if not isinstance(item, tuple) or len(item) != 3:
+        if not isinstance(item, tuple) or len(item) not in {3, 4}:
             raise ValueError(
-                "multimodal collation expects (window, valid_channels, modality) triples"
+                "multimodal collation expects (window, valid_channels, modality[, positions])"
             )
-        window, valid, modality = item
-        grouped.setdefault(normalize_modality_name(str(modality)), []).append((window, valid))
-    return {
-        modality: collate_window_samples(samples) for modality, samples in sorted(grouped.items())
-    }
+        window, valid, modality = item[0], item[1], item[2]
+        positions = item[3] if len(item) == 4 else None
+        grouped.setdefault(normalize_modality_name(str(modality)), []).append(
+            (window, valid, positions)
+        )
+    output: dict[str, tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]] = {}
+    for modality, samples in sorted(grouped.items()):
+        windows, valids, positions_items = zip(*samples, strict=True)
+        x = collate_windows(list(windows))
+        channels = x.shape[1]
+        valid = torch.zeros(len(samples), channels, dtype=torch.bool)
+        for index, item in enumerate(valids):
+            valid[index, : item.shape[0]] = item.bool()
+        positions = None
+        if all(item is not None for item in positions_items):
+            positions = torch.zeros(len(samples), channels, 3, dtype=torch.float32)
+            for index, item in enumerate(positions_items):
+                positions[index, : item.shape[0]] = item.float()
+        output[modality] = (x, valid, positions)
+    return output
+
+
+def subsample_batch_channels(
+    x: torch.Tensor,
+    valid_channels: torch.Tensor | None,
+    channel_positions: torch.Tensor | None,
+    *,
+    max_channels: int,
+    generator: torch.Generator | None = None,
+) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
+    """Randomly subsample channels of a batch, keeping the same subset across samples.
+
+    Universal Brain Model draws a random channel subset per window so the model cannot depend
+    on a fixed montage. Per-batch subsetting keeps collation shapes rectangular while still
+    preventing fixed-layout overfitting across steps.
+    """
+    if max_channels <= 0:
+        raise ValueError("max_channels must be positive")
+    channels = x.shape[1]
+    if channels <= max_channels:
+        return x, valid_channels, channel_positions
+    keep = torch.randperm(channels, generator=generator)[:max_channels]
+    keep = torch.sort(keep).values
+    x = x[:, keep]
+    if valid_channels is not None:
+        valid_channels = valid_channels[:, keep]
+    if channel_positions is not None:
+        channel_positions = channel_positions[:, keep]
+    return x, valid_channels, channel_positions
 
 
 class MultimodalBatchSampler(Sampler[list[int]]):
@@ -339,11 +404,18 @@ class SyntheticMultimodalBrainDataset(Dataset):
             raise IndexError(index)
         return self.modalities[index % len(self.modalities)]
 
+    def channel_positions(self) -> torch.Tensor:
+        """Deterministic quasi-uniform positions on a 100 mm sphere for smoke training."""
+        generator = torch.Generator().manual_seed(self.base.seed + 17)
+        directions = torch.randn(self.base.channels, 3, generator=generator)
+        directions = directions / directions.norm(dim=1, keepdim=True).clamp_min(1e-6)
+        return (directions * 100.0).float()
+
     def __getitem__(self, index: int):
         window = self.base[index]
         valid = window.abs().amax(dim=1) > 0
         modality = self.modalities[index % len(self.modalities)]
-        return window, valid, modality
+        return window, valid, modality, self.channel_positions()
 
 
 SyntheticStrokeDataset = SyntheticBrainDataset
@@ -365,10 +437,14 @@ def write_synthetic_npz(
         windows = torch.stack(
             [dataset[index] for index in range(start, start + windows_per_file)]
         ).numpy()
+        generator = torch.Generator().manual_seed(17)
+        directions = torch.randn(windows.shape[1], 3, generator=generator)
+        directions = directions / directions.norm(dim=1, keepdim=True).clamp_min(1e-6)
         np.savez_compressed(
             root / f"synthetic-{file_index:03d}.npz",
             windows=windows,
             valid_channels=np.ones(windows.shape[1], dtype=np.bool_),
             modality=np.array(normalize_modality_name(modality)),
+            channel_positions=(directions * 100.0).float().numpy(),
         )
     return root

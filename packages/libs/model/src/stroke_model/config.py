@@ -32,11 +32,20 @@ class OpenBrainModelConfig:
     decoder_depth: int = 4
     decoder_heads: int = 6
     mlp_ratio: float = 4.0
-    dropout: float = 0.1
+    dropout: float = 0.0
     mask_ratio: float = 0.75
     mask_zero_targets: bool = True
     layer_norm_eps: float = 1e-6
     modalities: tuple[str, ...] = DEFAULT_MODALITIES
+    coordinate_positions: bool = True
+    coord_noise_std: float = 0.0
+    spatially_ordered_patching: bool = True
+    loss_type: str = "auto"
+    frequency_loss_weight: float = 0.5
+    logstd_loss_weight: float = 1.0
+    secondary_loss_weight: float = 0.5
+    symmetric_masking: bool = False
+    position_frequencies: int = 3
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "modalities", normalize_modalities(list(self.modalities)))
@@ -67,6 +76,18 @@ class OpenBrainModelConfig:
             raise ValueError("decoder_dim must be divisible by decoder_heads")
         if not 0 <= self.mask_ratio < 1:
             raise ValueError("mask_ratio must be in [0, 1)")
+        if self.loss_type not in {"auto", "mse", "smooth_l1"}:
+            raise ValueError("loss_type must be 'auto', 'mse', or 'smooth_l1'")
+        for name in (
+            "frequency_loss_weight",
+            "logstd_loss_weight",
+            "secondary_loss_weight",
+            "coord_noise_std",
+        ):
+            if getattr(self, name) < 0:
+                raise ValueError(f"{name} must be non-negative")
+        if self.position_frequencies <= 0:
+            raise ValueError("position_frequencies must be positive")
         normalize_modalities(list(self.modalities))
 
     @classmethod

@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Any
 
 import numpy as np
+import torch
 
 
 def regression_metrics(
@@ -140,3 +141,53 @@ def aggregate_classification(
             }
         )
     return np.asarray(targets), np.stack(probabilities), rows
+
+
+def masked_patch_r2(
+    model,
+    x: torch.Tensor,
+    *,
+    modality: str,
+    valid_channels=None,
+    channel_positions=None,
+    mask_ratio: float | None = None,
+) -> float | None:
+    """Coefficient of determination for masked-patch reconstruction, in raw signal units.
+
+    BrainLM reports held-out R2 as the canonical pretraining-quality metric. Predictions are
+    made in per-patch normalized space, so they are unnormalized with the target patch
+    statistics before comparison. Returns None when no valid masked patch exists.
+    """
+    model.eval()
+    with torch.no_grad():
+        output = model(
+            x,
+            modality=modality,
+            valid_channels=valid_channels,
+            channel_positions=channel_positions,
+            mask_ratio=mask_ratio,
+        )
+    prediction = output["prediction"].float()
+    target = output["target"].float()
+    mask = output["mask"]
+    if mask is None:
+        return None
+    mean = target.mean(dim=-1, keepdim=True)
+    std = torch.sqrt(target.var(dim=-1, unbiased=False, keepdim=True) + 1e-6)
+    raw_prediction = prediction * std + mean
+    selected = mask.bool()
+    if valid_channels is not None:
+        selected &= model.channel_validity_token_mask(
+            valid_channels, output["grid"], modality=modality
+        )
+    nonzero = target.abs().amax(dim=-1) > 0
+    selected &= nonzero
+    if not selected.any():
+        return None
+    error = (raw_prediction - target).pow(2)
+    deviation = target - target.mean()
+    sse = error[selected].sum()
+    sst = deviation.pow(2)[selected].sum()
+    if float(sst) <= 1e-12:
+        return None
+    return float(1.0 - sse / sst)

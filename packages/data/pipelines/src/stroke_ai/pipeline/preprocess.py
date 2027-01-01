@@ -25,12 +25,44 @@ LOGGER = logging.getLogger(__name__)
 # remains independently installable, so the constants are duplicated rather than imported across
 # package boundaries.
 MODALITY_PREPROCESSING = {
-    "fmri": {"sample_rate_hz": 1.0, "window_seconds": 16.0},
-    "eeg": {"sample_rate_hz": 200.0, "window_seconds": 8.0},
-    "meg": {"sample_rate_hz": 200.0, "window_seconds": 8.0},
-    "fnirs": {"sample_rate_hz": 20.0, "window_seconds": 16.0},
-    "ieeg": {"sample_rate_hz": 500.0, "window_seconds": 8.0},
-    "opm_meg": {"sample_rate_hz": 200.0, "window_seconds": 8.0},
+    # Filtering/scaling contracts follow the convergent practice of Universal Brain Model,
+    # LaBraM, and Brain-OF: band-pass and notch filtering before resampling, robust per-channel
+    # scaling, and clipping of outlier amplitudes. Rates mirror stroke_model.modalities.
+    "fmri": {"sample_rate_hz": 1.0, "window_seconds": 16.0, "clip": 5.0},
+    "eeg": {
+        "sample_rate_hz": 200.0,
+        "window_seconds": 8.0,
+        "bandpass_hz": (0.1, 75.0),
+        "notch_hz": (50.0, 60.0),
+        "clip": 20.0,
+    },
+    "meg": {
+        "sample_rate_hz": 200.0,
+        "window_seconds": 8.0,
+        "bandpass_hz": (0.1, 75.0),
+        "notch_hz": (50.0, 60.0),
+        "clip": 20.0,
+    },
+    "fnirs": {
+        "sample_rate_hz": 20.0,
+        "window_seconds": 16.0,
+        "bandpass_hz": (0.01, 0.5),
+        "clip": 5.0,
+    },
+    "ieeg": {
+        "sample_rate_hz": 500.0,
+        "window_seconds": 8.0,
+        "bandpass_hz": (0.1, 200.0),
+        "notch_hz": (50.0, 60.0),
+        "clip": 20.0,
+    },
+    "opm_meg": {
+        "sample_rate_hz": 200.0,
+        "window_seconds": 8.0,
+        "bandpass_hz": (0.1, 75.0),
+        "notch_hz": (50.0, 60.0),
+        "clip": 20.0,
+    },
 }
 
 
@@ -97,6 +129,78 @@ def temporal_zscore(array: np.ndarray, *, clip: float | None = 5.0) -> np.ndarra
     if clip is not None:
         np.clip(zscored, -clip, clip, out=zscored)
     return zscored
+
+
+def robust_scale(array: np.ndarray, *, clip: float | None = 20.0) -> np.ndarray:
+    """Scale every channel by its median and interquartile range over time.
+
+    Robust scaling follows BrainLM/Universal Brain Model practice: heavy-tailed neurophysiology
+    artifacts distort mean/variance estimates far more than median/IQR estimates. Zero-IQR
+    channels are preserved as zeros.
+    """
+    array = np.asarray(array, dtype=np.float32)
+    median = np.median(array, axis=-1, keepdims=True)
+    q75, q25 = np.percentile(array, [75.0, 25.0], axis=-1, keepdims=True)
+    iqr = (q75 - q25).astype(np.float32)
+    scaled = np.zeros_like(array, dtype=np.float32)
+    np.divide(array - median, iqr, out=scaled, where=iqr > 1e-12)
+    if clip is not None:
+        np.clip(scaled, -clip, clip, out=scaled)
+    return scaled
+
+
+def linear_detrend(array: np.ndarray) -> np.ndarray:
+    """Remove the best-fit line from every channel of a ``(channels, time)`` array."""
+    array = np.asarray(array, dtype=np.float32)
+    if array.shape[-1] < 2:
+        return array
+    time = np.linspace(0.0, 1.0, array.shape[-1], dtype=np.float32)
+    centered_time = time - time.mean()
+    denominator = float((centered_time**2).sum())
+    slope = (array * centered_time).sum(axis=-1, keepdims=True) / max(denominator, 1e-12)
+    intercept = array.mean(axis=-1, keepdims=True)
+    return (array - intercept - slope * centered_time).astype(np.float32)
+
+
+def channel_positions_from_info(info, channel_names: list[str]) -> np.ndarray:
+    """Extract ``(channels, 3)`` positions in millimetres for sorted channel names.
+
+    Positions come from the recording digitization when available (MEG/iEEG/fNIRS almost always
+    have them). EEG recordings without digitization fall back to the standard 10-05 montage
+    matched by upper-cased channel name. Channels without any position receive zeros; the
+    ``channel_positions_kind`` metadata field records which source was used.
+    """
+    locs = {}
+    for channel in info["chs"]:
+        loc = np.asarray(channel.get("loc", [])[:3], dtype=np.float64)
+        if loc.shape == (3,) and np.isfinite(loc).all() and np.abs(loc).max() > 1e-9:
+            locs[channel["ch_name"]] = loc * 1000.0  # MNE stores metres; the model expects mm
+    kind = "digitization"
+    if len(locs) < len(channel_names):
+        try:
+            import mne
+
+            montage = mne.channels.make_standard_montage("standard_1020")
+            montage_positions = montage.get_positions()["ch_pos"]
+            for name in channel_names:
+                if name in locs:
+                    continue
+                for key, position in montage_positions.items():
+                    if key.upper() == name.upper() and np.abs(position).max() > 1e-9:
+                        locs[name] = np.asarray(position, dtype=np.float64) * 1000.0
+                        kind = "mixed_digitization_standard_1020"
+                        break
+        except Exception:  # montage lookup is best-effort only
+            pass
+        if not any(name in locs for name in channel_names):
+            kind = "unavailable"
+        elif len(locs) < len(channel_names) and kind == "digitization":
+            kind = "partial_digitization"
+    positions = np.zeros((len(channel_names), 3), dtype=np.float32)
+    for index, name in enumerate(channel_names):
+        if name in locs:
+            positions[index] = locs[name]
+    return positions, kind
 
 
 def resample_linear_time(
@@ -166,7 +270,14 @@ def load_bold_array(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
     data = np.asarray(image.dataobj, dtype=np.float32)
     name = path.name.lower()
     metadata: dict[str, Any] = {"source_shape": list(data.shape), "input_kind": "unknown"}
-    if name.endswith(".dtseries.nii"):
+    if name.endswith(".ptseries.nii"):
+        if data.ndim != 2:
+            raise ValueError(f"expected a 2D parcellated timeseries in {path}, got {data.shape}")
+        array = data.T if data.shape[0] < data.shape[1] else data
+        metadata["input_kind"] = "cifti_parcellated_timeseries"
+        with contextlib.suppress(Exception):
+            metadata["source_frame_seconds"] = float(image.header.get_axis(0).step)
+    elif name.endswith(".dtseries.nii"):
         if data.ndim != 2:
             raise ValueError(f"expected a 2D dense timeseries in {path}, got {data.shape}")
         # Dense timeseries are normally time x grayordinates.
@@ -224,6 +335,23 @@ def load_neurophysiology_array(
         raise ValueError(f"unsupported {modality} recording format: {path}")
     raw.load_data()
     source_rate = float(raw.info["sfreq"])
+    spec = MODALITY_PREPROCESSING[modality]
+    nyquist = source_rate / 2.0
+    duration_seconds = raw.times.size / max(source_rate, 1e-9)
+    bandpass = spec.get("bandpass_hz")
+    if bandpass:
+        low, high = float(bandpass[0]), min(float(bandpass[1]), nyquist * 0.95)
+        # FIR high-pass filters need several cycles of the lowest frequency to behave; short
+        # recordings skip filtering rather than accept severe edge distortion.
+        if low < high and duration_seconds >= 3.0 / max(low, 1e-9):
+            with contextlib.suppress(Exception):
+                raw.filter(l_freq=low, h_freq=high, verbose=False)
+    notch = spec.get("notch_hz")
+    if notch:
+        freqs = [frequency for frequency in notch if frequency < nyquist * 0.95]
+        if freqs and duration_seconds >= 3.0:
+            with contextlib.suppress(Exception):
+                raw.notch_filter(freqs=freqs, verbose=False)
     resampled = False
     if (
         target_sample_rate_hz is not None
@@ -236,6 +364,7 @@ def load_neurophysiology_array(
     order = np.argsort(np.asarray(raw.ch_names, dtype=str))
     data = data[order]
     channel_names = [raw.ch_names[index] for index in order]
+    positions, positions_kind = channel_positions_from_info(raw.info, channel_names)
     output_rate = float(raw.info["sfreq"])
     metadata: dict[str, Any] = {
         "source_shape": list(data.shape),
@@ -246,8 +375,11 @@ def load_neurophysiology_array(
         "resampled_with_mne": resampled,
         "channel_names": channel_names,
         "channel_ordering": "sorted_by_channel_name",
+        "channel_positions_kind": positions_kind,
+        "bandpass_hz": list(bandpass) if bandpass else None,
+        "notch_hz": list(notch) if notch else None,
     }
-    return data, metadata
+    return data, metadata, positions
 
 
 def load_neural_array(
@@ -255,10 +387,11 @@ def load_neural_array(
     *,
     modality: str,
     target_sample_rate_hz: float | None = None,
-) -> tuple[np.ndarray, dict[str, Any]]:
-    """Load any supported modality as ``(channels, time)``."""
+) -> tuple[np.ndarray, dict[str, Any], np.ndarray | None]:
+    """Load any supported modality as ``(channels, time)`` plus optional channel positions."""
     if modality == "fmri":
-        return load_bold_array(path)
+        array, metadata = load_bold_array(path)
+        return array, metadata, None
     return load_neurophysiology_array(
         path, modality=modality, target_sample_rate_hz=target_sample_rate_hz
     )
@@ -295,9 +428,11 @@ def tensorize_file(
     """
     modality = normalize_modality(modality or infer_modality_from_path(source))
     defaults = modality_preprocessing_defaults(modality)
+    spec = MODALITY_PREPROCESSING[modality]
     window_timepoints = int(window_timepoints or defaults["window_timepoints"])
     target_frame_seconds = float(target_frame_seconds or defaults["target_frame_seconds"])
-    array, load_metadata = load_neural_array(
+    clip = float(spec.get("clip", clip_z)) if clip_z == 5.0 else clip_z
+    array, load_metadata, channel_positions = load_neural_array(
         source,
         modality=modality,
         target_sample_rate_hz=1.0 / target_frame_seconds,
@@ -308,7 +443,14 @@ def tensorize_file(
         target_step=target_frame_seconds,
     )
     array = np.nan_to_num(array, nan=0.0, posinf=0.0, neginf=0.0)
-    normalized = temporal_zscore(array, clip=clip_z)
+    if modality == "fmri":
+        # Universal Brain Model detrends and z-scores fMRI runs; neurophysiology uses robust
+        # median/IQR scaling because heavy-tailed artifacts distort plain z-scoring (BrainLM).
+        normalized = temporal_zscore(linear_detrend(array), clip=clip)
+        normalization = "linear_detrend+temporal_zscore"
+    else:
+        normalized = robust_scale(array, clip=clip)
+        normalization = "robust_median_iqr"
     windows = make_windows(
         normalized,
         window_timepoints=window_timepoints,
@@ -321,12 +463,14 @@ def tensorize_file(
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / output_name(source)
     valid_channels = (normalized.std(axis=-1) > 1e-6).astype(np.bool_)
-    np.savez_compressed(
-        output,
-        windows=windows.astype(dtype),
-        valid_channels=valid_channels,
-        modality=np.array(modality),
-    )
+    arrays: dict[str, Any] = {
+        "windows": windows.astype(dtype),
+        "valid_channels": valid_channels,
+        "modality": np.array(modality),
+    }
+    if channel_positions is not None and len(channel_positions) == normalized.shape[0]:
+        arrays["channel_positions"] = channel_positions.astype(np.float32)
+    np.savez_compressed(output, **arrays)
     metadata = {
         **load_metadata,
         "source": str(source),
@@ -335,9 +479,10 @@ def tensorize_file(
         "stride_timepoints": stride_timepoints or window_timepoints,
         "window_count": int(len(windows)),
         "channel_count": int(normalized.shape[0]),
-        "normalization": "temporal_zscore",
+        "normalization": normalization,
         "target_frame_seconds": target_frame_seconds,
-        "clip_z": clip_z,
+        "clip": clip,
+        "has_channel_positions": "channel_positions" in arrays,
         **dict(metadata_extra or {}),
     }
     output.with_suffix(".json").write_text(

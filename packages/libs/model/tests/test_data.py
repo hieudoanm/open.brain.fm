@@ -63,10 +63,11 @@ def test_multimodal_npz_and_grouped_collate(tmp_path) -> None:
     assert sample[2] == "eeg"
     grouped = collate_multimodal_window_samples([sample])
     assert sorted(grouped) == ["eeg"]
-    x, valid_batch = grouped["eeg"]
+    x, valid_batch, positions = grouped["eeg"]
     assert x.shape == (1, 4, 16)
     assert valid_batch is not None
     assert valid_batch.dtype == torch.bool
+    assert positions is None
 
 
 def test_multimodal_batch_sampler_yields_homogeneous_batches() -> None:

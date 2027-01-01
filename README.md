@@ -186,9 +186,11 @@ Current implementation:
   dense fsLR CIFTI is preferred. Raw BOLD is not spatially normalized by this
   repository.
 - EEG/MEG/iEEG/OPM-MEG: MNE-Python readers load supported recordings, channels
-  are sorted by name for deterministic token order, MNE resamples to the
-  canonical rate, values are z-scored per channel over time, and complete
-  windows are written.
+  are sorted by name for deterministic token order, signals are band-pass and
+  notch filtered, MNE resamples to the canonical rate, values are robustly
+  scaled per channel (median/IQR with clipping), sensor positions are extracted
+  from digitization or standard montages, and complete windows are written. fMRI
+  inputs are detrended and z-scored instead.
 - fNIRS: SNIRF is loaded through MNE and tensorized with the same windowing
   baseline. Optical-density-to-haemoglobin conversion, channel-quality pruning,
   motion correction, and short-separation handling require explicit validation

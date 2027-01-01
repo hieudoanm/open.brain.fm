@@ -53,11 +53,16 @@ def build_and_train(
     for grouped_batch in loader:
         if completed_steps >= steps:
             break
-        for modality, (batch, valid_channels) in grouped_batch.items():
+        for modality, (batch, valid_channels, positions) in grouped_batch.items():
             if completed_steps >= steps:
                 break
             optimizer.zero_grad(set_to_none=True)
-            output = model(batch, valid_channels=valid_channels, modality=modality)
+            output = model(
+                batch,
+                valid_channels=valid_channels,
+                channel_positions=positions,
+                modality=modality,
+            )
             loss = output["loss"]
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
